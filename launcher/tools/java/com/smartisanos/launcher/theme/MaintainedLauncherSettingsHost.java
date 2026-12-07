@@ -2452,7 +2452,7 @@ public final class MaintainedLauncherSettingsHost {
             com.smartisanos.launcher.quicksearch.SearchEntry source) {
         if (activity == null || source == null) return false;
         UserHandle profileUser = source.userId > 0
-                ? userHandleForSerial(activity, source.profileSerial) : null;
+                ? resolveLaunchProfile(activity, source.profileSerial) : null;
         return launchSearchEntry(activity, SearchEntry.snapshot(source, null, profileUser), false);
     }
 
@@ -2477,20 +2477,16 @@ public final class MaintainedLauncherSettingsHost {
             }
             if (entry.isPinnedShortcut()) {
                 LauncherApps launcherApps = (LauncherApps) activity.getSystemService(Context.LAUNCHER_APPS_SERVICE);
-                if (launcherApps == null || entry.profileUser == null) {
+                if (launcherApps == null || entry.profileUser == null
+                        || (entry.userId > 0 && userIdentifier(entry.profileUser) != entry.userId)) {
                     throw new IllegalStateException("LauncherApps shortcut target unavailable");
                 }
                 launcherApps.startShortcut(entry.packageName, entry.shortcutId,
                         null, null, entry.profileUser);
-            } else if (entry.profileUser != null) {
-                LauncherApps launcherApps = (LauncherApps) activity.getSystemService(Context.LAUNCHER_APPS_SERVICE);
-                if (launcherApps == null) {
-                    throw new IllegalStateException("LauncherApps unavailable");
-                }
-                launcherApps.startMainActivity(new ComponentName(entry.packageName, entry.className),
-                        entry.profileUser, null, null);
             } else {
-                activity.startActivity(intent);
+                int targetUserId = entry.userId > 0 ? entry.userId
+                        : (entry.profileUser != null ? userIdentifier(entry.profileUser) : 0);
+                startActivityForUser(activity, intent, null, targetUserId);
             }
             if (finishOnSuccess) activity.finish();
             return true;
@@ -7208,36 +7204,134 @@ public final class MaintainedLauncherSettingsHost {
         }
         ComponentName component = intent.getComponent();
         String targetPackage = component == null ? intent.getPackage() : component.getPackageName();
-        if (!TextUtils.isEmpty(targetPackage) && !context.getPackageName().equals(targetPackage)) {
+        boolean isInternalTarget = TextUtils.isEmpty(targetPackage)
+                || context.getPackageName().equals(targetPackage);
+        if (!isInternalTarget) {
             com.smartisanos.launcher.badge.BadgeBridge.onPackageLaunched(context, targetPackage);
         }
-        if (userId <= 0) {
+        if (isInternalTarget) {
             context.startActivity(intent, options);
-            if (!context.getPackageName().equals(targetPackage)) LauncherBelowKeyguardCompat.onExternalApplicationLaunched(context);
             return;
         }
         LauncherApps launcherApps = (LauncherApps) context.getSystemService(Context.LAUNCHER_APPS_SERVICE);
-        if (launcherApps != null && component != null) {
-            List<UserHandle> profiles = launcherApps.getProfiles();
-            if (profiles != null) {
-                for (UserHandle profile : profiles) {
-                    if (profile != null && userIdentifier(profile) == userId) {
-                        launcherApps.startMainActivity(component, profile, null, options);
-                        if (!context.getPackageName().equals(targetPackage)) LauncherBelowKeyguardCompat.onExternalApplicationLaunched(context);
-                        return;
+        UserHandle targetUser = null;
+        if (userId <= 0) {
+            targetUser = Process.myUserHandle();
+        } else {
+            if (launcherApps != null) {
+                try {
+                    List<UserHandle> profiles = launcherApps.getProfiles();
+                    if (profiles != null) {
+                        for (UserHandle profile : profiles) {
+                            if (profile != null && userIdentifier(profile) == userId) {
+                                targetUser = profile;
+                                break;
+                            }
+                        }
                     }
+                } catch (Throwable ignored) {
                 }
             }
+            if (targetUser == null) {
+                targetUser = userHandleForIdentifier(userId);
+            }
         }
-        java.lang.reflect.Constructor<UserHandle> constructor =
-                UserHandle.class.getDeclaredConstructor(Integer.TYPE);
-        constructor.setAccessible(true);
-        UserHandle user = constructor.newInstance(Integer.valueOf(userId));
+        boolean isMainLauncherIntent = Intent.ACTION_MAIN.equals(intent.getAction())
+                && intent.hasCategory(Intent.CATEGORY_LAUNCHER);
+        if (isMainLauncherIntent) {
+            if (component != null && Process.myUserHandle().equals(targetUser)
+                    && Log.isLoggable("LauncherPrimaryRoute", Log.DEBUG)) {
+                Intent primary = new Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_LAUNCHER)
+                        .setComponent(component)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                primary.setSourceBounds(intent.getSourceBounds());
+                Log.i("LauncherAppLaunch", "current_user_probe pkg=" + targetPackage + " user=" + userId);
+                try {
+                    context.startActivity(primary, options);
+                } catch (android.content.ActivityNotFoundException | SecurityException error) {
+                    Log.w("LauncherAppLaunch", "current_user_probe_failed pkg=" + targetPackage, error);
+                    primary = null;
+                }
+                if (primary != null) {
+                    LauncherBelowKeyguardCompat.onExternalApplicationLaunched(context);
+                    return;
+                }
+            }
+            ComponentName launched = launchMainActivity(launcherApps, targetUser, component,
+                    targetPackage, intent.getSourceBounds(), options, userId);
+            if (launched != null) {
+                LauncherBelowKeyguardCompat.onExternalApplicationLaunched(context);
+                if (userId <= 0 && component != null && !component.equals(launched)) {
+                    com.smartisanos.launcher.model.LauncherModelRepository
+                            .refreshLauncherComponents(context, targetPackage, 0);
+                }
+                return;
+            }
+            if (userId > 0) {
+                Log.w("LauncherAppLaunch", "profile_unavailable pkg=" + targetPackage + " user=" + userId);
+                throw new android.content.ActivityNotFoundException("Profile launcher entry unavailable");
+            }
+            Log.i("LauncherAppLaunch", "context_fallback pkg=" + targetPackage + " user=" + userId);
+        }
+        Intent cleanIntent = new Intent(intent);
+        cleanIntent.removeExtra("com.smartisanos.userId");
+        cleanIntent.removeExtra("com.smartisanos.doppelganger.had_choose");
+        cleanIntent.removeExtra("intent_extra_for_flip_animation");
+        cleanIntent.removeExtra("intent_extra_for_search");
+        if (userId <= 0) {
+            context.startActivity(cleanIntent, options);
+            LauncherBelowKeyguardCompat.onExternalApplicationLaunched(context);
+            return;
+        }
+        UserHandle user = targetUser != null ? targetUser : userHandleForIdentifier(userId);
+        if (user == null) {
+            java.lang.reflect.Constructor<UserHandle> constructor =
+                    UserHandle.class.getDeclaredConstructor(Integer.TYPE);
+            constructor.setAccessible(true);
+            user = constructor.newInstance(Integer.valueOf(userId));
+        }
         Method method = Context.class.getMethod("startActivityAsUser",
                 Intent.class, android.os.Bundle.class, UserHandle.class);
         method.setAccessible(true);
-        method.invoke(context, intent, options, user);
-        if (!context.getPackageName().equals(targetPackage)) LauncherBelowKeyguardCompat.onExternalApplicationLaunched(context);
+        method.invoke(context, cleanIntent, options, user);
+        LauncherBelowKeyguardCompat.onExternalApplicationLaunched(context);
+    }
+
+    private static ComponentName launchMainActivity(LauncherApps apps, UserHandle user,
+            ComponentName component, String packageName, android.graphics.Rect bounds,
+            android.os.Bundle options, int userId) {
+        if (apps == null || user == null) return null;
+        if (component != null && startMainActivity(apps, user, component, bounds, options, userId)) {
+            return component;
+        }
+        List<LauncherActivityInfo> activities;
+        try {
+            activities = apps.getActivityList(packageName, user);
+        } catch (RuntimeException error) {
+            Log.w("LauncherAppLaunch", "query_failed pkg=" + packageName + " user=" + userId
+                    + " error=" + error.getClass().getSimpleName());
+            return null;
+        }
+        if (activities == null || activities.size() != 1 || activities.get(0) == null) return null;
+        ComponentName replacement = activities.get(0).getComponentName();
+        if (replacement == null || replacement.equals(component)
+                || !packageName.equals(replacement.getPackageName())) return null;
+        return startMainActivity(apps, user, replacement, bounds, options, userId) ? replacement : null;
+    }
+
+    private static boolean startMainActivity(LauncherApps apps, UserHandle user,
+            ComponentName component, android.graphics.Rect bounds, android.os.Bundle options, int userId) {
+        try {
+            apps.startMainActivity(component, user, bounds, options);
+        } catch (RuntimeException error) {
+            Log.w("LauncherAppLaunch", "launcher_apps_failed pkg=" + component.getPackageName()
+                    + " user=" + userId + " error=" + error.getClass().getSimpleName());
+            return false;
+        }
+        Log.i("LauncherAppLaunch", "launcher_apps_requested pkg=" + component.getPackageName()
+                + " user=" + userId);
+        return true;
     }
 
     public static void openLauncherPasswordFallback(int requestCode) {
@@ -7310,52 +7404,17 @@ public final class MaintainedLauncherSettingsHost {
                 return false;
             }
             ComponentName component = new ComponentName(segments.get(0), segments.get(1));
+            int userId = 0;
             if (segments.size() >= 3) {
-                long serial = Long.parseLong(segments.get(2));
-                UserHandle profile = userHandleForSerial(activity, serial);
-                LauncherApps launcherApps =
-                        (LauncherApps) activity.getSystemService(Context.LAUNCHER_APPS_SERVICE);
-                if (profile != null && launcherApps != null) {
-                    try {
-                        launcherApps.startMainActivity(component, profile, null, null);
-                        logOperation(activity, "PROFILE_LAUNCH", "launcher_apps_ok component="
-                                + component + ", serial=" + serial + ", userId="
-                                + userIdentifier(profile));
-                        return true;
-                    } catch (Throwable launcherError) {
-                        logOperation(activity, "PROFILE_LAUNCH", "launcher_apps_failed component="
-                                + component + ", serial=" + serial + ", error="
-                                + shortError(launcherError));
-                        Intent profileIntent = new Intent(Intent.ACTION_MAIN);
-                        profileIntent.addCategory(Intent.CATEGORY_LAUNCHER);
-                        profileIntent.setComponent(component);
-                        profileIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                                | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-                        try {
-                            Method startAsUser = Context.class.getMethod("startActivityAsUser",
-                                    Intent.class, UserHandle.class);
-                            startAsUser.setAccessible(true);
-                            startAsUser.invoke(activity, profileIntent, profile);
-                            logOperation(activity, "PROFILE_LAUNCH", "start_as_user_ok component="
-                                    + component + ", userId=" + userIdentifier(profile));
-                            return true;
-                        } catch (Throwable fallbackError) {
-                            logOperation(activity, "PROFILE_LAUNCH", "start_as_user_failed component="
-                                    + component + ", userId=" + userIdentifier(profile)
-                                    + ", error=" + shortError(fallbackError));
-                            return false;
-                        }
-                    }
-                }
-                logOperation(activity, "PROFILE_LAUNCH", "profile_not_found component="
-                        + component + ", serial=" + serial);
-                return false;
+                UserHandle profile = resolveLaunchProfile(activity, Long.parseLong(segments.get(2)));
+                userId = userIdentifier(profile);
+                if (userId <= 0 || Process.myUserHandle().equals(profile)) return false;
             }
             Intent target = new Intent(Intent.ACTION_MAIN);
             target.addCategory(Intent.CATEGORY_LAUNCHER);
             target.setComponent(component);
             target.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-            activity.startActivity(target);
+            startActivityForUser(activity, target, null, userId);
             return true;
         } catch (Throwable ignored) {
             logOperation(activity, "PROFILE_LAUNCH", "failed uri=" + uri
@@ -7365,30 +7424,12 @@ public final class MaintainedLauncherSettingsHost {
     }
 
     public static Uri appendProfileSerialToSearchUri(Context context, Uri uri, int userId) {
-        if (context == null || uri == null || userId <= 0) {
+        if (uri == null || userId <= 0) {
             return uri;
         }
-        try {
-            LauncherApps launcherApps =
-                    (LauncherApps) context.getSystemService(Context.LAUNCHER_APPS_SERVICE);
-            if (launcherApps == null) {
-                return uri;
-            }
-            List<UserHandle> profiles = launcherApps.getProfiles();
-            if (profiles == null) {
-                return uri;
-            }
-            for (UserHandle profile : profiles) {
-                if (profile != null && userIdentifier(profile) == userId) {
-                    long serial = profileSerial(context, profile);
-                    if (serial >= 0L) {
-                        return uri.buildUpon().appendPath(String.valueOf(serial)).build();
-                    }
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-        return uri;
+        long serial = context == null ? -1L : com.smartisanos.launcher.profile.DoppelgangerCompat
+                .profileSerialForUserId(context, userId);
+        return uri.buildUpon().appendPath(String.valueOf(serial)).build();
     }
 
     private static long profileSerial(Context context, UserHandle user) {
@@ -7407,6 +7448,12 @@ public final class MaintainedLauncherSettingsHost {
         } catch (Throwable ignored) {
         }
         return userIdentifier(user);
+    }
+
+    private static UserHandle resolveLaunchProfile(Context context, long serial) {
+        android.os.UserManager manager =
+                (android.os.UserManager) context.getSystemService(Context.USER_SERVICE);
+        return serial < 0L || manager == null ? null : manager.getUserForSerialNumber(serial);
     }
 
     private static UserHandle userHandleForSerial(Context context, long serial) {
@@ -9261,9 +9308,10 @@ public final class MaintainedLauncherSettingsHost {
             }
             Intent target;
             if (!TextUtils.isEmpty(shortcutId)) {
+                long serial = source.getLongExtra(EXTRA_PASSWORD_TARGET_SERIAL, -1L);
+                int userId = source.getIntExtra(EXTRA_PASSWORD_TARGET_USER, 0);
                 target = com.smartisanos.launcher.ShortcutCompatBridge.createLaunchIntent(activity,
-                        pkg, shortcutId, source.getLongExtra(EXTRA_PASSWORD_TARGET_SERIAL, -1L),
-                        source.getLongExtra(EXTRA_PASSWORD_TARGET_SERIAL, -1L) >= 0L);
+                        pkg, shortcutId, serial, userId <= 0 && serial >= 0L);
             } else {
                 target = new Intent(Intent.ACTION_MAIN);
                 target.addCategory(Intent.CATEGORY_LAUNCHER);
@@ -9286,23 +9334,15 @@ public final class MaintainedLauncherSettingsHost {
             long serial = target.getLongExtra(EXTRA_PASSWORD_TARGET_SERIAL, -1L);
             target.removeExtra(EXTRA_PASSWORD_TARGET_USER);
             target.removeExtra(EXTRA_PASSWORD_TARGET_SERIAL);
+            if (userId > 0 && serial >= 0L
+                    && userIdentifier(resolveLaunchProfile(activity, serial)) != userId) {
+                throw new android.content.ActivityNotFoundException("Profile identity changed");
+            }
             if (target.hasExtra(com.smartisanos.launcher.ShortcutCompatBridge.EXTRA_ID)) {
                 activity.startActivity(target);
                 return;
             }
-            UserHandle profile = userHandleForSerial(activity, serial);
-            if (profile != null && target.getComponent() != null) {
-                LauncherApps launcherApps =
-                        (LauncherApps) activity.getSystemService(Context.LAUNCHER_APPS_SERVICE);
-                if (launcherApps == null) {
-                    throw new IllegalStateException("LauncherApps unavailable");
-                }
-                launcherApps.startMainActivity(target.getComponent(), profile, null, null);
-            } else if (isDoppelgangerUserId(userId)) {
-                startActivityForUser(activity, target, null, userId);
-            } else {
-                activity.startActivity(target);
-            }
+            startActivityForUser(activity, target, null, userId);
         } catch (Throwable t) {
             Toast.makeText(activity, "无法启动应用", Toast.LENGTH_SHORT).show();
         }
@@ -10283,8 +10323,13 @@ public final class MaintainedLauncherSettingsHost {
                 } catch (Throwable ignored) {
                 }
                 if (themeTransition && exitAnimation != 0 && Build.VERSION.SDK_INT >= 16) {
-                    activity.startActivity(intent, android.app.ActivityOptions
-                            .makeCustomAnimation(activity, 0, exitAnimation).toBundle());
+                    try {
+                        activity.startActivity(intent, android.app.ActivityOptions
+                                .makeCustomAnimation(activity, 0, exitAnimation).toBundle());
+                    } catch (RuntimeException animationError) {
+                        Log.w(LOG_TAG, "THEME_HOME_ANIMATED_START_FAILED", animationError);
+                        activity.startActivity(intent);
+                    }
                 } else {
                     activity.startActivity(intent);
                 }
@@ -10295,7 +10340,8 @@ public final class MaintainedLauncherSettingsHost {
                 return;
             }
             launchContext.startActivity(launcherHomeIntent(launchContext));
-        } catch (Throwable ignored) {
+        } catch (Throwable error) {
+            Log.w(LOG_TAG, "LAUNCHER_FOREGROUND_START_FAILED theme=" + themeTransition, error);
         }
     }
 
@@ -11027,7 +11073,7 @@ public final class MaintainedLauncherSettingsHost {
         }
         // ThemeItemActivity waits 100 ms after the original theme state is committed.
         // Its handler captures the transition image, finishes the settings page and returns HOME.
-        root.postDelayed(new Runnable() {
+        new Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
             public void run() {
                 if (activity.isFinishing()
                         || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) {
@@ -11186,23 +11232,24 @@ public final class MaintainedLauncherSettingsHost {
         if (!stored) {
             return false;
         }
-        Object handlerInstance = null;
-        Class<?> handler = null;
+        boolean registered = false;
         try {
             Class<?> require = Class.forName("com.smartisanos.launcher.theme.ChangeThemeHandler$RequireChangeFrom");
             Object setting = Enum.valueOf((Class<Enum>) require.asSubclass(Enum.class), "SETTING");
-            handler = Class.forName("com.smartisanos.launcher.theme.t");
-            handlerInstance = handler.getMethod("getInstance").invoke(null);
-            if (handlerInstance != null) {
-                handler.getMethod("a", require).invoke(handlerInstance, setting);
-            }
-        } catch (Throwable ignored) {
+            Class<?> handler = Class.forName("com.smartisanos.launcher.theme.t");
+            Object transition = handler.getMethod("getInstance").invoke(null);
+            handler.getMethod("a", require).invoke(transition, setting);
+            registered = true;
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            Log.w(LOG_TAG, "THEME_SETTING_REGISTRATION_FAILED id=" + id, error);
         }
         try {
             Class<?> settings = Class.forName("com.smartisanos.launcher.data.O");
             settings.getMethod("a", android.content.ContentResolver.class, String.class)
                     .invoke(null, activity.getContentResolver(), id);
-        } catch (Throwable ignored) {
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            Log.w(LOG_TAG, "THEME_SETTING_WRITE_FAILED id=" + id, error);
+            if (registered) storeThemeSelection(activity, id);
         }
         try {
             Class<?> proxy = Class.forName("com.smartisanos.launcher.ja");
@@ -11210,7 +11257,7 @@ public final class MaintainedLauncherSettingsHost {
             proxy.getMethod("l", Boolean.TYPE).invoke(instance, false);
         } catch (Throwable ignored) {
         }
-        return true;
+        return registered;
     }
 
     private static void storeThemeSelection(Context context, String id) {
@@ -11900,11 +11947,14 @@ public final class MaintainedLauncherSettingsHost {
     private static final String UPDATE_BADGE_PREFS = "launcher_update_badge";
     private static final String UPDATE_BADGE_VERSION = "latest_installable_version";
     private static final long UPDATE_BADGE_INTERVAL_MS = 24 * 60 * 60 * 1000L;
+    private static final long UPDATE_BADGE_RETRY_MS = 15 * 60 * 1000L;
     private static final String UPDATE_BADGE_LAST_CHECK = "last_check_at_ms";
+    private static final String UPDATE_BADGE_LAST_CHECK_SUCCEEDED = "last_check_succeeded";
     private static final long UPDATE_BADGE_START_DELAY_MS = 15_000L;
     private static WeakReference<View> sUpdateBadgeView = new WeakReference<>(null);
     private static final Handler UPDATE_BADGE_HANDLER = new Handler(Looper.getMainLooper());
     private static Runnable sUpdateBadgePoll;
+    private static long sUpdateCheckId;
 
     private static void bindUpdateBadge(Activity activity, View versionView) {
         if (!(versionView instanceof TextView)) return;
@@ -11927,19 +11977,24 @@ public final class MaintainedLauncherSettingsHost {
                     sUpdateBadgePoll = null;
                     return;
                 }
-                if (millisUntilUpdateBadgeCheck(app) == 0L) checkForUpdates(app, null);
-                scheduleUpdateBadgeCheck(app, 0L);
+                if (millisUntilUpdateBadgeCheck(app) == 0L) {
+                    checkForUpdates(app, null);
+                } else {
+                    scheduleUpdateBadgeCheck(app, 0L);
+                }
             }
         };
         UPDATE_BADGE_HANDLER.postDelayed(sUpdateBadgePoll, delay);
     }
 
     private static long millisUntilUpdateBadgeCheck(Context context) {
-        long last = context.getSharedPreferences(UPDATE_BADGE_PREFS, Context.MODE_PRIVATE)
-                .getLong(UPDATE_BADGE_LAST_CHECK, 0L);
+        SharedPreferences prefs = context.getSharedPreferences(UPDATE_BADGE_PREFS, Context.MODE_PRIVATE);
+        long last = prefs.getLong(UPDATE_BADGE_LAST_CHECK, 0L);
         long now = System.currentTimeMillis();
         if (last <= 0L || last > now) return 0L;
-        return Math.max(0L, UPDATE_BADGE_INTERVAL_MS - (now - last));
+        long interval = prefs.getBoolean(UPDATE_BADGE_LAST_CHECK_SUCCEEDED, false)
+                ? UPDATE_BADGE_INTERVAL_MS : UPDATE_BADGE_RETRY_MS;
+        return Math.max(0L, interval - (now - last));
     }
 
     private static void renderUpdateBadge(Context context) {
@@ -11964,8 +12019,10 @@ public final class MaintainedLauncherSettingsHost {
 
     private static void rememberUpdateBadge(Context context, int versionCode) {
         context.getSharedPreferences(UPDATE_BADGE_PREFS, Context.MODE_PRIVATE)
-                .edit().putInt(UPDATE_BADGE_VERSION, versionCode).apply();
+                .edit().putInt(UPDATE_BADGE_VERSION, versionCode)
+                .putBoolean(UPDATE_BADGE_LAST_CHECK_SUCCEEDED, true).apply();
         renderUpdateBadge(context);
+        scheduleUpdateBadgeCheck(context, 0L);
     }
 
     private static void checkForUpdates(final Activity activity) {
@@ -11974,9 +12031,14 @@ public final class MaintainedLauncherSettingsHost {
 
     private static void checkForUpdates(final Context app, final Activity activity) {
         final boolean interactive = activity != null;
-        if (interactive ? !requireLauncherNetwork(activity) : !LauncherNetworkPolicy.isEnabled()) return;
+        if (interactive && !requireLauncherNetwork(activity)) return;
+        final long networkGeneration = LauncherNetworkPolicy.currentGeneration();
+        if (networkGeneration < 0L) return;
+        final long checkId = ++sUpdateCheckId;
         app.getSharedPreferences(UPDATE_BADGE_PREFS, Context.MODE_PRIVATE).edit()
-                .putLong(UPDATE_BADGE_LAST_CHECK, System.currentTimeMillis()).apply();
+                .putLong(UPDATE_BADGE_LAST_CHECK, System.currentTimeMillis())
+                .putBoolean(UPDATE_BADGE_LAST_CHECK_SUCCEEDED, false).apply();
+        scheduleUpdateBadgeCheck(app, 0L);
         if (interactive) logOperation(activity, "ACTION", "check_for_updates");
         final Resources resources = interactive ? getMaintainedResources(activity) : null;
         final String checkTitle = interactive ? getString(resources, "check_update_title", "检查更新") : null;
@@ -11990,21 +12052,23 @@ public final class MaintainedLauncherSettingsHost {
                 HttpURLConnection conn = null;
                 try {
                     URL url = new URL(UPDATE_RELEASE_API);
-                    conn = LauncherNetworkPolicy.open(url);
+                    conn = LauncherNetworkPolicy.open(url, networkGeneration);
                     conn.setConnectTimeout(8000);
                     conn.setReadTimeout(10000);
                     conn.setRequestProperty("Accept", "application/json");
                     int code = conn.getResponseCode();
                     if (code == 404) {
-                        handler.post(new Runnable() {
-                            public void run() { rememberUpdateBadge(app, 0); }
+                        postUpdateCheckResult(handler, checkId, networkGeneration, new Runnable() {
+                            public void run() {
+                                rememberUpdateBadge(app, 0);
+                                if (!interactive || activity.isFinishing() || activity.isDestroyed()) return;
+                                showInfoDialog(activity, checkTitle,
+                                        getFormattedString(resources, "update_no_published_release",
+                                                "当前仓库还没有发布 Release\n当前版本：%1$s"
+                                                        + "\n\n后续发布桌面 APK 后，这里会提示下载更新。",
+                                                appVersion(activity)));
+                            }
                         });
-                        if (!interactive) return;
-                        postUpdateInfo(handler, activity, checkTitle,
-                                getFormattedString(resources, "update_no_published_release",
-                                        "当前仓库还没有发布 Release\n当前版本：%1$s"
-                                                + "\n\n后续发布桌面 APK 后，这里会提示下载更新。",
-                                        appVersion(activity)));
                         return;
                     }
                     if (code < 200 || code >= 300) {
@@ -12012,26 +12076,17 @@ public final class MaintainedLauncherSettingsHost {
                     }
                     String json = readText(conn.getInputStream());
                     JSONObject release = softwareReleaseFromResponse(json);
-                    if (release == null) {
-                        handler.post(new Runnable() {
-                            public void run() { rememberUpdateBadge(app, 0); }
-                        });
-                        if (!interactive) return;
-                        postUpdateInfo(handler, activity, checkTitle,
-                                getFormattedString(resources, "update_no_release",
-                                        "当前没有找到桌面软件 Release\n当前版本：%1$s",
-                                        appVersion(activity)));
-                        return;
-                    }
-                    final JSONObject latest = release.optJSONObject("latest");
+                    final JSONObject latest = release == null ? null : release.optJSONObject("latest");
                     if (latest == null) {
-                        handler.post(new Runnable() {
-                            public void run() { rememberUpdateBadge(app, 0); }
+                        postUpdateCheckResult(handler, checkId, networkGeneration, new Runnable() {
+                            public void run() {
+                                rememberUpdateBadge(app, 0);
+                                if (!interactive || activity.isFinishing() || activity.isDestroyed()) return;
+                                showInfoDialog(activity, checkTitle,
+                                        getFormattedString(resources, "update_no_release",
+                                                "当前没有找到桌面软件 Release\n当前版本：%1$s", appVersion(activity)));
+                            }
                         });
-                        if (!interactive) return;
-                        postUpdateInfo(handler, activity, checkTitle,
-                                getFormattedString(resources, "update_no_release",
-                                        "当前没有找到桌面软件 Release\n当前版本：%1$s", appVersion(activity)));
                         return;
                     }
                     final int latestVersionCode = latest.optInt("version_code", 0);
@@ -12044,15 +12099,15 @@ public final class MaintainedLauncherSettingsHost {
                     final String finalApkUrl = apkUrl.startsWith("/")
                             ? "https://icon.fangbianmian.fun" + apkUrl : apkUrl;
                     final String finalApkName = apkName;
-                    final String finalName = name.length() == 0 ? tag : name;
+                    final String finalName = name.isEmpty() ? tag : name + " (" + latestVersionCode + ")";
                     final String finalBody = body;
-                    handler.post(new Runnable() {
+                    postUpdateCheckResult(handler, checkId, networkGeneration, new Runnable() {
                         public void run() {
                             boolean installable = latestVersionCode > 0
                                     && "com.smartisanos.launcher".equals(latest.optString("package_name", ""))
                                     && finalApkUrl.startsWith("https://icon.fangbianmian.fun/v1/app/releases/")
                                     && sha256.length() == 64 && isHexString(sha256);
-                            rememberUpdateBadge(app, installable ? latestVersionCode : 0);
+                            if (installable) rememberUpdateBadge(app, latestVersionCode);
                             if (!interactive || activity.isFinishing() || activity.isDestroyed()) return;
                             int versionComparison = latestVersionCode > appVersionCode(activity) ? 1
                                     : (latestVersionCode < appVersionCode(activity) ? -1 : 0);
@@ -12123,10 +12178,15 @@ public final class MaintainedLauncherSettingsHost {
                 } catch (Throwable t) {
                     if (!interactive) return;
                     final String error = shortError(t);
-                    postUpdateInfo(handler, activity, checkTitle,
-                            getFormattedString(resources, "update_info_failed",
-                                    "无法获取线上版本信息\n当前版本：%1$s\n\n%2$s",
-                                    appVersion(activity), error));
+                    postUpdateCheckResult(handler, checkId, networkGeneration, new Runnable() {
+                        public void run() {
+                            if (activity.isFinishing() || activity.isDestroyed()) return;
+                            showInfoDialog(activity, checkTitle,
+                                    getFormattedString(resources, "update_info_failed",
+                                            "无法获取线上版本信息\n当前版本：%1$s\n\n%2$s",
+                                            appVersion(activity), error));
+                        }
+                    });
                 } finally {
                     if (conn != null) {
                         LauncherNetworkPolicy.close(conn);
@@ -12136,10 +12196,13 @@ public final class MaintainedLauncherSettingsHost {
         }, "launcher-update-check").start();
     }
 
-    private static void postUpdateInfo(Handler handler, final Activity activity, final String title, final String message) {
+    private static void postUpdateCheckResult(Handler handler, final long checkId,
+                                              final long networkGeneration, final Runnable result) {
         handler.post(new Runnable() {
             public void run() {
-                showInfoDialog(activity, title, message);
+                if (checkId == sUpdateCheckId && LauncherNetworkPolicy.isCurrent(networkGeneration)) {
+                    result.run();
+                }
             }
         });
     }
@@ -12256,9 +12319,18 @@ public final class MaintainedLauncherSettingsHost {
         final Activity owner = activity;
         new Thread(new Runnable() {
             public void run() {
-                if (!verifyUpdateDownload(owner, downloadId)) return;
+                final boolean verified = verifyUpdateDownload(owner, downloadId);
                 owner.runOnUiThread(new Runnable() {
-                    public void run() { installApk(owner, downloadId); }
+                    public void run() {
+                        SharedPreferences prefs = owner.getSharedPreferences(THEME_DOWNLOAD_PREFS, Context.MODE_PRIVATE);
+                        if (prefs.getLong(PREF_UPDATE_DOWNLOAD_ID, -1) != downloadId) return;
+                        if (verified) {
+                            installApk(owner, downloadId);
+                        } else {
+                            cancelPreviousUpdateDownload(owner);
+                            cancelUpdateNotification(owner);
+                        }
+                    }
                 });
             }
         }, "launcher-update-verify").start();
@@ -12281,7 +12353,7 @@ public final class MaintainedLauncherSettingsHost {
             SharedPreferences prefs = context.getSharedPreferences(THEME_DOWNLOAD_PREFS, Context.MODE_PRIVATE);
             if (prefs.getLong(PREF_UPDATE_DOWNLOAD_ID, -1) != downloadId) return false;
             String path = prefs.getString(PREF_UPDATE_DOWNLOAD_ID + ".path", "");
-            return verifyUpdateApkFile(context, new File(path));
+            return verifyUpdateApkFile(context, new File(path), false);
         } catch (Throwable error) {
             Toast.makeText(context, "无法校验更新包，请重新下载", Toast.LENGTH_LONG).show();
             return false;
@@ -12289,6 +12361,10 @@ public final class MaintainedLauncherSettingsHost {
     }
 
     private static boolean verifyUpdateApkFile(Context context, File apk) {
+        return verifyUpdateApkFile(context, apk, true);
+    }
+
+    private static boolean verifyUpdateApkFile(Context context, File apk, boolean deleteOnMismatch) {
         try {
             String expected = context.getSharedPreferences(THEME_DOWNLOAD_PREFS, Context.MODE_PRIVATE)
                     .getString(PREF_UPDATE_DOWNLOAD_ID + ".sha256", "");
@@ -12311,8 +12387,8 @@ public final class MaintainedLauncherSettingsHost {
                 actual.append(String.format(java.util.Locale.ROOT, "%02x", value & 255));
             }
             if (!expected.equalsIgnoreCase(actual.toString())) {
-                apk.delete();
-                Toast.makeText(context, "更新包校验失败，文件已删除，请重新下载", Toast.LENGTH_LONG).show();
+                if (deleteOnMismatch) apk.delete();
+                Toast.makeText(context, "更新包校验失败，请重新下载", Toast.LENGTH_LONG).show();
                 return false;
             }
             return true;
@@ -13382,20 +13458,13 @@ public final class MaintainedLauncherSettingsHost {
         try {
             SharedPreferences prefs = context.getSharedPreferences(THEME_DOWNLOAD_PREFS, Context.MODE_PRIVATE);
             long id = prefs.getLong(PREF_UPDATE_DOWNLOAD_ID, -1);
+            clearCachedUpdateDownload(context, id);
             if (id != -1) {
                 DownloadManager manager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
                 if (manager != null) {
                     manager.remove(id);
                 }
             }
-            prefs.edit()
-                    .remove(PREF_UPDATE_DOWNLOAD_ID)
-                    .remove(PREF_UPDATE_DOWNLOAD_ID + ".path")
-                    .remove(PREF_UPDATE_DOWNLOAD_ID + ".url")
-                    .remove(PREF_UPDATE_DOWNLOAD_ID + ".tag")
-                    .remove(PREF_UPDATE_DOWNLOAD_ID + ".name")
-                    .remove(PREF_UPDATE_DOWNLOAD_ID + ".sha256")
-                    .commit();
         } catch (Throwable ignored) {
         }
     }

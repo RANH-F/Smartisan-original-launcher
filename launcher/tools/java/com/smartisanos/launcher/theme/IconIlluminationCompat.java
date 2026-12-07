@@ -60,6 +60,8 @@ public final class IconIlluminationCompat {
             new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
     private static final java.util.Set<String> BROKEN_MASKS = java.util.Collections.newSetFromMap(
             new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+    private static final Map<String, Boolean> PENDING_TEXTURE_REFRESH =
+            new HashMap<String, Boolean>();
     private static final Map<String, Boolean> READY_MASKS = java.util.Collections.synchronizedMap(
             new LinkedHashMap<String, Boolean>(32, 0.75f, true) {
                 @Override protected boolean removeEldestEntry(Map.Entry<String, Boolean> entry) {
@@ -69,6 +71,13 @@ public final class IconIlluminationCompat {
     private static volatile long recoveryEpoch;
     public static long recoveryEpoch() { return recoveryEpoch; }
     private static final Object MASK_LOCK = new Object();
+    private static final Map<String, Bitmap> QUEUED_MASKS = new HashMap<>();
+    private static String activeQueuedMask;
+    private static volatile Thread rendererThread;
+
+    public static void bindRendererThread() {
+        rendererThread = Thread.currentThread();
+    }
     private static final Object PREPARED_LOCK = new Object();
     private static final Map<String, Bitmap> PREPARED_FOLDER_LAYERS = new HashMap<>();
     private static String[] preparedPaths = new String[0];
@@ -232,7 +241,63 @@ public final class IconIlluminationCompat {
                 && path.endsWith(".png");
     }
 
-    public static boolean projectionBeingWritten(String key) { return WRITING_MASKS.contains(key); }
+    public static boolean projectionBeingWritten(String key) {
+        synchronized (QUEUED_MASKS) {
+            return QUEUED_MASKS.containsKey(key) || (key != null && key.equals(activeQueuedMask))
+                    || (key != null && WRITING_MASKS.contains(key));
+        }
+    }
+
+    static void refreshProjectionTextures(final File directory, final String key, boolean redrawIfMissing) {
+        final String prefix = new File(directory, key).getAbsolutePath() + '_';
+        synchronized (PENDING_TEXTURE_REFRESH) {
+            Boolean pending = PENDING_TEXTURE_REFRESH.get(prefix);
+            PENDING_TEXTURE_REFRESH.put(prefix, redrawIfMissing || Boolean.TRUE.equals(pending));
+            if (pending != null) return;
+        }
+        try {
+            Class<?> eventClass = Class.forName("com.smartisanos.smengine.n");
+            Object event = eventClass.getMethod("obtain").invoke(null);
+            eventClass.getMethod("j", Runnable.class).invoke(event, new Runnable() {
+                @Override public void run() {
+                    boolean redraw;
+                    synchronized (PENDING_TEXTURE_REFRESH) {
+                        redraw = Boolean.TRUE.equals(PENDING_TEXTURE_REFRESH.remove(prefix));
+                    }
+                    try {
+                        Class<?> worldClass = Class.forName("com.smartisanos.smengine.Ra");
+                        Object world = worldClass.getMethod("getInstance").invoke(null);
+                        Object textures = worldClass.getMethod("rt").invoke(world);
+                        java.lang.reflect.Method lookup = textures.getClass().getMethod("bb", String.class);
+                        java.lang.reflect.Method release = textures.getClass().getMethod("ab", String.class);
+                        boolean replaced = false;
+                        for (int layer = 1; layer <= SIGMAS.length; layer++) {
+                            String path = prefix + layer + ".png";
+                            if (lookup.invoke(textures, path) != null) {
+                                release.invoke(textures, path);
+                                replaced = true;
+                            }
+                        }
+                        if (replaced || redraw) {
+                            Object scene = worldClass.getMethod("jt").invoke(world);
+                            Object root = scene.getClass().getMethod("getRootNode").invoke(scene);
+                            root.getClass().getMethod("forceUpdateNeedDisplay").invoke(root);
+                            worldClass.getMethod("wt").invoke(world);
+                            Log.i(TAG, "PROJECTION_TEXTURE_REFRESH key=" + key);
+                        }
+                    } catch (ReflectiveOperationException error) {
+                        Log.w(TAG, "PROJECTION_TEXTURE_REFRESH_FAILED key=" + key, error);
+                    }
+                }
+            });
+            eventClass.getMethod("q", float.class).invoke(event, 0f);
+        } catch (ReflectiveOperationException error) {
+            synchronized (PENDING_TEXTURE_REFRESH) {
+                PENDING_TEXTURE_REFRESH.remove(prefix);
+            }
+            Log.w(TAG, "PROJECTION_TEXTURE_REFRESH_QUEUE_FAILED key=" + key, error);
+        }
+    }
 
     public static boolean projectionFilesReady(String key) {
         if (key == null || WRITING_MASKS.contains(key) || BROKEN_MASKS.contains(key)) return false;
@@ -344,13 +409,79 @@ public final class IconIlluminationCompat {
     }
 
     public static boolean prepare(Object item, Bitmap artwork) {
+        return prepare(item, artwork, false);
+    }
+
+    public static boolean prepareStaticArtwork(Object item, Bitmap artwork) {
+        return prepare(item, artwork, Thread.currentThread() == rendererThread);
+    }
+
+    private static boolean prepare(Object item, Bitmap artwork, boolean background) {
         if (!enabled() || item == null) return false;
         try {
             String key = (String) item.getClass().getMethod("Pe").invoke(item);
+            if (background) return queueArtwork(key, artwork);
             return write(key, artwork, false);
         } catch (Exception error) {
             Log.e(TAG, "PROJECTION_ITEM_KEY_FAILED", error);
             return false;
+        }
+    }
+
+    private static boolean queueArtwork(final String key, Bitmap artwork) {
+        final Context context = MaintainedLauncherSettingsHost.currentApplicationContext();
+        if (key == null || artwork == null || artwork.isRecycled() || context == null) return false;
+        final Bitmap snapshot = artwork.copy(Bitmap.Config.ARGB_8888, false);
+        if (snapshot == null) return false;
+        synchronized (QUEUED_MASKS) {
+            Bitmap previous = QUEUED_MASKS.put(key, snapshot);
+            if (previous != null) previous.recycle();
+        }
+        boolean accepted = com.smartisanos.home.settings.icons.IconPreviewRepository.get(context)
+                .scheduleProjectionRecovery(new Runnable() {
+            @Override public void run() {
+                synchronized (MASK_LOCK) {
+                    synchronized (QUEUED_MASKS) {
+                        if (QUEUED_MASKS.get(key) != snapshot) return;
+                        QUEUED_MASKS.remove(key);
+                        activeQueuedMask = key;
+                    }
+                    try {
+                        write(key, snapshot, false, true);
+                    } finally {
+                        synchronized (QUEUED_MASKS) { activeQueuedMask = null; }
+                        snapshot.recycle();
+                    }
+                }
+            }
+        });
+        if (!accepted) {
+            synchronized (QUEUED_MASKS) {
+                if (QUEUED_MASKS.get(key) == snapshot) {
+                    QUEUED_MASKS.remove(key);
+                    snapshot.recycle();
+                }
+            }
+        }
+        return accepted;
+    }
+
+    private static void discardQueuedArtwork(String key, boolean packageMatch) {
+        synchronized (QUEUED_MASKS) {
+            if (!packageMatch) {
+                Bitmap snapshot = QUEUED_MASKS.remove(key);
+                if (snapshot != null) snapshot.recycle();
+                return;
+            }
+            String prefix = key + '_';
+            for (Iterator<Map.Entry<String, Bitmap>> entries = QUEUED_MASKS.entrySet().iterator();
+                    entries.hasNext();) {
+                Map.Entry<String, Bitmap> entry = entries.next();
+                if (entry.getKey().startsWith(prefix)) {
+                    entry.getValue().recycle();
+                    entries.remove();
+                }
+            }
         }
     }
 
@@ -480,6 +611,7 @@ public final class IconIlluminationCompat {
     public static void remove(File files, String key) {
         synchronized (MASK_LOCK) {
         if (key == null) return;
+        discardQueuedArtwork(key, false);
         invalidatePreparedFolderLayers(key + '_');
         MASKS.remove(key); READY_MASKS.remove(key); BROKEN_MASKS.remove(key);
         if (files == null) return;
@@ -499,6 +631,7 @@ public final class IconIlluminationCompat {
     public static void removePackage(File files, String packageName) {
         synchronized (MASK_LOCK) {
         if (packageName == null || packageName.length() == 0) return;
+        discardQueuedArtwork(packageName, true);
         invalidatePreparedFolderLayers(packageName + '_');
         String prefix = packageName + '_';
         synchronized (READY_MASKS) {
@@ -549,6 +682,13 @@ public final class IconIlluminationCompat {
     /** Original Aa contract: full Alpha, 140px destination, eight 256px PNG files. */
     public static boolean write(String key, Bitmap artwork, boolean force) {
         synchronized (MASK_LOCK) {
+            if (key != null) discardQueuedArtwork(key, false);
+            return write(key, artwork, force, false);
+        }
+    }
+
+    private static boolean write(String key, Bitmap artwork, boolean force, boolean fromQueue) {
+        // The caller holds MASK_LOCK for cache validation and bundle publication.
         if (!enabled() || key == null || artwork == null || artwork.isRecycled()) return false;
         Context context = MaintainedLauncherSettingsHost.currentApplicationContext();
         File directory = new File(context.getFilesDir(), "shadow");
@@ -576,6 +716,7 @@ public final class IconIlluminationCompat {
             return true;
         }
         invalidatePreparedFolderLayers(key + '_');
+        boolean replacingLayers = new File(directory, key + "_1.png").isFile();
         WRITING_MASKS.add(key);
         READY_MASKS.remove(key); BROKEN_MASKS.add(key);
         try {
@@ -631,6 +772,10 @@ public final class IconIlluminationCompat {
                 }
             }
             BROKEN_MASKS.remove(key); READY_MASKS.put(key, Boolean.TRUE);
+            // The folder's shared projection is refreshed by its original compositor.
+            if ((fromQueue || replacingLayers) && !"com.smartisan.folder".equals(key)) {
+                refreshProjectionTextures(directory, key, fromQueue);
+            }
             Log.i(TAG, "ORIGINAL_PROJECTION_MASK_READY key=" + key + " layers=8 alphaCutoff=0");
             return true;
         } catch (java.io.IOException error) {
@@ -638,6 +783,5 @@ public final class IconIlluminationCompat {
             return false;
         }
         } finally { WRITING_MASKS.remove(key); }
-            }
     }
 }

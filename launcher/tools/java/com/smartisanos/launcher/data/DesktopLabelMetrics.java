@@ -40,10 +40,20 @@ public final class DesktopLabelMetrics {
         if (artwork <= 0.0f || labelHeight <= 0.0f) {
             return fallbackY;
         }
-        final float artworkBottom = artwork * 0.5f
-                - number(property, "icon_offset_y");
-        return -(artworkBottom + desktopGapForCurrentGrid() * widthScale()
-                + labelHeight * 0.5f);
+        return -(labelTopDepth(property, artwork) + labelHeight * 0.5f);
+    }
+
+    /** Bottom of a Dock label measured down from its cell center during layout. */
+    public static float dockLabelDepth(Object property, float textHeight) {
+        final float artwork = positive(number(property, "icon_size_origin_resize"),
+                positive(number(property, "icon_size_origin"), 0.0f));
+        if (artwork <= 0.0f || textHeight <= 0.0f) return 0.0f;
+        return labelTopDepth(property, artwork) + textHeight;
+    }
+
+    private static float labelTopDepth(Object property, float artwork) {
+        return artwork * 0.5f - number(property, "icon_offset_y")
+                + desktopGapForCurrentGrid() * widthScale();
     }
 
     static float desktopGapForCurrentGrid() {

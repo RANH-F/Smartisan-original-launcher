@@ -68,7 +68,7 @@ public final class FolderSceneMetrics {
         float visualRight = frameLeft + frameWidth;
         float visualBottom = frameTop + frameHeight;
 
-        if (titleCenterY > 0.0f && titleHeight > 0.0f) {
+        if (!Float.isNaN(titleCenterY) && titleHeight > 0.0f) {
             visualTop = Math.min(visualTop, titleCenterY - titleHeight * 0.5f);
             visualBottom = Math.max(visualBottom, titleCenterY + titleHeight * 0.5f);
             if (titleWidth > 0.0f) {
@@ -76,7 +76,7 @@ public final class FolderSceneMetrics {
                 visualRight = Math.max(visualRight, (width + titleWidth) * 0.5f);
             }
         }
-        if (indicatorCenterY > 0.0f && indicatorHeight > 0.0f) {
+        if (!Float.isNaN(indicatorCenterY) && indicatorHeight > 0.0f) {
             visualTop = Math.min(visualTop, indicatorCenterY - indicatorHeight * 0.5f);
             visualBottom = Math.max(visualBottom,
                     indicatorCenterY + indicatorHeight * 0.5f);

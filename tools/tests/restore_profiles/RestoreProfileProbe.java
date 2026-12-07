@@ -165,6 +165,35 @@ public final class RestoreProfileProbe {
         check(FolderTopologyValidator.validateDatabase(LayoutSnapshotExporter.db).valid, "folder topology remains valid");
         check(count(" WHERE user=10 AND folderIndex=-1") == 1, "preserved clone remains a root item");
     }
+
+    private static void legacyPrimaryAndNewInstall() throws Exception {
+        ProbeContext context = fresh();
+        Fixture.states.put(0, PackageState.PRESENT);
+        Fixture.states.put(10, PackageState.PRESENT);
+        current(app(10, -1, "Main"));
+        current(app(11, 10, "Main").put("cellIndex", 1));
+        current(app(12, 0, "NewApp").put("cellIndex", 2)
+                .put("packageName", "f03.new.app").put("componentName", "f03.new.app/Main"));
+        JSONObject legacyClone = app(2, 20, "Main").put("cellIndex", 1)
+                .put("sourceUserId", 20).put("sourceProfileSerial", 9020)
+                .put("identityKind", "PRIMARY_APP");
+        JSONObject source = layout(app(1, -1, "Main"), legacyClone);
+        check(preview(context, source).preservedNewAppCount == 1, "preview counts only genuinely new app");
+        for (int attempt = 0; attempt < 2; attempt++) {
+            check(restore(context, source).preserved == 1, "restore preserves new install");
+            check(count(" WHERE packageName='f03.new.app'") == 1, "new install remains once after restore");
+            check(count(" WHERE packageName='f03.clone.only' AND user=0") == 1,
+                    "legacy primary encodings merge without an extra icon");
+            check(count(" WHERE packageName='f03.clone.only' AND user=10") == 1,
+                    "mislabelled legacy archive restores to the clone profile");
+        }
+        Fixture.resolve = false;
+        check(restore(context, source).profileUnresolved == 1, "unresolved clone is reported");
+        check(count(" WHERE packageName='f03.clone.only' AND user=0") == 1,
+                "unresolved clone cannot materialize as another primary icon");
+        check(count(" WHERE packageName='f03.clone.only' AND user=10") == 1,
+                "existing clone remains available when archive profile cannot be resolved");
+    }
     private static void archiveAndPending() throws Exception {
         ProbeContext context = fresh(); Fixture.states.put(0, PackageState.UNKNOWN);
         JSONObject source = layout(app(1, 0, "Main"));
@@ -192,6 +221,63 @@ public final class RestoreProfileProbe {
         PendingItemRestoreHandler.onPackageAdded(context, PKG);
         check(count("") == 0 && pendingCount(context) == 1, "stale target serial cannot activate reused user id");
     }
+
+    private static void duplicateAppCleanup() throws Exception {
+        ProbeContext context = fresh();
+        Fixture.states.put(0, PackageState.PRESENT);
+        Fixture.states.put(10, PackageState.PRESENT);
+        JSONObject folder = app(5, 0, "").put("itemType", 2).put("packageName", "com.smartisan.folder")
+                .put("componentName", "").put("folderIndex", 0);
+        JSONObject clone = app(7, 20, "Main").put("folderIndex", 5).put("cellIndex", 1);
+        JSONObject duplicate = app(8, 30, "Main").put("folderIndex", 5).put("cellIndex", 2);
+        JSONObject source = layout(folder, app(6, -1, "Main").put("folderIndex", 5),
+                clone, duplicate, shortcut(9, 20, 9020, "pinned").put("folderIndex", 5).put("cellIndex", 3));
+        current(app(12, 10, "NewInstall").put("cellIndex", 4));
+        current(app(13, 10, "NewInstall").put("cellIndex", 5));
+        check(preview(context, source).preservedNewAppCount == 1, "preview merges duplicate current app rows");
+        LayoutSnapshotImporter.ImportResult result = restore(context, source);
+        check(result.duplicateAppsSkipped == 1 && result.preserved == 1, "restore merges both app sources");
+        check(count(" WHERE folderIndex=5 AND itemType=0") == 2, "folder keeps primary plus one clone");
+        check(count(" WHERE _id=7 AND user=10") == 1, "first archived clone keeps its folder position");
+        check(count(" WHERE folderIndex=5 AND itemType=1") == 1, "folder shortcut remains independent");
+        check(FolderTopologyValidator.validateDatabase(LayoutSnapshotExporter.db).valid, "cleanup keeps valid topology");
+
+        context = fresh();
+        Fixture.states.put(0, PackageState.PRESENT);
+        Fixture.states.put(10, PackageState.PRESENT);
+        pending(context).getParentFile().mkdirs();
+        result = LayoutSnapshotImporter.restore(context, source, 12, pending(context), new JSONObject(),
+                context.getCacheDir(), false);
+        check(result.duplicateAppsSkipped == 0 && count(" WHERE folderIndex=5 AND itemType=0") == 3,
+                "undo and rollback can restore the original archive placement");
+    }
+
+    private static void undoDoesNotAppendTheSameAppUnderAnotherComponentSpelling()
+            throws Exception {
+        ProbeContext context = fresh();
+        Fixture.states.put(0, PackageState.PRESENT);
+        Fixture.states.put(10, PackageState.PRESENT);
+        current(app(11, 0, PKG + ".Main").put("cellIndex", 3));
+        current(app(12, 10, PKG + ".Main").put("cellIndex", 4));
+        current(app(13, 0, "NewApp").put("cellIndex", 5)
+                .put("packageName", "f03.new.app").put("componentName", "f03.new.app/.Main"));
+        JSONObject source = layout(app(1, -1, ".Main"),
+                app(2, 20, ".Main").put("cellIndex", 1),
+                app(3, 20, ".Main").put("cellIndex", 2));
+        pending(context).getParentFile().mkdirs();
+        LayoutSnapshotImporter.ImportResult result = LayoutSnapshotImporter.restore(context,
+                source, 12, pending(context), new JSONObject(), context.getCacheDir(), false);
+        check(result.preserved == 1, "undo preserves only the genuinely new app");
+        check(result.duplicateAppsSkipped == 0, "undo replays archived rows without cleanup");
+        check(count(" WHERE packageName='f03.clone.only' AND user=0") == 1,
+                "undo does not append a differently spelled primary app");
+        check(count(" WHERE packageName='f03.clone.only' AND user=10") == 2,
+                "undo retains both archived clone rows and adds no copy");
+        check(count(" WHERE _id IN (1,2,3) AND componentName='f03.clone.only/.Main'") == 3,
+                "undo keeps the snapshot ids and original component spelling");
+        check(count(" WHERE packageName='f03.new.app'") == 1,
+                "new install stays on the desktop after undo");
+    }
     public static void main(String[] args) throws Exception {
         root = new File(args[0]).getCanonicalFile();
         if (!root.getPath().startsWith("/data/local/tmp/smartisan-restore-profiles-f03-")) throw new IllegalArgumentException("Unsafe probe root");
@@ -204,7 +290,8 @@ public final class RestoreProfileProbe {
             check(preview == 0 && result.preserved == 0 && count("") == 0, "baseline drops clone-only current row");
             System.out.println("BASELINE_LOSS_REPRODUCED preview=0 preserved=0 finalRows=0");
         } else {
-            matrix(); identities(); archiveAndPending();
+            matrix(); identities(); legacyPrimaryAndNewInstall(); duplicateAppCleanup();
+            undoDoesNotAppendTheSameAppUnderAnotherComponentSpelling(); archiveAndPending();
             System.out.println("PASS RESTORE_PROFILE_CHECKS=" + checks);
         }
         LayoutSnapshotExporter.db.close();

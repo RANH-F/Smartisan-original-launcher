@@ -211,6 +211,9 @@ public final class QuickDesktopController {
             }
             return 2;
         }
+        if (action == MotionEvent.ACTION_MOVE && !openingGesture && !rootGestureCancelled) {
+            return 0;
+        }
         if (action == MotionEvent.ACTION_POINTER_DOWN && event.getPointerCount() > 1
                 && openingGesture) {
             // The original multi-touch recognizer owns this sequence from here onward.

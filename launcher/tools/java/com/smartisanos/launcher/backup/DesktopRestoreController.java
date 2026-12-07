@@ -396,7 +396,7 @@ public final class DesktopRestoreController {
         File pending = new File(new File(context.getFilesDir(), "backup_restore"), "pending_items.json");
         LayoutSnapshotImporter.ImportResult result = LayoutSnapshotImporter.restore(context,
                 backup.layout, backup.manifest.gridMode, pending, backup.shortcutIcons,
-                backup.extractedRoot);
+                backup.extractedRoot, !rollback && !entry.undo);
         journal.write(entry, RestoreOperationJournal.State.DATABASE_COMMITTED, null);
         journal.write(entry, RestoreOperationJournal.State.APPLYING_PREFERENCES, null);
         String oldTheme = context.getSharedPreferences("launcher_settings", 0).getString("launcher_theme", "");
@@ -425,7 +425,8 @@ public final class DesktopRestoreController {
                 + " itemCount=" + result.restored + " missingAppCount=" + result.missing
                 + " preservedNewItemCount=" + result.preserved
                 + " profileUnresolved=" + result.profileUnresolved
-                + " shortcutUnresolved=" + result.shortcutUnresolved);
+                + " shortcutUnresolved=" + result.shortcutUnresolved
+                + " duplicateAppsSkipped=" + result.duplicateAppsSkipped);
     }
 
     public static void onLauncherFirstFrame(Context context, final String token, final String reason) {

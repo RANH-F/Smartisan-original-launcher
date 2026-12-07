@@ -38,7 +38,14 @@ def main():
     assert claim < update < guard < capture, 'stale capture must be checked after scene update and before readback'
     assert 'if-eqz p1, :quick_desktop_capture_done' in frame[guard:capture]
     publish = frame.find('->publishWorkspaceState(Ljava/lang/Object;II)V')
-    assert update < frame.index('->sr()I') < publish < guard, 'workspace geometry must be sampled by GL after update'
+    assert update < frame.index('->Ib(ZLcom/smartisanos/smengine/a/j;)I') < publish < guard, 'workspace geometry must be sampled by GL after update'
+    assert frame.index('->Ib(ZLcom/smartisanos/smengine/a/j;)I') < frame.index(
+        '->hasPositivePageScrollProgress()Z') < publish, 'rounded home index must be checked against the active scroll'
+    page = (ROOT / 'launcher/smali/com/smartisanos/launcher/view/b/fa.smali').read_text('utf-8')
+    check_progress = page.split('.method public hasPositivePageScrollProgress()Z', 1)[1].split('.end method', 1)[0]
+    assert re.search(r'cmpg-float v0, v0, v1\s+if-gtz v0, :away_from_home\s+return v1\s+'
+                     r':away_from_home\s+const/4 v0, 0x1\s+return v0', check_progress), (
+        'only positive progress away from home may suppress the home gesture')
 
     def run(cmd, log):
         result = subprocess.run(list(map(str, cmd)), capture_output=True, text=True,

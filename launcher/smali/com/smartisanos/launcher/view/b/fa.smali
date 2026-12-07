@@ -2653,12 +2653,23 @@
 .end method
 
 .method public Ib(Z)I
-    .locals 4
+    .locals 1
 
-    .line 1
     new-instance v0, Lcom/smartisanos/smengine/a/j;
 
     invoke-direct {v0}, Lcom/smartisanos/smengine/a/j;-><init>()V
+
+    invoke-virtual {p0, p1, v0}, Lcom/smartisanos/launcher/view/b/fa;->Ib(ZLcom/smartisanos/smengine/a/j;)I
+
+    move-result p0
+
+    return p0
+.end method
+
+.method public Ib(ZLcom/smartisanos/smengine/a/j;)I
+    .locals 4
+
+    move-object v0, p2
 
     .line 2
     iget-object v1, p0, Lcom/smartisanos/launcher/view/b/fa;->sQ:Lcom/smartisanos/launcher/view/b/P;
@@ -4128,6 +4139,26 @@
     iput p1, p0, Lcom/smartisanos/launcher/view/b/fa;->IQ:F
 
     return-void
+.end method
+
+.method public hasPositivePageScrollProgress()Z
+    .locals 2
+
+    # PageScrollAnimation.J publishes its position here and clears it to -1 on end.
+    iget v0, p0, Lcom/smartisanos/launcher/view/b/fa;->IQ:F
+
+    const/4 v1, 0x0
+
+    cmpg-float v0, v0, v1
+
+    if-gtz v0, :away_from_home
+
+    return v1
+
+    :away_from_home
+    const/4 v0, 0x1
+
+    return v0
 .end method
 
 .method public Mb(Z)V

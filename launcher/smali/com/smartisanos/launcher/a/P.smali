@@ -4,7 +4,7 @@
 
 
 # static fields
-.field private static Sj:J
+.field private static volatile Sj:J
 
 .field private static final log:Lcom/smartisanos/launcher/va;
 
@@ -615,6 +615,16 @@
 
 
 # virtual methods
+.method public static resetLaunchDebounce()V
+    .locals 2
+
+    const-wide/16 v0, 0x0
+
+    sput-wide v0, Lcom/smartisanos/launcher/a/P;->Sj:J
+
+    return-void
+.end method
+
 .method public ed()V
     .locals 9
 

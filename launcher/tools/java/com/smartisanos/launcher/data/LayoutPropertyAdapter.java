@@ -73,17 +73,18 @@ public final class LayoutPropertyAdapter {
         float iconHiddenOriginal = acceptance
                 ? numericField(property, "icon_offset_y_without_app_name") : 0f;
         float dockOriginal = acceptance ? numericField(property, "dock_height") : 0f;
-        // Open-folder resources are one width-owned visual scene. Scale their
-        // LayoutProperty values together before any node/animation is created.
-        // Ordinary pages keep their original scene geometry and adapt only the
-        // icon boxes below when the surface is wider than the resource profile.
+        // Open-folder resources are a fixed-aspect 3x3 bookcase scene. On wide or
+        // nearly-square screens (such as foldable inner displays), scaling by scaleX
+        // alone inflates vertical margins and bookcase height past window_height.
+        // Scale by Math.min(scaleX, scaleY) and derive vertical folder margins from
+        // the centered bookcase grid height.
         float scale = folderLayout
-                ? scaleX : Math.min(1.0f, Math.min(scaleX, scaleY));
+                ? Math.min(scaleX, scaleY) : Math.min(1.0f, Math.min(scaleX, scaleY));
         float iconScale = Math.min(scaleX, scaleY);
         if (!folderLayout) {
             scaleIconBoxes(property, iconScale);
         }
-        if (!desktopPortrait && Math.abs(scale - 1.0f) < EPSILON
+        if (!folderLayout && !desktopPortrait && Math.abs(scale - 1.0f) < EPSILON
                 && Math.abs(scaleX - 1.0f) < EPSILON
                 && Math.abs(scaleY - 1.0f) < EPSILON) {
             return;
@@ -109,6 +110,9 @@ public final class LayoutPropertyAdapter {
                         field.setInt(property, Math.round(value * factor));
                     }
                 }
+            }
+            if (folderLayout) {
+                normalizeFolderGeometry(property, height);
             }
             Log.i(TAG, "adapt suffix=" + suffix
                     + ", screen=" + width + "x" + height
@@ -405,11 +409,10 @@ public final class LayoutPropertyAdapter {
         if ("dot_width".equals(name) || "dot_height".equals(name)) {
             return scale;
         }
-        // The opened folder is one fixed-aspect scene designed from the screen width.
-        // Its frame, grid, icon offsets and labels must all use the same scale or the
-        // cells drift away from the shelves on tall displays.
+        // The opened folder is one fixed-aspect scene. Its frame, grid, icon
+        // offsets and labels must all share the same uniform folder scale.
         if ("_folder".equals(suffix)) {
-            return scaleX;
+            return scale;
         }
         if (name.startsWith("folder_preview_")) {
             return scale;
@@ -449,6 +452,37 @@ public final class LayoutPropertyAdapter {
             return scale;
         }
         return 1.0f;
+    }
+
+    private static void normalizeFolderGeometry(Object property, int windowHeight) {
+        try {
+            float bookcaseHeight = numericField(property, "folder_bookcase_height");
+            if (bookcaseHeight > 0f && windowHeight > 0) {
+                float folderGridHeight = bookcaseHeight * (1052.0f / 1356.0f);
+                float folderMarginV = Math.max(0.0f, (windowHeight - folderGridHeight) * 0.5f);
+                setNumericField(property, "page_view_margin_top", folderMarginV);
+                setNumericField(property, "page_view_margin_bottom", folderMarginV);
+            }
+            setNumericField(property, "dock_height", 0.0f);
+        } catch (Throwable ignored) {
+        }
+        resetCachedFolderSceneNodes();
+    }
+
+    private static void resetCachedFolderSceneNodes() {
+        try {
+            Class<?> folderViewClass = Class.forName("com.smartisanos.launcher.view.b.t");
+            String[] staticNodes = {"UM", "aR", "bR", "cR", "dR"};
+            for (String fieldName : staticNodes) {
+                try {
+                    Field field = folderViewClass.getDeclaredField(fieldName);
+                    field.setAccessible(true);
+                    field.set(null, null);
+                } catch (Throwable ignored) {
+                }
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     private static boolean containsAny(String value, String... needles) {

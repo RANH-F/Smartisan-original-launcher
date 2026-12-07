@@ -5542,6 +5542,8 @@
 
     iput-object v7, p0, Lcom/smartisanos/launcher/view/b/t;->sceneMetrics:Lcom/smartisanos/launcher/data/FolderSceneMetrics$Result;
 
+    invoke-direct {p0}, Lcom/smartisanos/launcher/view/b/t;->fitBackgroundToViewport()V
+
     invoke-virtual {v7}, Lcom/smartisanos/launcher/data/FolderSceneMetrics$Result;->getUniformScale()F
 
     move-result v1

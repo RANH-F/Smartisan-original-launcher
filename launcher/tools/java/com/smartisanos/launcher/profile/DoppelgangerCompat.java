@@ -92,8 +92,9 @@ public final class DoppelgangerCompat {
             if (sourceSerial >= 0L && serial != sourceSerial) continue;
             if (!hasEnabledBusinessRecord(context, packageName, componentName, user)) continue;
             if (!hasLauncherActivity(context, packageName, componentName, user)) continue;
+            if (best != null && sourceSerial < 0L) return null;
             best = user;
-            break;
+            if (sourceSerial >= 0L) break;
         }
         if (best == null && sourceSerial >= 0L) {
             return resolveDoppelganger(context, packageName, componentName, -1L, sourceUserId);

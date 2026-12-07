@@ -1,7 +1,10 @@
 package com.smartisanos.launcher.backup;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.LauncherActivityInfo;
+import android.content.pm.LauncherApps;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
@@ -15,7 +18,10 @@ import com.smartisanos.launcher.model.ProfileRepository;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public final class RestoreMergePlanner {
@@ -36,6 +42,7 @@ public final class RestoreMergePlanner {
         Plan plan = new Plan();
         JSONArray items = backup.layout.getJSONArray("items");
         HashSet<String> backupKeys = new HashSet<String>();
+        AppIdentity apps = new AppIdentity(context);
         for (int i = 0; i < items.length(); i++) {
             JSONObject source = items.getJSONObject(i);
             if (isFolder(source)) {
@@ -46,16 +53,17 @@ public final class RestoreMergePlanner {
             JSONObject item = LayoutSnapshotImporter.remapIdentity(context, source,
                     new LayoutSnapshotImporter.ImportResult());
             if (item == null) continue;
-            backupKeys.add(stableKey(item));
+            boolean first = backupKeys.add(apps.key(item));
+            if (isAppIcon(item) && !first) continue;
             if (isRestoreCandidate(item) && isMissingConfirmed(context, item)) plan.missingAppCount++;
         }
         SQLiteDatabase db = LayoutSnapshotExporter.database(false);
-        Cursor cursor = db.query("table_iteminfos", null, null, null, null, null, null);
+        Cursor cursor = db.query("table_iteminfos", null, null, null, null, null,
+                "pageIndex ASC, cellIndex ASC, folderIndex ASC, _id ASC");
         try {
             while (cursor.moveToNext()) {
                 JSONObject item = cursorRow(cursor);
-                if (isRestoreCandidate(item) && !isMissingConfirmed(context, item)
-                        && !backupKeys.contains(stableKey(item))) {
+                if (shouldPreserve(context, item, backupKeys, apps)) {
                     plan.preservedNewItemCount++;
                     if (isShortcut(item)) plan.preservedNewShortcutCount++;
                     else plan.preservedNewAppCount++;
@@ -77,6 +85,83 @@ public final class RestoreMergePlanner {
         return plan;
     }
 
+    static boolean shouldPreserve(Context context, JSONObject item, Set<String> keys,
+                                  AppIdentity apps) {
+        if (!isRestoreCandidate(item)) return false;
+        String key = apps.key(item);
+        if (keys.contains(key) || isMissingConfirmed(context, item)) return false;
+        if (isAppIcon(item)) keys.add(key);
+        return true;
+    }
+
+    static boolean isAppIcon(JSONObject item) {
+        return item.optInt("itemType", -1) == 0 && hasComponent(item) && !isShortcut(item);
+    }
+
+    /** Resolves obsolete activity names only when Android exposes one launcher entry for that user. */
+    static final class AppIdentity {
+        private final Context context;
+        private final ProfileRepository profiles;
+        private final Map<String, String> soleComponents = new HashMap<String, String>();
+
+        AppIdentity(Context context) {
+            this.context = context;
+            profiles = new ProfileRepository(context);
+        }
+
+        String key(JSONObject item) {
+            if (!isAppIcon(item)) return stableKey(item);
+            return targetUserId(item) + "|" + item.optString("packageName", "") + "|"
+                    + componentClass(item);
+        }
+
+        void updateComponent(JSONObject item) throws Exception {
+            if (!isAppIcon(item)) return;
+            String name = liveClass(item);
+            if (name != null) item.put("componentName", name);
+        }
+
+        private String componentClass(JSONObject item) {
+            String live = liveClass(item);
+            return live == null ? savedClass(item) : live;
+        }
+
+        private String liveClass(JSONObject item) {
+            String pkg = item.optString("packageName", "");
+            int userId = targetUserId(item);
+            String key = userId + "|" + pkg;
+            if (!soleComponents.containsKey(key)) {
+                soleComponents.put(key, soleComponent(pkg, userId));
+            }
+            return soleComponents.get(key);
+        }
+
+        private String soleComponent(String pkg, int userId) {
+            if (context == null) return null;
+            try {
+                LauncherApps apps = (LauncherApps) context.getSystemService(Context.LAUNCHER_APPS_SERVICE);
+                UserHandle user = profiles.userForLegacyId(userId);
+                if (apps == null || user == null) return null;
+                List<LauncherActivityInfo> activities = apps.getActivityList(pkg, user);
+                if (activities == null || activities.size() != 1 || activities.get(0) == null) return null;
+                ComponentName name = activities.get(0).getComponentName();
+                if (name == null || !pkg.equals(name.getPackageName())
+                        || !apps.isActivityEnabled(name, user)) return null;
+                return name.getClassName();
+            } catch (RuntimeException ignored) {
+                return null;
+            }
+        }
+
+        private static String savedClass(JSONObject item) {
+            String pkg = item.optString("packageName", "");
+            String saved = item.optString("componentName", "");
+            ComponentName name = ComponentName.unflattenFromString(saved);
+            if (name != null && pkg.equals(name.getPackageName())) return name.getClassName();
+            return saved.startsWith(".") ? pkg + saved : saved;
+        }
+    }
+
     static boolean isInstalled(Context context, JSONObject item) {
         PackageState state = packageState(context, item);
         return state == PackageState.PRESENT || state == PackageState.DISABLED;
@@ -91,7 +176,7 @@ public final class RestoreMergePlanner {
         ProfileRepository profiles = new ProfileRepository(context);
         // Current DB rows and remapped archive/pending rows use the target legacy id.
         // A backup source serial must never be used as this device's runtime identity.
-        UserHandle user = profiles.userForLegacyId(item.optInt("user", 0));
+        UserHandle user = profiles.userForLegacyId(targetUserId(item));
         long serial = profiles.serialFor(user);
         if (item.has("targetProfileSerial") && item.optLong("targetProfileSerial", -1L) != serial)
             return PackageState.UNKNOWN;
@@ -107,7 +192,7 @@ public final class RestoreMergePlanner {
             // releases.  Package + shortcut id + profile is its stable original identity.
             return "shortcut|" + shortcut;
         }
-        return item.optInt("user", 0) + "|" + item.optString("packageName", "") + "|"
+        return targetUserId(item) + "|" + item.optString("packageName", "") + "|"
                 + item.optString("componentName", "") + "||"
                 + item.optInt("itemType", -1);
     }
@@ -165,8 +250,12 @@ public final class RestoreMergePlanner {
             // Older original shortcuts still have data1 and the database user column.
         }
         if (packageName.length() == 0 || shortcutId.length() == 0) return "";
-        long profile = userSerial != Long.MIN_VALUE ? userSerial : item.optLong("user", 0L);
+        long profile = userSerial != Long.MIN_VALUE ? userSerial : targetUserId(item);
         return packageName + "|" + shortcutId + "|" + profile;
+    }
+
+    private static int targetUserId(JSONObject item) {
+        return Math.max(0, item.optInt("user", 0));
     }
 
     static JSONObject cursorRow(Cursor cursor) throws Exception {

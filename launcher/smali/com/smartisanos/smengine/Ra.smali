@@ -2629,7 +2629,7 @@
 .end method
 
 .method public restoreShadowLux(F)Z
-    .locals 4
+    .locals 5
     sget-object v0, Lcom/smartisanos/smengine/Ra;->gV:Lcom/smartisanos/smengine/Oa;
     iget-boolean v1, v0, Lcom/smartisanos/smengine/Oa;->hasSample:Z
     if-nez v1, :known_light_sample
@@ -2638,6 +2638,7 @@
     iput p1, v0, Lcom/smartisanos/smengine/Oa;->mU:F
     iput p1, v0, Lcom/smartisanos/smengine/Oa;->nU:F
     iput-boolean v1, v0, Lcom/smartisanos/smengine/Oa;->hasSample:Z
+    const/4 v3, 0x1
     goto :restore_known_light
     :known_light_sample
     iget v1, v0, Lcom/smartisanos/smengine/Oa;->currentLux:F
@@ -2646,10 +2647,12 @@
     move-result v2
     const/high16 v3, 0x41200000
     cmpg-float v2, v2, v3
-    if-lez v2, :restore_known_light
+    if-lez v2, :steady_light_restore
     invoke-virtual {p0, v1, p1}, Lcom/smartisanos/smengine/Ra;->w(FF)Z
     move-result v1
     return v1
+    :steady_light_restore
+    const/4 v3, 0x0
     :restore_known_light
     invoke-virtual {p0}, Lcom/smartisanos/smengine/Ra;->tt()Z
     move-result v2
@@ -2658,13 +2661,23 @@
     const v1, 0x3f333333
     :restore_weather_coefficient
     iget p1, v0, Lcom/smartisanos/smengine/Oa;->currentLux:F
+    iget-object v2, p0, Lcom/smartisanos/smengine/Ra;->SU:Lcom/smartisanos/smengine/a/k;
+    iget v4, v2, Lcom/smartisanos/smengine/a/k;->z:F
     invoke-virtual {p0, p1, v1}, Lcom/smartisanos/smengine/Ra;->applyShadowLux(FF)V
+    # A known sample that leaves the rendered opacity unchanged needs no new frame.
+    if-nez v3, :redraw_light_restore
+    iget-object v2, p0, Lcom/smartisanos/smengine/Ra;->SU:Lcom/smartisanos/smengine/a/k;
+    iget v2, v2, Lcom/smartisanos/smengine/a/k;->z:F
+    cmpl-float v2, v2, v4
+    if-eqz v2, :light_restore_accepted
+    :redraw_light_restore
     invoke-virtual {p0}, Lcom/smartisanos/smengine/Ra;->jt()Lcom/smartisanos/smengine/Q;
     move-result-object v2
     invoke-virtual {v2}, Lcom/smartisanos/smengine/Q;->getRootNode()Lcom/smartisanos/smengine/SceneNode;
     move-result-object v2
     invoke-virtual {v2}, Lcom/smartisanos/smengine/SceneNode;->forceUpdateNeedDisplay()V
     invoke-virtual {p0}, Lcom/smartisanos/smengine/Ra;->wt()V
+    :light_restore_accepted
     const/4 v1, 0x1
     return v1
 .end method

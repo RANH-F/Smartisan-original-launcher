@@ -27,6 +27,10 @@ public final class QuickDesktopGestureDiagnostics {
             return;
         }
         int action = event.getActionMasked();
+        if ((action != MotionEvent.ACTION_DOWN && action != MotionEvent.ACTION_UP
+                && action != MotionEvent.ACTION_CANCEL) || !isEnabled()) {
+            return;
+        }
         if (action == MotionEvent.ACTION_DOWN) {
             sessionId++;
             lastProgressBucket = -1;
@@ -47,6 +51,7 @@ public final class QuickDesktopGestureDiagnostics {
     }
 
     public static void onProgress(float closedProgress, boolean requestedShow) {
+        if (!isEnabled()) return;
         float openProgress = clamp01(1.0f - closedProgress);
         int bucket = Math.min(10, Math.max(0, (int) Math.floor(openProgress * 10.0f)));
         if (!requestedShow && bucket == lastProgressBucket) {
@@ -62,9 +67,14 @@ public final class QuickDesktopGestureDiagnostics {
     }
 
     public static void onRequestShow(boolean providerDebounce) {
+        if (!isEnabled()) return;
         Log.i(LOG_TAG, "QD_REQUEST_SHOW session=" + sessionId
                 + " providerDebounce=" + providerDebounce
                 + " editMode=" + editMode());
+    }
+
+    private static boolean isEnabled() {
+        return Log.isLoggable(LOG_TAG, Log.DEBUG);
     }
 
     private static String editMode() {

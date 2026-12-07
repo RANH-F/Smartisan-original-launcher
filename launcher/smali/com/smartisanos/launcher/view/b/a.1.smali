@@ -123,6 +123,27 @@
 
     .line 13
     :cond_0
+    iget v5, v0, Lcom/smartisanos/launcher/data/LayoutProperty;->folder_bookcase_width:F
+
+    const/4 v6, 0x0
+
+    cmpl-float v6, v5, v6
+
+    if-lez v6, :cond_bookcase_x_ready
+
+    sget v6, Lcom/smartisanos/launcher/data/Constants;->window_width:I
+
+    int-to-float v6, v6
+
+    sub-float/2addr v6, v5
+
+    const/high16 v5, 0x40000000    # 2.0f
+
+    div-float/2addr v6, v5
+
+    add-float/2addr v2, v6
+
+    :cond_bookcase_x_ready
     new-instance v5, Lcom/smartisanos/smengine/a/k;
 
     float-to-int v2, v2
@@ -385,9 +406,31 @@
 
     move-result-object v0
 
-    if-nez v0, :cond_0
+    if-eqz v0, :cond_recreate_folder_camera
 
-    .line 3
+    iget-object v2, p0, Lcom/smartisanos/launcher/view/b/M;->Nn:Lcom/smartisanos/launcher/data/LayoutProperty;
+
+    iget v3, v2, Lcom/smartisanos/launcher/data/LayoutProperty;->cell_width:F
+
+    float-to-int v3, v3
+
+    invoke-virtual {v0}, Lcom/smartisanos/smengine/Camera;->getWidth()I
+
+    move-result v4
+
+    if-ne v4, v3, :cond_recreate_folder_camera
+
+    iget v2, v2, Lcom/smartisanos/launcher/data/LayoutProperty;->cell_height:F
+
+    float-to-int v2, v2
+
+    invoke-virtual {v0}, Lcom/smartisanos/smengine/Camera;->getHeight()I
+
+    move-result v3
+
+    if-eq v3, v2, :cond_0
+
+    :cond_recreate_folder_camera
     new-instance v0, Lcom/smartisanos/smengine/Camera;
 
     iget-object v2, p0, Lcom/smartisanos/launcher/view/b/M;->Nn:Lcom/smartisanos/launcher/data/LayoutProperty;

@@ -40,12 +40,19 @@ public final class LayoutSnapshotImporter {
         public int preserved;
         public int profileUnresolved;
         public int shortcutUnresolved;
+        public int duplicateAppsSkipped;
     }
 
     private LayoutSnapshotImporter() {}
 
     public static ImportResult restore(Context context, JSONObject layout, int gridMode,
             File pendingFile, JSONObject shortcutIcons, File extractionRoot) throws Exception {
+        return restore(context, layout, gridMode, pendingFile, shortcutIcons, extractionRoot, true);
+    }
+
+    static ImportResult restore(Context context, JSONObject layout, int gridMode,
+            File pendingFile, JSONObject shortcutIcons, File extractionRoot,
+            boolean deduplicateApps) throws Exception {
         
         Log.i(TAG, "===============================================");
         Log.i(TAG, "RESTORE PHASE 0: Pre-validation");
@@ -68,16 +75,25 @@ public final class LayoutSnapshotImporter {
         ImportResult result = new ImportResult();
         JSONArray targetItems = new JSONArray();
         Set<String> backupKeys = new HashSet<String>();
+        // Undo keeps archived rows, but matching current rows still uses app identity.
+        RestoreMergePlanner.AppIdentity apps = new RestoreMergePlanner.AppIdentity(context);
         for (int i = 0; i < backupItems.length(); i++) {
             JSONObject target = remapIdentity(context, backupItems.getJSONObject(i), result);
             if (target == null) continue;
+            boolean first = backupKeys.add(apps.key(target));
+            if (deduplicateApps && RestoreMergePlanner.isAppIcon(target)) {
+                if (!first) {
+                    result.duplicateAppsSkipped++;
+                    continue;
+                }
+                apps.updateComponent(target);
+            }
             targetItems.put(target);
-            backupKeys.add(RestoreMergePlanner.stableKey(target));
         }
         ArrayList<JSONObject> preserved = new ArrayList<JSONObject>();
         for (JSONObject item : currentItems) {
-            if (RestoreMergePlanner.isRestoreCandidate(item) && !RestoreMergePlanner.isMissingConfirmed(context, item)
-                    && !backupKeys.contains(RestoreMergePlanner.stableKey(item))) {
+            if (RestoreMergePlanner.shouldPreserve(context, item, backupKeys, apps)) {
+                if (deduplicateApps) apps.updateComponent(item);
                 preserved.add(item);
                 Log.i(TAG, "RESTORE_PRESERVE item=" + item.optString("packageName"));
             }
@@ -247,7 +263,9 @@ public final class LayoutSnapshotImporter {
         String kind = item.optString("identityKind", "");
         boolean doppelganger = DoppelgangerCompat.KIND_DOPPELGANGER_APP.equals(kind)
                 || DoppelgangerCompat.KIND_DOPPELGANGER_SHORTCUT.equals(kind)
-                || (kind.length() == 0 && sourceUserId > 0);
+                // Older exports could label an unconfirmed profile as PRIMARY_APP.
+                || sourceUserId > 0 || item.optInt("user", 0) > 0;
+        if (RestoreMergePlanner.isFolder(item)) return item;
         if (!doppelganger) {
             item.put("user", 0);
             if (RestoreMergePlanner.isShortcut(item)) {

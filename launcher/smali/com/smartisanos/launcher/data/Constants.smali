@@ -5394,7 +5394,19 @@
 
     int-to-float v5, v5
 
+    if-ne p0, v4, :cond_folder_width_ready
 
+    iget v7, v0, Lcom/smartisanos/launcher/data/LayoutProperty;->folder_bookcase_width:F
+
+    const/4 v11, 0x0
+
+    cmpl-float v11, v7, v11
+
+    if-lez v11, :cond_folder_width_ready
+
+    move v5, v7
+
+    :cond_folder_width_ready
     sub-float/2addr v5, v3
 
     sub-float/2addr v5, v8

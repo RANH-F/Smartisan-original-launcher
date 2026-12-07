@@ -886,9 +886,7 @@
     goto :goto_1
 
     :cond_0
-    const/16 v0, 0xa
-
-    if-eq p2, v0, :cond_1
+    if-gez p2, :cond_1
 
     const/4 p2, 0x0
 
@@ -1429,9 +1427,7 @@
 .method public static j(Ljava/lang/String;I)Ljava/util/List;
     .locals 2
 
-    const/16 v0, 0xa
-
-    if-eq p1, v0, :cond_0
+    if-gez p1, :cond_0
 
     const/4 p1, 0x0
 
@@ -1468,9 +1464,7 @@
     goto :goto_0
 
     :cond_0
-    const/16 v0, 0xa
-
-    if-eq p2, v0, :cond_1
+    if-gez p2, :cond_1
 
     const/4 p2, 0x0
 

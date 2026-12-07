@@ -29,6 +29,8 @@
 
 .field private time:J
 
+.field private final workspaceTranslation:Lcom/smartisanos/smengine/a/j;
+
 # direct methods
 .method static constructor <clinit>()V
     .locals 1
@@ -83,6 +85,12 @@
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
     iput-object v0, p0, Lcom/smartisanos/launcher/view/vc;->Zx:Ljava/lang/StringBuilder;
+
+    new-instance v0, Lcom/smartisanos/smengine/a/j;
+
+    invoke-direct {v0}, Lcom/smartisanos/smengine/a/j;-><init>()V
+
+    iput-object v0, p0, Lcom/smartisanos/launcher/view/vc;->workspaceTranslation:Lcom/smartisanos/smengine/a/j;
 
     .line 7
     iput-object p1, p0, Lcom/smartisanos/launcher/view/vc;->mContext:Landroid/content/Context;
@@ -188,7 +196,7 @@
 .end method
 
 .method public onDrawFrame(Ljavax/microedition/khronos/opengles/GL10;)V
-    .locals 3
+    .locals 4
 
     invoke-static {}, Lcom/smartisanos/launcher/diagnostics/LauncherStartupDiagnostics;->rendererBegin()V
 
@@ -226,9 +234,28 @@
 
     if-eqz v0, :workspace_state_ineligible
 
-    invoke-virtual {p1}, Lcom/smartisanos/launcher/view/b/fa;->sr()I
+    iget-object v0, p0, Lcom/smartisanos/launcher/view/vc;->workspaceTranslation:Lcom/smartisanos/smengine/a/j;
+
+    const/4 v3, 0x1
+
+    invoke-virtual {p1, v3, v0}, Lcom/smartisanos/launcher/view/b/fa;->Ib(ZLcom/smartisanos/smengine/a/j;)I
 
     move-result v0
+
+    iget-object v3, p0, Lcom/smartisanos/launcher/view/vc;->workspaceTranslation:Lcom/smartisanos/smengine/a/j;
+
+    iget v3, v3, Lcom/smartisanos/smengine/a/j;->x:F
+
+    invoke-static {v3, v0, v1}, Lcom/smartisanos/launcher/diagnostics/PageMotionDiagnostics;->recordPosition(FII)V
+
+    # The rounded index can already be zero while the original scroll is still settling.
+    if-nez v0, :workspace_state_ready
+
+    invoke-virtual {p1}, Lcom/smartisanos/launcher/view/b/fa;->hasPositivePageScrollProgress()Z
+
+    move-result v3
+
+    if-nez v3, :workspace_state_ineligible
 
     goto :workspace_state_ready
 
@@ -237,6 +264,8 @@
 
     :workspace_state_ready
     invoke-static {p1, v0, v1}, Lcom/smartisanos/launcher/quickdesktop/QuickDesktopController;->publishWorkspaceState(Ljava/lang/Object;II)V
+
+    invoke-static {v0}, Lcom/smartisanos/launcher/diagnostics/PageMotionDiagnostics;->recordQuickDesktopPage(I)V
 
     if-eqz v2, :quick_desktop_capture_done
 
@@ -524,6 +553,8 @@
 
 .method public onSurfaceCreated(Ljavax/microedition/khronos/opengles/GL10;Ljavax/microedition/khronos/egl/EGLConfig;)V
     .locals 6
+
+    invoke-static {}, Lcom/smartisanos/launcher/theme/IconIlluminationCompat;->bindRendererThread()V
 
     invoke-static {}, Lcom/smartisanos/launcher/gesture/LauncherHomeCompat;->onEglContextCreated()V
 

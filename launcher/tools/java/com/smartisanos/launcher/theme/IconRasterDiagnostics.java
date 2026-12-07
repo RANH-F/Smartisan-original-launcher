@@ -545,35 +545,19 @@ public final class IconRasterDiagnostics {
                 if (isDesktopSettingsShortcut(itemInfo)) {
                     prepareSettingsIconProjection(itemInfo, key);
                 } else {
-                    Bitmap source = sourceBitmap(loadCurrentDesktopDrawable(itemInfo));
-                    if (source == null) { Log.w(TAG, "PROJECTION_RECOVERY_SOURCE_MISSING key=" + key); return; }
-                    Bitmap composed = null;
-                    try { composed = composeStaticApplicationIconTexture(itemInfo, source, pageMode); }
-                    finally {
-                        if (composed != null && composed != source && !composed.isRecycled()) composed.recycle();
-                        if (!source.isRecycled()) source.recycle();
+                    StaticSource resolved = resolveStaticSource(itemInfo, null);
+                    Bitmap prepared = prepareResolvedStaticSource(itemInfo, null, resolved);
+                    if (prepared == null) {
+                        Log.w(TAG, "PROJECTION_RECOVERY_SOURCE_MISSING key=" + key);
+                        return;
                     }
+                    Bitmap composed = composePreparedStaticSource(itemInfo, prepared, pageMode, resolved);
+                    recycleIfOwned(composed, null);
                 }
                 restored = IconIlluminationCompat.projectionFilesReady(key);
                 if (restored) {
-                    final String directory = new java.io.File(context.getFilesDir(), "shadow").getAbsolutePath();
-                    Class<?> eventClass = Class.forName("com.smartisanos.smengine.n");
-                    Object event = eventClass.getMethod("obtain").invoke(null);
-                    eventClass.getMethod("j", Runnable.class).invoke(event, new Runnable() { public void run() {
-                        try {
-                            Class<?> worldClass = Class.forName("com.smartisanos.smengine.Ra");
-                            Object world = worldClass.getMethod("getInstance").invoke(null);
-                            Object textures = worldClass.getMethod("rt").invoke(world);
-                            for (int layer = 1; layer <= 8; layer++)
-                                textures.getClass().getMethod("ab", String.class).invoke(textures, directory + '/' + key + '_' + layer + ".png");
-                            Object scene = worldClass.getMethod("jt").invoke(world);
-                            Object root = scene.getClass().getMethod("getRootNode").invoke(scene);
-                            root.getClass().getMethod("forceUpdateNeedDisplay").invoke(root);
-                            worldClass.getMethod("wt").invoke(world);
-                            Log.i(TAG, "PROJECTION_RECOVERED key=" + key);
-                        } catch (Exception error) { Log.e(TAG, "PROJECTION_RECOVERY_BIND_FAILED key=" + key, error); }
-                    }});
-                    eventClass.getMethod("q", float.class).invoke(event, 0f);
+                    IconIlluminationCompat.refreshProjectionTextures(
+                            new java.io.File(context.getFilesDir(), "shadow"), key, true);
                 }
             } catch (Exception error) { Log.e(TAG, "PROJECTION_RECOVERY_FAILED key=" + key, error); }
             finally {
@@ -989,7 +973,7 @@ public final class IconRasterDiagnostics {
         // The settings Cell retains its existing fixed-resource projection path.
         if (!isDesktopSettingsShortcut(itemInfo)) {
             long began = StartupPageSceneDiagnostics.detailBegin();
-            IconIlluminationCompat.prepare(itemInfo, physicalArtwork);
+            IconIlluminationCompat.prepareStaticArtwork(itemInfo, physicalArtwork);
             StartupPageSceneDiagnostics.detailEnd(itemInfo, "PROJECTION_PREPARE", began);
         }
         long shadowBegan = StartupPageSceneDiagnostics.detailBegin();

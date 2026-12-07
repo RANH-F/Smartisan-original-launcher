@@ -1218,6 +1218,24 @@
 
     .line 7
     :cond_0
+    invoke-static {}, Lcom/smartisanos/launcher/data/Constants;->getPAGE_1_3X3_MODE_FOLDER()I
+
+    move-result v0
+
+    invoke-static {v0}, Lcom/smartisanos/launcher/data/Constants;->mode(I)Lcom/smartisanos/launcher/data/LayoutProperty;
+
+    move-result-object v0
+
+    if-ne p0, v0, :page_center_y
+
+    # Folder cells already use bookcase-local coordinates around the screen center.
+    sget v2, Lcom/smartisanos/launcher/data/Constants;->window_width:I
+
+    int-to-float v2, v2
+
+    mul-float/2addr v2, v3
+
+    :page_center_y
     iget p0, p0, Lcom/smartisanos/launcher/data/LayoutProperty;->page_view_margin_top:F
 
     sget v0, Lcom/smartisanos/launcher/data/Constants;->status_bar_height:I

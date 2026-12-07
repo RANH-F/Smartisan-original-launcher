@@ -3,6 +3,7 @@ package com.smartisanos.launcher.compat;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Paint;
 import android.graphics.Rect;
 import android.os.Build;
 import android.util.DisplayMetrics;
@@ -14,6 +15,7 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 
 import com.smartisanos.launcher.reload.LauncherColdReloadCoordinator;
+import com.smartisanos.launcher.data.DesktopLabelMetrics;
 
 import java.lang.reflect.Field;
 import java.lang.ref.WeakReference;
@@ -30,6 +32,7 @@ public final class StatusBarHeightCompat {
     public static final String KEY_DOCK_EXTRA_DP = "dock_extra_dp";
     private static final WeakHashMap<Object, Boolean> DOCK_ADJUSTED =
             new WeakHashMap<Object, Boolean>();
+    private static int sDockBottomInset;
 
     public static int getDockExtraDp(Context context) {
         return clamp(context.getSharedPreferences(SETTINGS_PREFS, Context.MODE_PRIVATE)
@@ -52,8 +55,15 @@ public final class StatusBarHeightCompat {
                     .getDisplayMetrics().widthPixels);
             Field height = layout.getClass().getField("dock_height");
             float original = height.getFloat(layout);
-            height.setFloat(layout, Math.max(1f, original
-                    + getDockExtraDp(context) * sceneDensity(context, width)));
+            if (original > 0f) {
+                float density = sceneDensity(context, width);
+                float userHeight = Math.max(1f, original + getDockExtraDp(context) * density);
+                if (sDockBottomInset > 0 && width < constantsInt("window_height", width)) {
+                    userHeight = Math.max(userHeight,
+                            minimumDockHeight(layout, density, sDockBottomInset));
+                }
+                height.setFloat(layout, userHeight);
+            }
             DOCK_ADJUSTED.put(layout, Boolean.TRUE);
         } catch (ReflectiveOperationException error) {
             Log.w(TAG, "dock_height_adjust_failed", error);
@@ -63,6 +73,7 @@ public final class StatusBarHeightCompat {
     private static final String KEY_SYSTEM_HEIGHT = "system_height_scene_px";
     private static final String KEY_CUTOUT_BOTTOM = "cutout_bottom_scene_px";
     private static final String KEY_HAS_CUTOUT = "has_top_cutout";
+    private static final String KEY_DOCK_BOTTOM_INSET = "dock_bottom_inset_scene_px";
     private static final String KEY_RELOAD_GUARD = "reload_guard";
     private static final int VISUAL_GAP_DP = 2;
     private static final int MAX_EXTRA_DP = 24;
@@ -91,6 +102,10 @@ public final class StatusBarHeightCompat {
         String signature = displaySignature(context, sceneWidth, sceneHeight);
         SharedPreferences cache = context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE);
         boolean cacheMatches = signature.equals(cache.getString(KEY_SIGNATURE, ""));
+        int cachedDockInset = cacheMatches ? cache.getInt(KEY_DOCK_BOTTOM_INSET, 0) : 0;
+        sDockBottomInset = cachedDockInset > 0 ? cachedDockInset
+                : Math.max(startupDockBottomInset(context, sceneHeight),
+                        configuredDockBottomInset(context, sceneWidth));
         int systemHeight = Math.max(0, originalSystemHeight);
         int cutoutBottom = 0;
         boolean hasCutout = false;
@@ -135,10 +150,67 @@ public final class StatusBarHeightCompat {
         sAutoReloadRequested = false;
         sLastLiveGeometry = "";
         Log.i(TAG, "startup system=" + systemHeight + " cutoutBottom=" + cutoutBottom
+                + " dockBottomInset=" + sDockBottomInset
                 + " auto=" + settings.autoEnabled + " extraDp=" + settings.extraDp
                 + " effective=" + effective + " signature=" + signature
                 + " source=" + (cacheMatches ? "cache" : "system"));
         return effective;
+    }
+
+    private static int startupDockBottomInset(Context context, int sceneHeight) {
+        if (Build.VERSION.SDK_INT < 30 || sceneHeight <= 0) return 0;
+        try {
+            WindowManager manager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+            return manager == null ? 0 : Api30.dockBottomInset(manager, sceneHeight);
+        } catch (RuntimeException unavailableWindow) {
+            return 0;
+        }
+    }
+
+    private static int configuredDockBottomInset(Context context, int sceneWidth) {
+        if (Build.VERSION.SDK_INT < 30) return 0;
+        android.content.res.Resources resources = context.getResources();
+        int mode = resources.getIdentifier("config_navBarInteractionMode", "integer", "android");
+        boolean gesture = mode != 0 && resources.getInteger(mode) == 2;
+        int hasNavigation = resources.getIdentifier("config_showNavigationBar", "bool", "android");
+        if (!gesture && (hasNavigation == 0 || !resources.getBoolean(hasNavigation))) return 0;
+        int height = resources.getIdentifier(gesture ? "navigation_bar_gesture_height"
+                : "navigation_bar_height", "dimen", "android");
+        if (height == 0) return 0;
+        int width = resources.getDisplayMetrics().widthPixels;
+        return width > 0 ? Math.round(resources.getDimensionPixelSize(height)
+                * (sceneWidth / (float) width)) : 0;
+    }
+
+    private static float minimumDockHeight(Object layout, float density, int bottomInset)
+            throws ReflectiveOperationException {
+        int textSize = DesktopLabelMetrics.resolveDesktopTextSize(layout,
+                layout.getClass().getField("text_font_size").getInt(layout));
+        Paint paint = new Paint();
+        paint.setTextSize(textSize);
+        Paint.FontMetricsInt font = paint.getFontMetricsInt();
+        float labelDepth = DesktopLabelMetrics.dockLabelDepth(layout, font.descent - font.ascent);
+        if (labelDepth <= 0f) return 0f;
+        float centerOffset = layout.getClass().getField("dock_cells_offset_y").getFloat(layout);
+        return 2f * (labelDepth + bottomInset + dp(density, VISUAL_GAP_DP) - centerOffset);
+    }
+
+    private static boolean dockNeedsRelayout(int width, int height, float density, int bottomInset) {
+        if (width >= height || bottomInset <= sDockBottomInset) return false;
+        try {
+            Class<?> constants = Class.forName("com.smartisanos.launcher.data.Constants");
+            // Insets can arrive before the renderer exposes its active page.
+            Field selectedMode = constants.getDeclaredField("SINGLE_PAGE_MODE");
+            selectedMode.setAccessible(true);
+            int mode = selectedMode.getInt(null);
+            Object layout = constants.getMethod("mode", int.class).invoke(null, mode);
+            if (layout == null) return false;
+            float current = layout.getClass().getField("dock_height").getFloat(layout);
+            return current > 0f && minimumDockHeight(layout, density, bottomInset) > current + 1f;
+        } catch (ReflectiveOperationException error) {
+            Log.w(TAG, "dock_height_check_failed", error);
+            return false;
+        }
     }
 
     /** Binds the real Launcher decor once. No polling or per-frame work is installed. */
@@ -275,6 +347,9 @@ public final class StatusBarHeightCompat {
         }
         int systemScene = Math.max(sOriginalSystemHeight, Math.round(systemWindow * scale));
         int cutoutScene = Math.round(cutoutBottomWindow * scale);
+        int dockScene = Build.VERSION.SDK_INT >= 30
+                ? Math.round(Api30.navigationBottom(insets) * (sceneHeight / (float) decor.getHeight()))
+                : 0;
         float density = sceneDensity(activity, sceneWidth);
         Settings settings = readSettings(activity);
         int effective = calculate(systemScene, cutoutScene, hasTopCutout,
@@ -282,22 +357,31 @@ public final class StatusBarHeightCompat {
                 settings.autoEnabled, dp(density, MAX_EXTRA_DP));
         String signature = displaySignature(activity, sceneWidth, sceneHeight);
         String liveGeometry = signature + '|' + systemScene + '|' + cutoutScene + '|'
-                + hasTopCutout + '|' + settings.autoEnabled + '|' + settings.extraDp;
+                + hasTopCutout + '|' + settings.autoEnabled + '|' + settings.extraDp + '|' + dockScene;
         if (liveGeometry.equals(sLastLiveGeometry)) return;
         SharedPreferences cache = activity.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE);
-        boolean changed = !signature.equals(cache.getString(KEY_SIGNATURE, ""))
+        boolean sameDisplay = signature.equals(cache.getString(KEY_SIGNATURE, ""));
+        // A departing window can report zero while the same navigation bar is still present.
+        int cachedDock = sameDisplay ? cache.getInt(KEY_DOCK_BOTTOM_INSET, 0) : 0;
+        int rememberedDock = dockScene > 0 ? dockScene : cachedDock;
+        boolean changed = !sameDisplay
                 || cache.getInt(KEY_SYSTEM_HEIGHT, -1) != systemScene
                 || cache.getInt(KEY_CUTOUT_BOTTOM, -1) != cutoutScene
+                || cachedDock != rememberedDock
                 || cache.getBoolean(KEY_HAS_CUTOUT, false) != hasTopCutout;
         if (changed && !cache.edit().putString(KEY_SIGNATURE, signature)
                 .putInt(KEY_SYSTEM_HEIGHT, systemScene)
                 .putInt(KEY_CUTOUT_BOTTOM, cutoutScene)
+                .putInt(KEY_DOCK_BOTTOM_INSET, rememberedDock)
                 .putBoolean(KEY_HAS_CUTOUT, hasTopCutout).commit()) {
             Log.w(TAG, "live cache commit failed signature=" + signature);
             return;
         }
         sLastLiveGeometry = liveGeometry;
         int threshold = Math.max(1, dp(density, 1));
+        boolean displaySizeChanged = !signature.equals(sStartupSignature)
+                && (Math.abs(decor.getWidth() - sceneWidth) > 2
+                || Math.abs(decor.getHeight() - sceneHeight) > 2);
         Log.i(TAG, "live system=" + systemScene + " cutoutSafe="
                 + (cutout == null ? 0 : Math.round(cutout.getSafeInsetTop() * scale))
                 + " cutoutBottom=" + cutoutScene + " gap=" + dp(density, VISUAL_GAP_DP)
@@ -305,8 +389,11 @@ public final class StatusBarHeightCompat {
                 + " startup=" + sStartupEffectiveHeight + " decor=" + decor.getWidth() + "x"
                 + decor.getHeight() + " scene=" + sceneWidth + "x" + sceneHeight
                 + " scale=" + scale + " signature=" + signature);
-        if (Math.abs(effective - sStartupEffectiveHeight) < threshold || sAutoReloadRequested) return;
-        String guard = signature + '|' + effective + '|' + cutoutScene;
+        boolean dockChanged = dockNeedsRelayout(sceneWidth, sceneHeight, density, dockScene);
+        if ((!displaySizeChanged && !dockChanged
+                && Math.abs(effective - sStartupEffectiveHeight) < threshold)
+                || sAutoReloadRequested) return;
+        String guard = signature + '|' + effective + '|' + cutoutScene + '|' + dockScene;
         if (guard.equals(cache.getString(KEY_RELOAD_GUARD, ""))) return;
         if (!cache.edit().putString(KEY_RELOAD_GUARD, guard).commit()) return;
         sAutoReloadRequested = true;
@@ -399,6 +486,19 @@ public final class StatusBarHeightCompat {
     private static final class Api30 {
         static int statusBarTop(WindowInsets insets) {
             return insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top;
+        }
+
+        static int dockBottomInset(WindowManager manager, int sceneHeight) {
+            android.view.WindowMetrics metrics = manager.getCurrentWindowMetrics();
+            int windowHeight = metrics.getBounds().height();
+            if (windowHeight <= 0) return 0;
+            return Math.round(navigationBottom(metrics.getWindowInsets())
+                    * (sceneHeight / (float) windowHeight));
+        }
+
+        static int navigationBottom(WindowInsets insets) {
+            return insets.getInsetsIgnoringVisibility(
+                    WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout()).bottom;
         }
     }
 }

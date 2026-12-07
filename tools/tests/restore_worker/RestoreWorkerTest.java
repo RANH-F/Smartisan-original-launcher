@@ -106,7 +106,8 @@ public class RestoreWorkerTest {
             check(journal.read().state==IDLE&&!new File(e.stagingPath).exists(),"durable reset then staging removed");
             check(new File(e.rollbackPath).exists()!=undo,"normal restore keeps undo; undo completion removes archive");
             check(java.util.Collections.frequency(Effects.events,"TOAST:"+(undo?"UNDO_COMPLETE":"RESTORE_COMPLETE"))==1,"duplicate first frame reports once on MAIN");
-            check(Effects.events.contains("PRIME")!=undo,"hydrate only normal successful restore");
+            check(java.util.Collections.frequency(Effects.events,"PRIME")==1,
+                    "hydrate once after successful restore or undo");
             check(!BackupOperationLock.isBusy(),"cleanup releases operation owner");
         }
         for(String failure:new String[]{"CLEANING","IDLE"}) {
@@ -139,7 +140,9 @@ public class RestoreWorkerTest {
         Context c=fresh();RestoreOperationJournal.Entry e=entry(c);
         new RestoreOperationJournal(c).write(e,ROLLED_BACK,null);
         DesktopRestoreController.onLauncherFirstFrame(c,"token","BACKUP_RESTORE");awaitCleanup();
-        check(Effects.events.contains("TOAST:RESTORE_ROLLED_BACK")&&!Effects.events.contains("PRIME"),"rollback result retained without hydration");
+        check(Effects.events.contains("TOAST:RESTORE_ROLLED_BACK")
+                && java.util.Collections.frequency(Effects.events,"PRIME")==1,
+                "rollback result retained and restored icon sources hydrated once");
     }
     public static void main(String[] args) throws Exception {
         root=new File(args[0]);

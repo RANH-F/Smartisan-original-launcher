@@ -50,15 +50,12 @@ public final class LayoutSnapshotExporter {
     private static void annotateIdentity(Context context, JSONArray items) throws Exception {
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.getJSONObject(i);
-            String packageName = item.optString("packageName", "");
-            String componentName = item.optString("componentName", "");
             int sourceUserId = item.optInt("user", 0);
-            long sourceSerial = sourceUserId > 0 && context != null
-                    ? DoppelgangerCompat.profileSerialForUserId(context, sourceUserId) : 0L;
+            boolean doppelganger = sourceUserId > 0;
+            long sourceSerial = doppelganger
+                    ? (context == null ? -1L : DoppelgangerCompat.profileSerialForUserId(context, sourceUserId))
+                    : 0L;
             boolean shortcut = RestoreMergePlanner.isShortcut(item);
-            boolean doppelganger = context != null && sourceUserId > 0
-                    && DoppelgangerCompat.isDoppelganger(context, packageName,
-                    componentName, sourceUserId);
             item.put("identityKind", shortcut
                     ? (doppelganger ? DoppelgangerCompat.KIND_DOPPELGANGER_SHORTCUT
                     : DoppelgangerCompat.KIND_PRIMARY_SHORTCUT)

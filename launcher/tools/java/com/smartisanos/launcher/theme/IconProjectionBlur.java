@@ -28,6 +28,8 @@
  */
 package com.smartisanos.launcher.theme;
 
+import java.util.Arrays;
+
 /** Alpha-only raster equivalent of the Android 10 Skia image blur.
  * The sigma, three box windows and per-axis integer rounding are intentional.
  * Unlike BlurMaskFilter this API does not convert radius to sigma.
@@ -45,22 +47,30 @@ public final class IconProjectionBlur {
         if (window == 1) return source.clone();
         byte[] horizontal = new byte[source.length];
         byte[] result = new byte[source.length];
+        int lastCount = (window & 1) == 1 ? window - 1 : window;
+        long[] first = new long[window - 1];
+        long[] second = new long[window - 1];
+        long[] third = new long[lastCount];
         for (int row = 0; row < height; row++) {
-            axis(source, horizontal, row * width, 1, width, window);
+            axis(source, horizontal, row * width, 1, width, window, first, second, third);
         }
         for (int column = 0; column < width; column++) {
-            axis(horizontal, result, column, width, height, window);
+            axis(horizontal, result, column, width, height, window, first, second, third);
         }
         return result;
     }
 
     private static void axis(byte[] source, byte[] destination, int start,
-                             int stride, int count, int window) {
-        int lastCount = (window & 1) == 1 ? window - 1 : window;
-        long[] first = new long[window - 1];
-        long[] second = new long[window - 1];
-        long[] third = new long[lastCount];
-        long divisor = (long) window * window * (lastCount + 1);
+                             int stride, int count, int window,
+                             long[] first, long[] second, long[] third) {
+        // An all-transparent line stays transparent after a separable pass.
+        int scan = 0;
+        while (scan < count && source[start + scan * stride] == 0) scan++;
+        if (scan == count) return;
+        Arrays.fill(first, 0);
+        Arrays.fill(second, 0);
+        Arrays.fill(third, 0);
+        long divisor = (long) window * window * (third.length + 1);
         long weight = Math.round(4294967296.0 / divisor);
         long sum0 = 0, sum1 = 0, sum2 = (divisor + 1) / 2;
         int cursor01 = 0, cursor2 = 0;

@@ -81,8 +81,8 @@ public static void validateAndExtract(File f,File d){d.mkdirs();}}''',
 PACKAGE+'BackupArchiveWriter.java': '''package com.smartisanos.launcher.backup;import java.io.*;import org.json.*;public class BackupArchiveWriter{
 public static File write(File d,BackupManifest m,JSONObject l,JSONObject s,JSONObject t,JSONObject i,JSONObject si,JSONObject p,DesktopBackupController.CancellationToken c)throws IOException{File f=new File(d,"archive.slauncherbackup");try(FileOutputStream o=new FileOutputStream(f)){o.write(1);}return f;}}''',
 PACKAGE+'LayoutSnapshotImporter.java': '''package com.smartisanos.launcher.backup;import android.content.*;import org.json.*;import java.io.*;public class LayoutSnapshotImporter{
-public static class ImportResult{public int restored,missing,preserved,profileUnresolved,shortcutUnresolved;}
-public static ImportResult restore(Context c,JSONObject l,int g,File f,JSONObject s,File r)throws IOException{Effects.events.add("DB");if(Effects.failImporter){Effects.failImporter=false;throw new IOException("injected import");}return new ImportResult();}}''',
+public static class ImportResult{public int restored,missing,preserved,profileUnresolved,shortcutUnresolved,duplicateAppsSkipped;}
+public static ImportResult restore(Context c,JSONObject l,int g,File f,JSONObject s,File r,boolean deduplicateApps)throws IOException{Effects.events.add("DB");if(Effects.failImporter){Effects.failImporter=false;throw new IOException("injected import");}return new ImportResult();}}''',
 PACKAGE+'LayoutSnapshotExporter.java': '''package com.smartisanos.launcher.backup;import android.content.*;public class LayoutSnapshotExporter{
 public static void exportStableSnapshot(Context c){Effects.events.add("VERIFY");}}''',
 PACKAGE+'PreferenceBackupCodec.java': '''package com.smartisanos.launcher.backup;import android.content.*;import org.json.*;public class PreferenceBackupCodec{
@@ -98,7 +98,9 @@ public static JSONObject encode(Context c,JSONObject l,File f){return new JSONOb
 PACKAGE+'RestoreIconSourceReconciler.java': '''package com.smartisanos.launcher.backup;import android.content.*;import java.io.*;import org.json.*;public class RestoreIconSourceReconciler{
 public static JSONObject encodePortableSources(Context c,File f,JSONObject layout,JSONObject icons){return new JSONObject();}
 public static void restorePortableSources(Context c,JSONObject j,File f){Effects.events.add("PORTABLE");}
-public static void setPendingReconcile(Context c,String t){Effects.events.add("RECONCILE");}public static void primeIconSourceAfterRestore(Context c){Effects.events.add("PRIME");}}''',
+public static void setPendingReconcile(Context c,String t,JSONObject icons){Effects.events.add("RECONCILE");}
+public static void primeIconSourceAfterRestore(Context c){Effects.events.add("PRIME");}
+public static void onLauncherModelReady(Context c){}}''',
 'com/smartisanos/launcher/data/C.java': 'package com.smartisanos.launcher.data;public class C{public static Object getInstance(){return new Object();}}',
 'com/smartisanos/launcher/reload/LauncherColdReloadCoordinator.java': '''package com.smartisanos.launcher.reload;import android.content.*;public class LauncherColdReloadCoordinator{
 public static int transitions;public static boolean beginBackupRestoreReload(Context c,String t,boolean u,int g){transitions++;return true;}}''',

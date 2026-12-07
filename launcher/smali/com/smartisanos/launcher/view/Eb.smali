@@ -6124,6 +6124,11 @@
 
     .line 21
     :cond_1
+    if-eqz p1, :launch_press_released
+
+    invoke-virtual {p1}, Lcom/smartisanos/launcher/view/a/g;->finishPressForAppLaunch()V
+
+    :launch_press_released
     iput-object p1, p0, Lcom/smartisanos/launcher/view/Eb;->Xx:Lcom/smartisanos/launcher/view/a/g;
 
     .line 22
@@ -6280,9 +6285,6 @@
 
     :goto_0
     if-eqz p1, :cond_a
-
-    .line 36
-    invoke-virtual {p1, v1, v2}, Lcom/smartisanos/launcher/view/a/g;->i(IZ)V
 
     .line 37
     iget-object v0, p0, Lcom/smartisanos/launcher/view/Eb;->Xu:Lcom/smartisanos/launcher/view/V;

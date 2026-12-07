@@ -8476,6 +8476,22 @@
     return-object p0
 .end method
 
+.method public finishPressRelease()V
+    .locals 1
+
+    invoke-virtual {p0}, Lcom/smartisanos/launcher/view/a/X;->si()V
+
+    iget-object v0, p0, Lcom/smartisanos/launcher/view/a/X;->Dy:Lcom/smartisanos/smengine/g;
+
+    invoke-virtual {p0, v0}, Lcom/smartisanos/launcher/view/a/X;->e(Lcom/smartisanos/smengine/g;)V
+
+    iget-object v0, p0, Lcom/smartisanos/launcher/view/a/X;->Qj:Lcom/smartisanos/launcher/view/a/g;
+
+    invoke-virtual {v0}, Lcom/smartisanos/smengine/SceneNode;->setNeedDisplay()V
+
+    return-void
+.end method
+
 .method public si()V
     .locals 3
 

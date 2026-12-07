@@ -63,11 +63,12 @@ public final class PendingItemRestoreHandler {
             // A crash or AtomicFile failure can leave pending rows after the DB commit.
             // Reuse the restore identity contract, including profile/type/shortcut id.
             HashSet<String> existingKeys = new HashSet<String>();
+            RestoreMergePlanner.AppIdentity apps = new RestoreMergePlanner.AppIdentity(context);
             Cursor existing = database.query("table_iteminfos", null, "packageName=?",
                     new String[]{items.getJSONObject(0).optString("packageName", "")}, null, null, null);
             try {
                 while (existing.moveToNext())
-                    existingKeys.add(RestoreMergePlanner.stableKey(RestoreMergePlanner.cursorRow(existing)));
+                    existingKeys.add(apps.key(RestoreMergePlanner.cursorRow(existing)));
             } finally { existing.close(); }
             long nextId = queryLong(database, "SELECT COALESCE(MAX(_id),0) FROM table_iteminfos") + 1L;
             int page = (int) queryLong(database, "SELECT COALESCE(MAX(pageIndex),0) FROM table_iteminfos"
@@ -87,7 +88,7 @@ public final class PendingItemRestoreHandler {
             }
             for (int i = 0; i < items.length(); i++) {
                 JSONObject item = items.getJSONObject(i);
-                String key = RestoreMergePlanner.stableKey(item);
+                String key = apps.key(item);
                 if (existingKeys.contains(key)) {
                     restored++;
                     continue;
@@ -105,6 +106,7 @@ public final class PendingItemRestoreHandler {
                     if (!reuseSlot) pageRows++;
                     existingPages.add(page);
                 }
+                apps.updateComponent(item);
                 ContentValues values = new ContentValues();
                 values.put("_id", nextId++);
                 values.put("intent", item.optString("intent", ""));

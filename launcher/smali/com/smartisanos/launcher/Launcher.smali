@@ -389,6 +389,8 @@
     .line 1
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
+    invoke-static {}, Lcom/smartisanos/launcher/a/P;->resetLaunchDebounce()V
+
     invoke-static {p0}, Lcom/smartisanos/launcher/gesture/LauncherHomeCompat;->onLauncherResuming(Landroid/app/Activity;)V
 
     .line 2

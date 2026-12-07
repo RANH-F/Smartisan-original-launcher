@@ -15423,6 +15423,24 @@
     return-void
 .end method
 
+.method public finishPressForAppLaunch()V
+    .locals 2
+
+    iget-object v0, p0, Lcom/smartisanos/launcher/view/a/g;->JH:Lcom/smartisanos/launcher/view/a/X;
+
+    if-eqz v0, :done
+
+    # Complete the original visual release before posting the app launch to MAIN.
+    invoke-virtual {v0}, Lcom/smartisanos/launcher/view/a/X;->finishPressRelease()V
+
+    const/4 v1, 0x0
+
+    invoke-super {p0, v1}, Lcom/smartisanos/smengine/SceneNode;->setPressed(Z)V
+
+    :done
+    return-void
+.end method
+
 .method public setPressed(Z)V
     .locals 1
 

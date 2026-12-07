@@ -1,11 +1,15 @@
 package com.smartisanos.home.settings.icons;
 
+import android.content.ContentProviderClient;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
+import android.content.res.AssetFileDescriptor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.RemoteException;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -85,15 +89,28 @@ public final class IconHubSource {
     }
 
     public static boolean isProviderReachable(Context context) {
-        android.content.ContentProviderClient client;
+        ContentProviderClient client;
         try {
-            client = context.getContentResolver().acquireContentProviderClient(ROOT);
+            client = context.getContentResolver().acquireUnstableContentProviderClient(ROOT);
         } catch (SecurityException error) {
             return false;
         }
         if (client == null) return false;
         client.release();
         return true;
+    }
+
+    private static Bundle callProvider(Context context, String method, String argument, Bundle args) {
+        // The companion is optional. Its process death must not take down HOME.
+        ContentProviderClient client = context.getContentResolver().acquireUnstableContentProviderClient(ROOT);
+        if (client == null) return null;
+        try {
+            return client.call(method, argument, args);
+        } catch (RemoteException error) {
+            return null;
+        } finally {
+            client.release();
+        }
     }
 
     public static boolean isValidSourceId(String sourceId) {
@@ -123,7 +140,7 @@ public final class IconHubSource {
                         keys.subList(offset, Math.min(offset + 100, keys.size())));
                 android.os.Bundle args = new android.os.Bundle();
                 args.putStringArrayList(targets ? "targets" : "sources", batch);
-                android.os.Bundle reply = context.getContentResolver().call(ROOT, "resolve", null, args);
+                android.os.Bundle reply = callProvider(context, "resolve", null, args);
                 if (reply == null) return null;
                 String version = reply.getString("revision");
                 if (version == null || (revision[0] != null && !revision[0].equals(version))) return null;
@@ -151,7 +168,7 @@ public final class IconHubSource {
         android.os.Bundle args = new android.os.Bundle();
         args.putString("candidateTarget", android.text.TextUtils.isEmpty(component) ? pkg : pkg + "/" + component);
         try {
-            android.os.Bundle reply = context.getContentResolver().call(ROOT, "resolve", null, args);
+            android.os.Bundle reply = callProvider(context, "resolve", null, args);
             java.util.ArrayList<String> candidates = reply == null ? null : reply.getStringArrayList("candidates");
             if (candidates == null) return null;
             java.util.LinkedHashSet<String> valid = new java.util.LinkedHashSet<>();
@@ -167,16 +184,24 @@ public final class IconHubSource {
     static byte[] readOriginal(Context context, String sourceId) throws IOException {
         if (!isAvailable(context)) return null;
         Uri uri = ROOT.buildUpon().appendPath("original").appendPath(sourceId).build();
-        try (InputStream stream = context.getContentResolver().openInputStream(uri)) {
-            if (stream == null) return null;
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            int count;
-            while ((count = stream.read(buffer)) != -1) {
-                if (bytes.size() + count > 512 * 1024) throw new IOException("Icon exceeds size limit");
-                bytes.write(buffer, 0, count);
+        ContentProviderClient client = context.getContentResolver().acquireUnstableContentProviderClient(ROOT);
+        if (client == null) return null;
+        try (AssetFileDescriptor asset = client.openTypedAssetFileDescriptor(uri, "*/*", null)) {
+            if (asset == null) return null;
+            try (InputStream stream = asset.createInputStream()) {
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = stream.read(buffer)) != -1) {
+                    if (bytes.size() + count > 512 * 1024) throw new IOException("Icon exceeds size limit");
+                    bytes.write(buffer, 0, count);
+                }
+                return bytes.toByteArray();
             }
-            return bytes.toByteArray();
+        } catch (RemoteException error) {
+            throw new IOException("IconHub provider unavailable", error);
+        } finally {
+            client.release();
         }
     }
 
@@ -273,7 +298,7 @@ public final class IconHubSource {
                     String packageName = split < 0 ? pkg : pkg.substring(0, split);
                     args.putString("package", packageName);
                     if (split >= 0) {
-                        android.os.Bundle caps = context.getContentResolver().call(ROOT, "capabilities", null, null);
+                        android.os.Bundle caps = callProvider(context, "capabilities", null, null);
                         if (caps == null || caps.getInt("version") < 4) {
                             left.add(pkg);
                             continue;
@@ -281,7 +306,7 @@ public final class IconHubSource {
                         args.putString("component", pkg.substring(split + 1));
                     }
                     args.putString("sourceId", source);
-                    android.os.Bundle reply = context.getContentResolver().call(ROOT, "setPreferredIcon", packageName, args);
+                    android.os.Bundle reply = callProvider(context, "setPreferredIcon", packageName, args);
                     ok = reply != null && reply.getBoolean("success", false);
                 } catch (Throwable ignored) {
                 }
@@ -328,7 +353,7 @@ public final class IconHubSource {
             try {
                 java.util.Map<String, String> snapshot = readRecoveryChoices(saved);
                 if (previous != 0 && installed != previous && !snapshot.isEmpty()) {
-                    android.os.Bundle capabilities = context.getContentResolver().call(ROOT, "capabilities", null, null);
+                    android.os.Bundle capabilities = callProvider(context, "capabilities", null, null);
                     if (capabilities == null) return;
                     java.util.Map<String, String> missing = new java.util.LinkedHashMap<>();
                     if (capabilities.getInt("version") >= 5) {
@@ -381,7 +406,7 @@ public final class IconHubSource {
             android.os.Bundle args = new android.os.Bundle();
             args.putStringArrayList("targets", batch);
             args.putStringArrayList("sources", sources);
-            android.os.Bundle reply = context.getContentResolver().call(ROOT, "restoreMissingPreferences", null, args);
+            android.os.Bundle reply = callProvider(context, "restoreMissingPreferences", null, args);
             if (reply == null || !reply.getBoolean("success")) return false;
         }
         return true;
@@ -396,14 +421,14 @@ public final class IconHubSource {
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return null;
         java.util.Map<String, String> result = new java.util.LinkedHashMap<>();
         try {
-            android.os.Bundle caps = context.getContentResolver().call(ROOT, "capabilities", null, null);
+            android.os.Bundle caps = callProvider(context, "capabilities", null, null);
             if (caps == null || caps.getInt("version", 0) < 4) return null;
             for (int offset = 0; offset < packages.size(); offset += 200) {
                 java.util.ArrayList<String> batch = new java.util.ArrayList<>(
                         packages.subList(offset, Math.min(offset + 200, packages.size())));
                 android.os.Bundle args = new android.os.Bundle();
                 args.putStringArrayList("packages", batch);
-                android.os.Bundle reply = context.getContentResolver().call(ROOT, "preferences", null, args);
+                android.os.Bundle reply = callProvider(context, "preferences", null, args);
                 java.util.ArrayList<String> values = reply == null ? null : reply.getStringArrayList("preferred");
                 if (values == null || values.size() != batch.size()) return null;
                 for (int i = 0; i < batch.size(); i++) {
