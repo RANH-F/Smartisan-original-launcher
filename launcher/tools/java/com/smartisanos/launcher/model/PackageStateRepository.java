@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.ComponentName;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.ResolveInfo;
+import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -12,7 +13,9 @@ import android.os.UserHandle;
 import android.text.TextUtils;
 import android.util.Log;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Sole authority for package existence used by model/removal business decisions. */
 public final class PackageStateRepository {
@@ -57,6 +60,54 @@ public final class PackageStateRepository {
         } catch (Throwable error) {
             return result(key, PackageState.UNKNOWN, false, error.getClass().getSimpleName(), "platform");
         }
+    }
+
+    /** Bulk-fetch visible launcher packages once per user for startup reconcile; misses fall back to query(). */
+    public Set<String> visiblePackagesForUser(UserHandle user, ProfileState profileState) {
+        if (app == null || user == null || profileState != ProfileState.AVAILABLE) return null;
+        try {
+            if (profiles.userId(user) == 0) {
+                PackageManager pm = app.getPackageManager();
+                if (pm == null) return null;
+                List<ResolveInfo> matches = pm.queryIntentActivities(
+                        new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
+                if (matches == null) return null;
+                Set<String> pkgs = new HashSet<String>(matches.size() * 2);
+                for (ResolveInfo info : matches) {
+                    if (info != null && info.activityInfo != null && info.activityInfo.packageName != null) {
+                        pkgs.add(info.activityInfo.packageName);
+                    }
+                }
+                return pkgs;
+            }
+            if (Build.VERSION.SDK_INT < 21) return null;
+            LauncherApps apps = (LauncherApps) app.getSystemService(Context.LAUNCHER_APPS_SERVICE);
+            if (apps == null) return null;
+            List<LauncherActivityInfo> activities = apps.getActivityList(null, user);
+            if (activities == null) return null;
+            Set<String> pkgs = new HashSet<String>(activities.size() * 2);
+            for (LauncherActivityInfo info : activities) {
+                if (info != null && info.getComponentName() != null) {
+                    pkgs.add(info.getComponentName().getPackageName());
+                }
+            }
+            return pkgs;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    public PackageStateResult queryForStartupReconcile(
+            LauncherItemKey key, UserHandle user, ProfileState profileState, Set<String> visiblePackages) {
+        if (key != null && key.isValid() && user != null
+                && profileState == ProfileState.AVAILABLE
+                && visiblePackages != null && visiblePackages.contains(key.packageName)) {
+            boolean primary = profiles.userId(user) == 0;
+            return new PackageStateResult(key, PackageState.PRESENT, true,
+                    primary ? "pm_bulk" : "launcher_apps_bulk",
+                    primary ? "package_present" : "launcher_activity_visible");
+        }
+        return query(key, user, false);
     }
 
     private PackageStateResult visibleState(LauncherItemKey key, PackageManager pm, UserHandle user, String source) {

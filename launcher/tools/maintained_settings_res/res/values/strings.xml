@@ -241,6 +241,10 @@
     <string name="setting_grade_txt">Rate on Google Play</string>
     <string name="setting_main_title">Smartisan Launcher</string>
     <string name="setting_battery_optimization">Background Runtime</string>
+    <string name="setting_high_refresh_rate">High Refresh Rate</string>
+    <string name="setting_language_title">Language</string>
+    <string name="setting_language_follow_system">Follow system</string>
+    <string name="setting_high_refresh_rate_toast">Set refresh rate to High or enable max refresh rate for Smartisan Launcher in system settings</string>
     <string name="background_runtime_title">Background Runtime</string>
     <string name="background_runtime_tips">Different phones apply different background restrictions. Check Auto-start, Background power management, and System battery restriction in order.</string>
     <string name="background_runtime_autostart">Auto-start</string>

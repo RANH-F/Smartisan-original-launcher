@@ -16,7 +16,9 @@ public class SettingItemTextVertical extends RelativeLayout {
     private final ImageView icon;
     private final ImageView iconFrame;
     private final ImageView arrow;
+    private final float settingsIconScale;
     private TextView subTitle;
+    private boolean settingsFrame;
 
     public SettingItemTextVertical(Context context) {
         this(context, null);
@@ -25,6 +27,10 @@ public class SettingItemTextVertical extends RelativeLayout {
     public SettingItemTextVertical(Context context, AttributeSet attrs) {
         super(context, attrs);
         setClickable(true);
+        settingsIconScale = attrs == null ? 1f : attrs.getAttributeFloatValue(
+                "http://schemas.android.com/apk/res-auto", "settingsIconScale",
+                attrs.getAttributeFloatValue("http://schemas.android.com/apk/res/com.smartisanos.home",
+                        "settingsIconScale", 1f));
 
         frameLayout = new FrameLayout(context);
         frameLayout.setId(0x5f100001);
@@ -120,14 +126,14 @@ public class SettingItemTextVertical extends RelativeLayout {
 
     public void setIconBitmap(Bitmap bitmap) {
         if (bitmap != null) {
-            icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            icon.setScaleType(settingsFrame ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
             icon.setImageBitmap(bitmap);
         }
     }
 
     public void setIconResource(int resId) {
         if (resId != 0) {
-            icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            icon.setScaleType(settingsFrame ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
             icon.setImageResource(resId);
         }
     }
@@ -149,12 +155,31 @@ public class SettingItemTextVertical extends RelativeLayout {
     public void setIconFrameResource(int resId) {
         if (resId != 0) {
             iconFrame.setImageResource(resId);
-            iconFrame.setVisibility(VISIBLE);
+            if (!settingsFrame) iconFrame.setVisibility(VISIBLE);
         }
     }
 
     public void setIconFrameVisible(boolean visible) {
-        iconFrame.setVisibility(visible ? VISIBLE : INVISIBLE);
+        iconFrame.setVisibility(settingsFrame ? GONE : visible ? VISIBLE : INVISIBLE);
+    }
+
+    public void alignSettingsIcon() {
+        if (!settingsFrame) {
+            settingsFrame = true;
+            iconFrame.setVisibility(GONE);
+            LayoutParams frameParams = (LayoutParams) frameLayout.getLayoutParams();
+            frameParams.width = dp(56);
+            frameParams.height = dp(56);
+            frameParams.leftMargin = dp(26);
+            frameParams.rightMargin = dp(14);
+            frameLayout.setLayoutParams(frameParams);
+            FrameLayout.LayoutParams iconParams =
+                    new FrameLayout.LayoutParams(dp(42), dp(46), Gravity.CENTER);
+            icon.setLayoutParams(iconParams);
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            icon.setScaleX(settingsIconScale);
+            icon.setScaleY(settingsIconScale);
+        }
     }
 
     public void setIconScale(int width, int height) {

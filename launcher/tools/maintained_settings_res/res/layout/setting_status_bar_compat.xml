@@ -18,7 +18,7 @@
                 setting:setting_item_switch_title="@string/status_bar_auto_title"
                 style="@style/SettingSubItemTopStyle" />
             <RelativeLayout android:id="@+id/item_id_status_bar_extra"
-                android:background="@drawable/selector_setting_sub_item_bg_middle"
+                android:background="@drawable/selector_setting_sub_item_bg_middle" android:tag="settings_card:MIDDLE"
                 android:layout_width="match_parent" android:layout_height="72.0dp">
                 <TextView android:textSize="@dimen/setting_item_text_size"
                     android:textColor="@drawable/more_item_color_bg"
@@ -34,7 +34,7 @@
                     android:layout_centerVertical="true" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/item_id_dock_extra"
-                android:background="@drawable/selector_setting_sub_item_bg_bottom"
+                android:background="@drawable/selector_setting_sub_item_bg_bottom" android:tag="settings_card:BOTTOM"
                 android:layout_width="match_parent" android:layout_height="72.0dp">
                 <TextView android:textSize="@dimen/setting_item_text_size"
                     android:textColor="@drawable/more_item_color_bg"

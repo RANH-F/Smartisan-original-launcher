@@ -5541,6 +5541,8 @@
 
     invoke-virtual {p1}, Lcom/smartisanos/launcher/theme/Z;->clear()V
 
+    invoke-static {}, Lcom/smartisanos/launcher/theme/IconRasterDiagnostics;->pruneOrphanedThemeRasterTextures()V
+
     .line 40
     iput-object v0, p0, Lcom/smartisanos/launcher/theme/t;->nt:Lcom/smartisanos/launcher/theme/v;
 

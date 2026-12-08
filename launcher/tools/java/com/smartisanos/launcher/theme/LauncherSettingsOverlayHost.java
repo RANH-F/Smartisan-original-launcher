@@ -81,7 +81,8 @@ public final class LauncherSettingsOverlayHost {
         } else if (!SETTINGS_CLASS.equals(activity.getClass().getName())
                 || cachedMainRoot.getParent() != null) return null;
         if (cachedMainConfiguration == null || cachedMainMetrics == null
-                || !cachedMainConfiguration.equals(activity.getResources().getConfiguration())
+                || (cachedMainConfiguration.diff(activity.getResources().getConfiguration())
+                        & ~android.content.pm.ActivityInfo.CONFIG_UI_MODE) != 0
                 || !cachedMainMetrics.equals(activity.getResources().getDisplayMetrics())) {
             clearMainRoot(activity);
             return null;
@@ -133,8 +134,9 @@ public final class LauncherSettingsOverlayHost {
         previousSystemUi = decor.getSystemUiVisibility();
         previousStatusColor = window.getStatusBarColor();
         previousSoftInputMode = window.getAttributes().softInputMode;
+        boolean darkSettings = MaintainedLauncherSettingsHost.isSettingsDarkMode(activity);
         FrameLayout holder = new HomeGestureFrameLayout(activity);
-        holder.setBackgroundColor(0xfff7f7f7);
+        holder.setBackgroundColor(darkSettings ? 0xff161618 : 0xfff7f7f7);
         holder.setClickable(true);
         holder.setFocusableInTouchMode(true);
         int topInset = statusBarTop(activity);
@@ -196,10 +198,13 @@ public final class LauncherSettingsOverlayHost {
         Window window = activity.getWindow();
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
                 | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        window.setStatusBarColor(0xfff7f7f7);
+        boolean darkSettings = MaintainedLauncherSettingsHost.isSettingsDarkMode(activity);
+        window.setStatusBarColor(darkSettings ? 0xff161618 : 0xfff7f7f7);
         View decor = window.getDecorView();
-        decor.setSystemUiVisibility(decor.getSystemUiVisibility()
-                | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        int flags = decor.getSystemUiVisibility();
+        if (darkSettings) flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        else flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        decor.setSystemUiVisibility(flags);
     }
 
     static void showPageDirect(Activity activity, View root) {
@@ -384,12 +389,29 @@ public final class LauncherSettingsOverlayHost {
         private boolean bottomTouch;
         private boolean consumeGesture;
         private float downRawY;
+        private int lastNightMode;
 
         HomeGestureFrameLayout(Context context) {
             super(context);
             float density = getResources().getDisplayMetrics().density;
             guardHeight = 48f * density;
             moveThreshold = 4f * density;
+            lastNightMode = getResources().getConfiguration().uiMode
+                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        }
+
+        @Override protected void onConfigurationChanged(android.content.res.Configuration newConfig) {
+            super.onConfigurationChanged(newConfig);
+            if (newConfig == null) return;
+            int nightMode = newConfig.uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+            if (nightMode == lastNightMode) return;
+            lastNightMode = nightMode;
+            Activity activity = ownerRef.get();
+            if (!isShowing(activity) || closing) return;
+            boolean dark = nightMode == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            setBackgroundColor(dark ? 0xff161618 : 0xfff7f7f7);
+            tuneWindow(activity);
+            MaintainedLauncherSettingsHost.refreshSettingsAppearance(nightMode);
         }
 
         @Override public boolean dispatchTouchEvent(MotionEvent event) {

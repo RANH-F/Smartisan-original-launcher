@@ -3,8 +3,8 @@
   xmlns:android="http://schemas.android.com/apk/res/android">
     <smartisanos.widget.Title android:id="@id/useragree_titlebar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignParentTop="true" />
     <RelativeLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/useragree_titlebar">
-        <View android:orientation="horizontal" android:id="@id/user_experience_plan_selector" android:background="@drawable/sub_item_back_ground_bottom" android:layout_width="match_parent" android:layout_height="40.0dp" android:layout_marginBottom="6.0dp" android:layout_alignParentBottom="true" />
-        <RelativeLayout android:background="@drawable/sub_item_back_ground_top" android:paddingTop="4.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6.0dp" android:layout_above="@id/user_experience_plan_selector">
+        <View android:orientation="horizontal" android:id="@id/user_experience_plan_selector" android:background="@drawable/sub_item_back_ground_bottom" android:tag="settings_card:BOTTOM" android:layout_width="match_parent" android:layout_height="40.0dp" android:layout_marginBottom="6.0dp" android:layout_alignParentBottom="true" />
+        <RelativeLayout android:background="@drawable/sub_item_back_ground_top" android:tag="settings_card:TOP" android:paddingTop="4.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6.0dp" android:layout_above="@id/user_experience_plan_selector">
             <ScrollView android:id="@id/useragree_scroll_view" android:paddingLeft="12.0dp" android:paddingRight="12.0dp" android:fadingEdge="none" android:layout_width="match_parent" android:layout_height="match_parent">
                 <WebView android:id="@id/experience_plan_info" android:layout_width="match_parent" android:layout_height="wrap_content" />
             </ScrollView>

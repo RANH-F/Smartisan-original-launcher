@@ -12,7 +12,7 @@
             android:layout_height="wrap_content" android:paddingTop="@dimen/setting_item_top">
             <RelativeLayout android:id="@+id/default_home_primary"
                 android:layout_width="match_parent" android:layout_height="72dp"
-                android:background="@drawable/selector_setting_sub_item_bg_single">
+                android:background="@drawable/selector_setting_sub_item_bg_single" android:tag="settings_card:SINGLE">
                 <TextView style="@style/SmartisanSettingsRowTitle"
                     android:layout_toLeftOf="@id/default_home_status" android:singleLine="true"
                     android:ellipsize="end" android:text="@string/default_home_row_title" />
@@ -23,7 +23,7 @@
             </RelativeLayout>
             <RelativeLayout android:id="@+id/default_home_recheck"
                 android:layout_width="match_parent" android:layout_height="72dp"
-                android:background="@drawable/setting_item_down" android:visibility="gone">
+                android:background="@drawable/setting_item_down" android:tag="settings_card:BOTTOM" android:visibility="gone">
                 <TextView android:id="@+id/default_home_recheck_title"
                     style="@style/SmartisanSettingsRowTitle"
                     android:layout_toLeftOf="@id/default_home_recheck_arrow"

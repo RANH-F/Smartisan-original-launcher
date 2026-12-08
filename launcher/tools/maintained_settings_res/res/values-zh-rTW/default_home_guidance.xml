@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="default_home_page_title">設定預設桌面</string>
+    <string name="default_home_row_title">預設桌面</string>
+    <string name="default_home_recheck_title">重新檢測</string>
+    <string name="setting_open_recents">開啟最近任務</string>
+    <string name="default_home_test_vivo_recents_unavailable">當前系統版本未允許打開 vivo 最近任務。</string>
+    <string name="default_home_tips_title">設定提示</string>
+    <string name="default_home_status_confirmed">錘子桌面</string>
+    <string name="default_home_status_unset">尚未設定</string>
+    <string name="default_home_status_unknown">無法確認</string>
+    <string name="default_home_message_confirmed">錘子桌面已是預設桌面。</string>
+    <string name="default_home_message_unset">系統尚未確認預設桌面設定生效。點擊“預設桌面”，在系統頁面選擇錘子桌面，再返回本頁。</string>
+    <string name="default_home_message_unknown">系統暫時無法可靠確認預設桌面，請在系統頁面核對，或點擊“重新檢測”。</string>
+    <string name="default_home_help_generic">通常可在系統設定的“應用 → 預設應用 → 桌面／主螢幕”中選擇。選單名稱可能隨系統版本變化。</string>
+    <string name="default_home_help_vivo">VIVO/IQOO/OPPO 手機要去，系統設定中搜尋"更換系統桌面"，打開"允許更換桌面"，關閉"點擊主螢幕鎖定系統桌面”，再重新設定預設桌面。其他手機可以搜尋對應安卓版本的cts組件解決。</string>
+    <string name="default_home_help_oppo">可搜尋“預設桌面”或“更換系統桌面”。若系統提供切換限制，再按實際說明調整；不同版本的入口可能位于應用管理或預設應用中。</string>
+    <string name="default_home_page_unavailable">無法打開設定頁面，請返回后重試。</string>
+    <string name="default_home_save_failed">無法保存本次設定狀態，請重試。</string>
+    <string name="default_home_open_failed">無法打開系統設定，請手動打開系統設定并搜尋“預設桌面”。</string>
+</resources>

@@ -325,6 +325,7 @@
     <attr name="subTitleFontSize" format="dimension" />
     <attr name="singleLine" format="boolean" />
     <attr name="iconFrame" format="reference" />
+    <attr name="settingsIconScale" format="float" />
     <attr name="arrow" format="reference" />
     <attr name="arrowRightMargin" format="dimension" />
     <attr name="thumbTint" format="color" />

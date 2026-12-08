@@ -1218,6 +1218,7 @@
         <item name="android:shadowRadius">0.1</item>
     </style>
     <style name="SettingPreviewStyle">
+        <item name="android:tag">settings_card:PANEL</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:paddingLeft">12.0dp</item>
@@ -1226,12 +1227,15 @@
         <item name="android:layout_height">wrap_content</item>
     </style>
     <style name="SettingSubItemBottomStyle" parent="@style/SettingItemGeneralStyle">
+        <item name="android:tag">settings_card:BOTTOM</item>
         <item name="android:background">@drawable/selector_setting_sub_item_bg_bottom</item>
     </style>
     <style name="SettingSubItemSingleStyle" parent="@style/SettingItemGeneralStyle">
+        <item name="android:tag">settings_card:SINGLE</item>
         <item name="android:background">@drawable/selector_setting_sub_item_bg_single</item>
     </style>
     <style name="SettingSubItemTopStyle" parent="@style/SettingItemGeneralStyle">
+        <item name="android:tag">settings_card:TOP</item>
         <item name="android:background">@drawable/selector_setting_sub_item_bg_top</item>
     </style>
     <style name="ShareDialogTheme" parent="@android:style/Theme.DeviceDefault.Dialog">

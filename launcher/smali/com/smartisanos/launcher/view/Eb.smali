@@ -5463,7 +5463,11 @@
     invoke-static {v2, v1, v2}, Lcom/smartisanos/launcher/e/s;->a(ZLjava/util/List;I)V
 
     .line 27
+    invoke-static {}, Lcom/smartisanos/launcher/theme/IconRasterDiagnostics;->beginStartupParallelPrecompose()V
+
     invoke-virtual {p0}, Lcom/smartisanos/launcher/view/Eb;->oh()V
+
+    invoke-static {}, Lcom/smartisanos/launcher/theme/IconRasterDiagnostics;->endStartupParallelPrecompose()V
 
     .line 28
     invoke-direct {p0}, Lcom/smartisanos/launcher/view/Eb;->zx()V
@@ -12160,7 +12164,7 @@
     if-eqz v0, :cond_1
 
     .line 2
-    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtimeNanos()J
 
     move-result-wide v0
 
@@ -12179,7 +12183,20 @@
     :cond_unlock_delta_ready
     sub-long v2, v0, v2
 
+    const-wide/16 v4, 0x0
+
+    cmp-long v4, v2, v4
+
+    if-gez v4, :cond_unlock_delta_nonneg
+
+    const-wide/16 v2, 0x0
+
+    :cond_unlock_delta_nonneg
     long-to-float v2, v2
+
+    const v3, 0x49742400    # 1000000.0f
+
+    div-float/2addr v2, v3
 
     :cond_unlock_delta_done
 

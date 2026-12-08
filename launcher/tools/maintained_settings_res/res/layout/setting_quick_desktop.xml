@@ -20,12 +20,12 @@
             <com.smartisanos.home.settings.SettingItemSwitch
                 android:id="@+id/item_id_quick_desktop_shortcuts"
                 setting:setting_item_switch_title="@string/quick_desktop_shortcuts_title"
-                android:background="@drawable/selector_setting_sub_item_bg_middle"
+                android:background="@drawable/selector_setting_sub_item_bg_middle" android:tag="settings_card:MIDDLE"
                 style="@style/SettingItemGeneralStyle" />
             <com.smartisanos.home.settings.SettingItemSwitch
                 android:id="@+id/item_id_quick_desktop_calendar"
                 setting:setting_item_switch_title="@string/quick_desktop_calendar_title"
-                android:background="@drawable/selector_setting_sub_item_bg_middle"
+                android:background="@drawable/selector_setting_sub_item_bg_middle" android:tag="settings_card:MIDDLE"
                 style="@style/SettingItemGeneralStyle" />
             <com.smartisanos.home.settings.SettingItemSwitch
                 android:id="@+id/item_id_quick_desktop_life"
@@ -39,7 +39,7 @@
                 android:text="@string/quick_desktop_display_title"
                 style="@style/SettingItemTitleStyle" />
             <RelativeLayout android:id="@+id/item_id_quick_desktop_custom_text"
-                android:background="@drawable/selector_setting_sub_item_bg_single"
+                android:background="@drawable/selector_setting_sub_item_bg_single" android:tag="settings_card:SINGLE"
                 android:layout_width="match_parent" android:layout_height="72.0dp">
                 <TextView android:textSize="@dimen/setting_item_text_size"
                     android:textColor="@drawable/more_item_color_bg"
@@ -57,7 +57,7 @@
                     android:layout_centerVertical="true" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/item_id_quick_desktop_music_app"
-                android:background="@drawable/selector_setting_sub_item_bg_middle"
+                android:background="@drawable/selector_setting_sub_item_bg_middle" android:tag="settings_card:MIDDLE"
                 android:layout_width="match_parent" android:layout_height="72.0dp">
                 <TextView android:textSize="@dimen/setting_item_text_size"
                     android:textColor="@drawable/more_item_color_bg"
@@ -76,7 +76,7 @@
                     android:layout_centerVertical="true" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/item_id_quick_desktop_payment_provider"
-                android:background="@drawable/selector_setting_sub_item_bg_middle"
+                android:background="@drawable/selector_setting_sub_item_bg_middle" android:tag="settings_card:MIDDLE"
                 android:layout_width="match_parent" android:layout_height="72.0dp">
                 <TextView android:textSize="@dimen/setting_item_text_size"
                     android:textColor="@drawable/more_item_color_bg"
@@ -94,7 +94,7 @@
                     android:layout_centerVertical="true" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/item_id_quick_desktop_music_access"
-                android:background="@drawable/selector_setting_sub_item_bg_bottom"
+                android:background="@drawable/selector_setting_sub_item_bg_bottom" android:tag="settings_card:BOTTOM"
                 android:layout_width="match_parent" android:layout_height="72.0dp">
                 <TextView android:textSize="@dimen/setting_item_text_size"
                     android:textColor="@drawable/more_item_color_bg"
@@ -121,7 +121,7 @@
                 android:text="@string/quick_desktop_other_widgets_title"
                 style="@style/SettingItemTitleStyle" />
             <RelativeLayout android:id="@+id/item_id_quick_desktop_other_widgets"
-                android:background="@drawable/selector_setting_sub_item_bg_single"
+                android:background="@drawable/selector_setting_sub_item_bg_single" android:tag="settings_card:SINGLE"
                 android:layout_width="match_parent" android:layout_height="72.0dp">
                 <TextView android:textSize="@dimen/setting_item_text_size"
                     android:textColor="@drawable/more_item_color_bg"

@@ -19,12 +19,81 @@
 
 ## 近期记录
 
+### 2026-12-08
+
+#### 桌面设置卡片与弹窗的圆角和投影
+
+- 单板块的 12／20 宫格预览与下方列表共用 12dp 左右卡面边距。桌面主题、桌面翻页动画、应用图标、应用分身和隐私密码五项去掉额外图标外框。
+- 在坚果 Pro 3 上对照原版系统设置的卡片投影，确认卡面按控件边界绘制，阴影跟随轮廓往外扩展。最终版本在浅色与深色共用卡面轮廓及绘制逻辑，保留设置页背景纹理。早期比对使用的 12 张卡面、按压态和阴影切图已退出构建，相关验证记录见 build/settings-stock-parity-20261208/。
+- 首页图标尺寸复核。主题和翻页预览的画面填满原图，应用图标、应用分身和隐私密码素材有较多透明留白。三个入口按素材留白等比调整显示，继续使用同一图标槽和现有素材。标准构建及验签通过，X21A 覆盖安装后核对同一段列表的深浅色实屏及卡片中图标显示，截图留在 `build/settings-icon-size-20261208/`。其他设备本轮未测。
+- 设置卡片、筛选浮层和共用弹窗统一使用 12dp 外圆角。卡面和投影共用轮廓，移除浅色卡片额外的纵向内缩和矩形裁剪，绘制分组投影时只向外侧边缘扩展。程序创建的卡片挂载后允许投影溢出，弹窗留透明边距容纳系统投影。修复应用图标列表在切回浅色时仍显示复用行深底的问题，行配色随列表状态更新。标准构建及验签通过，X21A 覆盖安装并核对 APK 哈希，核对了设置首页、搜索卡、筛选菜单和图标样式弹窗的深浅色切换，确认返回浅色后图标列表同步恢复，并检视默认图标框和桌面图标调整弹窗。图标设置卡底边抽样确认投影渐淡延伸约 28px。其余弹窗及其他设备未逐项实测，截图在 build/settings-surfaces-20261208/。
+
+#### 多板块总览 Dock 被单板块标签避让加高
+
+- 12 月 6 日引入的 Dock 标签安全区补偿经 Constants.initCellSize 应用于全部模式。总览隐藏 Dock 标签，仍按标签深度及导航区计算最小高度，导致总览 Dock 增高并挤占页面区。现复用原版 isSinglePageMode，仅向单板块模式应用自动安全区；多板块保留其模式的基础高度及既有手动调整。受控计算 8 项、状态栏 902 项及标签 73 项通过；标准构建和验签通过，产物版本为 1.6.1 / 49。截图设备未连接，底部灰带的来源及整屏效果仍待对应实机核对。
+
+#### 暂存审查补齐主题缓存与冷启动交接
+
+- 主题切换后的纹理回收原来调用了页面专用的 pn() 枚举 Dock，也尝试访问非公开字段及不存在的 getImageName()。现使用 Dock 实际的 Fo()，同时读取 Cell 的纹理键及图标节点的 getTextureName(0)。扫描未完成时跳过图标纹理回收，仅清理已确认的过渡模糊纹理。只有存在已确认使用中版本的同源组才清理旧版本。
+- 冷启动预合成按本轮信号量实例判定结果归属，关闭和提交共用锁，避免旧线程在清理之后写入结果。补齐卸载模型测试夹具中的批量校验接口，并清理繁体资源行尾空格。
+- 标准构建、签名和 16 KiB 对齐通过。检查成品只保留设置页使用的 400dpi／xxhdpi 背景纹理，繁体资源配置完整。主题纹理回收夹具覆盖 Dock 活动纹理、旧版本、未知纹理组和扫描不完整，卸载模型 188 项、设置与恢复 13131 项、状态栏 902 项和标签 73 项通过。本次审查包未覆盖安装到设备，更新后的主题切换及冷启动还需实机验证。
+
 ### 2026-12-07
+
+#### 繁体中文支持（zh-rTW／zh-rHK）、桌面设置浅色／深色自适应与当日改动全链路回归
+
+- **修改**：
+  1. 原版主包 `resources.arsc` 已内置 `zh-rTW`，现为内嵌设置资源 `launcher/tools/maintained_settings_res/res/` 补齐完整的 `values-zh-rTW/` 与 `values-zh-rHK/`（含 `strings.xml`、`arrays.xml`、`author_homepage.xml`、`default_home_guidance.xml`、`developer_support.xml`，按繁体中文常用术语校准）；从坚果 Pro 3（`DT1902A`）原版 `SettingsSmartisan.apk` 提取 6 枚原版高清独立国旗素材（`152×152` `flag_china/germany/usa/france/korea/japan.png`）移植至 `setting_main.xml` 底部（`setting_language_bar`，`layout_weight="1"` 自适应任意分辨率宽度），新增「语言」子页（`showLanguagePage`：跟随系统／English／中文（简体）／中文（繁體），文字左右边距严格对齐 `@dimen/setting_item_text_left` `30dp` 与 `@dimen/setting_item_text_right` `25dp`），在 `MaintainedLauncherSettingsHost.settingsResources()` 中实时同步用户选定语言与 `updateConfiguration(...)`。
+  2. 设置页深浅色共用原布局、文字字号和现有控件。系统 `uiMode` 改变时，由 `SettingsAppearance` 就地更新已存在的设置页、共享弹窗和筛选菜单。设置卡片和主题网格统一使用 12dp 圆角，两种模式共用布局尺寸和分组方式，并切换描边与背景色。浅色卡片底缘恢复渐淡阴影，应用于独立卡片和分组末行，分组中间只保留分隔线。阴影沿卡面同一条底边与圆角弧线逐层淡出，移除在卡面底部以水平裁切形成的断边。开关沿用原图和绘制几何。应用图标列表在 Adapter 绑定时补齐复用行配色，搜索框最后应用输入与提示色，保证滚动或搜索时新出现的行也跟随当前模式。设置子页两种模式统一使用 IconHub `NavBack` 的 20dp 细线箭头，保留 52×48dp 返回热区、原导航回调和无障碍描述。返回缓存首页时，行绑定原先会重新装上浅色底图，导致检查更新、设置默认桌面、关于我们变白；现在对应绑定入口直接应用当前卡片配色。「开始备份」沿用原按钮的可拉伸背景、尺寸与按压状态，仅在深色模式对原底图施加蓝灰色滤镜。关于我们 Logo 加入统一卡片，深色模式下压低 Power by 横线亮度。设置内图标搜索框、应用筛选浮层与共用设置弹窗改用相同的 12dp 圆角，保留弹窗按钮分区和现有按压状态。
+  3. 同步微调 `setting_main.xml`：「检查更新」右侧补齐 `@drawable/setting_next` 箭头，与「屏幕刷新率设置」统一右侧蓝色字号、`44dp` 距右留白及垂直居中对齐（`gravity="center_vertical"` + `includeFontPadding="false"`）。
+- **验证**：标准构建、签名通过（最新产物 `build/launcher-signed.apk`）。`aapt2 dump configurations` 确认内嵌 `maintained-settings-res.apk` 已包含 `zh-rCN / zh-rTW / zh-rHK`。X200s 全链路回归压测（冷启动 → 2 次文件夹开合 → 10 次跨远页快滑 → 打开电话返回 → 下滑搜索返回）：`LAUNCH_PAGE_READY=1291 ms`、并行预合成 `87/87` 命中、`GL mtrack` 维持 `45030 KiB` 零增长、同进程无崩溃／无看门狗误触发。vivo X200s 实屏验证（`build/dark-v2-20261207/`）已逐项核对：浅色新版 12／20 宫格预览（`v12_light_main_top.png`）、深色 12／20 宫格与 Dock 居中（`dark_v9_main_top.png`）、底部原版六国国旗栏（`v12_dark_bottom_flags.png`）、「语言」选择子页（`v12_dark_language_page.png`）、「关于我们」无边框深色 Logo 与统一卡片（`v12_dark_about_logo.png`）、「应用图标」放大镜着色与卡片同宽对齐（`dark_v11_app_icons.png`）、「检查更新／刷新率」间距对齐与多板块单卡（`dark_v9_main_bottom.png`），以及当时的深浅色外观（`light_v9_seamless.png`）。本次原地换色修订按标准流程另目录构建并验签，已核对成品 `ThemeChooserActivity` 的 `configChanges=uiMode` 与 X200s 安装包哈希。ADB 连续两轮切换验证设置首页锚点坐标、关于我们页以及应用图标搜索词和焦点均保留，应用图标筛选菜单持续打开且选项坐标一致，实屏截图确认双向换色。X200s 已恢复浅色并回桌面。深浅色细节复测用 X200s 逐页往返比对设置首页、主题、翻页动画、应用图标、状态栏、语言与关于我们，可见标签文本和坐标一致，应用图标列表实屏浅色漏底已消除。覆盖安装后曾在系统 ActivityThread 绑定应用时记录一次 Resources 空引用，完整流式覆盖安装和深浅色各重启一次均未新增崩溃。独立设置入口已验，桌面壁纸入口、内嵌设置浮层与其他 ROM 尚未实测。卡片修订在 X200s 上确认了关于我们返回前后三行颜色一致、Power by 横线降亮、备份按钮原浅色截图逐像素一致且切回浅色恢复、图标搜索与样式弹窗及筛选浮层可原地切换。验签并比对了安装包哈希，备份仅验证预览入口。浅色底缘修订已在 X200s 对照旧 NinePatch 与修订前后实屏，确认渐淡阴影恢复，并放大核对左右下角没有水平断边；深色预览卡片截图区域逐像素一致。修订包已在 X200s 覆盖安装并核对哈希。MEMORY.md 未改。
+
+#### 桌面设置新增「高刷新率设置」系统跳转入口
+
+- **修改**：桌面已默认通过 `preferredRefreshRate` 与 `Surface.setFrameRate` 请求同分辨率最高刷新率，国产 ROM 下的智能刷新率降频由系统策略接管。现于桌面设置「更多」卡片（`setting_main.xml`、`strings.xml` / `values-zh-rCN/strings.xml` 与 `MaintainedLauncherSettingsHost`）新增「高刷新率设置」行：右侧实时显示当前／最高刷新率（如 `120 Hz` 或 `60 / 120 Hz`），点击后优先尝试对应厂商系统刷新率子页（vivo／OPPO／一加／小米／魅族／荣耀等），被系统权限拦截或不存在时自动安全兜底到标准「显示与亮度」`Settings.ACTION_DISPLAY_SETTINGS` 并弹 Toast 引导。
+- **验证**：标准构建、签名与 X200s 覆盖安装通过。实机核对设置页显示 `高刷新率设置 | 120 Hz >`（`build/refresh-entry-20261207/settings_refresh_row.png`）；X200s（Android 17 OriginOS）对私有子页 `ACTION_SCREEN_APPLICATION_REFRESH` 做了权限限制，点击后安全回落至系统「显示、亮度与护眼」（`com.android.settings/.Settings$DisplaySettingsActivity`，`build/refresh-entry-20261207/system_refresh_page.png`）并弹出提示，无崩溃。MEMORY.md 未改。
+
+#### 主题切换后孤儿 GL 纹理与过渡模糊纹理回收
+
+- **修改**：主题切换完成清理（`theme/t.1.smali` 释放 `pt[]` 与 `xt.clear()` 后）原漏删全屏过渡模糊纹理 `"t_blur_anim_background"`，且 `ga.smali` 交接新主题 `#raster:` 图标纹理时未删除 `Ea.tT` 中同 `baseKey` 的旧主题孤儿 `#raster:` 纹理。现新增 `IconRasterDiagnostics.pruneOrphanedThemeRasterTextures()` 并在 `theme/t.1.smali` 过渡结束点（GL 线程）调用：若存在 `"t_blur_anim_background"` 即刻释放，并扫描 `Ea.tT` 中同 `baseKey` 存在 `>=2` 个 `#raster:` 键的条目，仅删除当前任何桌面页及 Dock 均不再引用的旧键（触发 `Ea.ab` / `glDeleteTextures`）。
+- **验证**：标准构建、签名与 X200s 覆盖安装通过。同进程（`pid=29448`）连续执行三段主题切换（格子 → 毛玻璃 → 经典黑 → 恢复格子）：三段分别回收孤儿 `#raster:` 纹理 `17 / 25 / 15` 张（合计 57 张），`totalEaKeys` 稳定在 `717 / 713 / 718`，`GL mtrack` 四次采样保持 **`45030 KiB (44.0 MiB)` 零增长**，无崩溃，恢复后首屏截图（`build/theme-gl-prune-20261207.png`）全部图标、阴影、动态时钟／日历／天气及文件夹渲染正常。MEMORY.md 未改。
+
+#### 冷启动多核并行图标预合成与包状态批量校验
+
+- **修改**：
+  1. 冷启动 `Eb.oh()` 场景绑定阶段原由 GL 线程单线程串行执行全量静态图标解码、缩放与原版阴影合成（X200s 12 宫格 91 个顶层图标约占 1302 ms）。现于 `IconRasterDiagnostics` 新增短生命周期多核预合成器（`beginStartupParallelPrecompose` / `consumeStartupPrecomposed` / `endStartupParallelPrecompose`），在 `Eb.oh()` 入口启动 2–4 线程（受 36 张位图信号量预算约束，约 10 MiB 峰值），按 `(pageIndex, cellIndex)` 顺序（使用 `Constants.getSinglePageMode()` 对齐桌面页渲染模式）与 GL 线程并行预合成 CPU 侧最终图标位图；`e/s.smali` 优先消费预合成结果直接上传 GL 纹理，不改变页绑定顺序、不延迟远页、不新增磁盘缓存，`Eb.oh()` 结束即刻关闭线程池并回收未消费位图。
+  2. 冷启动 `DatabaseHandler` 中 `LauncherModelRepository.reconcileStartupItems` 原逐个图标串行发起 `UserManager` / `PackageManager` Binder IPC（约 300 次，占 115–134 ms）。现于 `PackageStateRepository` 新增按用户批量快照 `visiblePackagesForUser` + `queryForStartupReconcile`，启动校验时每个用户仅批量查询一次可见启动包，命中直接判为 `PRESENT`，未命中仍完整回退原 `query()` 校验，保持卸载／停用／分身隔离语义不变。
+- **验证**：标准构建、签名与 X200s 保留数据覆盖安装通过。同机 5 轮冷启动对照（对比修前 3 轮均值）：`reconcileStartupItems`（`LAUNCH_DB_PACKAGES_END → LAUNCH_DB_RECONCILE_BEGIN`）由 **115–134 ms** 降至 **8.4 ms**（`6–14 ms`，降 >110 ms）；`LAUNCH_DB_END` 稳态降至 **545–551 ms**；预合成稳态命中 `86–87/87`（`errors=0`），`LAUNCH_SCENE_BIND_END - LAUNCH_SCENE_BX_READY` 由 **1302 ms** 降至 **804.6 ms**；整机冷启动 `LAUNCH_PAGE_READY` 由 **2129 ms** 降至 **1535.2 ms**（稳态 1410–1525 ms，降约 **594 ms / -27.9%**）。冷启动后 12 次往返翻页同进程无崩溃／无 ANR，首页与第 2 页真机截图（`build/startup-parallel-20261207/`）渲染正常；另在 X200s 补抓 5s 文件夹展开＋关闭 `atrace`（`build/folder-close-20261207/`），确认展开 0 解码且关闭阶段实际 GL/CPU 耗时约 2.5 ms（总帧 10.79 ms 中 8.29 ms 为 `waitForBufferRelease`），本机关闭阶段无阻塞栈。20 宫格及其他机型冷启动收益待进一步覆测。MEMORY.md 未改。
+
+#### 努比亚 MyOS 双开精准隔离与主题切换超时恢复看门狗
+
+- **修改**：
+  1. 在 `MaintainedLauncherSettingsHost.startActivityForUser` 中新增 `isZteMyOsDoubleAppDevice`（仅在探测到系统包 `com.zte.cn.doubleapp` 时启用，结果缓存，对三星／vivo／OPPO／小米／魅族／原生 Android 零影响）与 `tryZteMyOsDirectLaunch`：仅在 ZTE／努比亚 MyOS 上为启动 Intent 注入 `not_show_double_choose_dialog=true`（主身走干净 `context.startActivity`，分身先尝试 `startActivityAsUser(..., targetUser)`，异常时回退 `LauncherApps.startMainActivity`，绝不降级为主号启动）。
+  2. 在 `MaintainedLauncherSettingsHost` 普通主题提交登记成功后新增两阶段主线程看门狗 `scheduleThemeTransitionWatchdog`：1.8s 时若 `t.bg()==true && t.Wf()==false`（系统返回桌面未消费 `SETTING` 请求），自动补调 `J.resumePendingSettingsTheme()`；若 6.3s 后仍停留在待处理或过渡未完成态，自动复用 `LauncherColdReloadCoordinator.beginThemeReload(appContext, false)` 安全恢复，避免用户在故障 ROM 上卡死只能重启。
+- **验证**：标准构建、签名与 X200s 保留数据覆盖安装通过；X200s 上桌面冷启动就绪、点击 Dock 应用直接走 `LauncherApps.startMainActivity`（`launcher_apps_requested`，未触发 ZTE 分支）且返回同进程无崩溃。努比亚 Z80 实机 `u0`/`u999` 落点与故障 ROM 主题超时回退仍待对应真机复核。MEMORY.md 未改。
+
+#### X200s 智能适配下连续翻页的长间隔
+
+- 同一 1.6.1／49（含文件夹预读修复）、同进程与同 12 次往返手势，按原系统「高」→「智能适配」→原设置「高」对照。两轮「高」最长呈现间隔分别为 8.79／8.75 ms；智能适配有 10 次手势出现 25–33 ms 间隔，14 个至少 24 ms 的间隔都与 Launcher 缓冲等待重叠至少 8 ms。系统追踪记录 `fling` 选 90 Hz，并按 `UserSetting` 回到 60 Hz；两轮「高」的采样周期为约 120 Hz。各路线的截图落页一致。
+- 1.5.8 代码没有目前的桌面 Surface／窗口刷新率请求；此前在同机留存的 1.5.8 两组真机追踪均为约 120 Hz，缺同机智能适配数据。此次测试保留用户布局，另外制作只可临时跳过桌面刷新率请求的隔离对照包。证据见 `build/intelligent-paging-20261207/`。
+- 智能适配下用同一个隔离包进行「保留请求 → 跳过请求 → 保留请求」对照，各冷启动一次并完成 12 次相同往返滑动。三轮最大间隔分别为 33.31／33.33／33.31 ms，均有 12／12 次滑动出现 ≥24 ms 间隔。跳过时前台窗口无 `preferredRefreshRate`，系统仍按 `fling` 升至 90 Hz，回 60 Hz 的记录由 `UserSetting` 变为 `windowMinFps`。移除桌面请求没有改善该路线，保留现有实现。已恢复原系统「高」并回装原文件夹优化包，核对在机 SHA-256、桌面前台及诊断开关恢复。未验证完整 1.5.8 在智能适配下的表现，MEMORY.md 未改。
+- **翻页动画纳秒级步进与翻页期光影 FBO 重绘门控**：将 `Eb.update()` 的帧差计时由毫秒级 `SystemClock.uptimeMillis()` 升级为纳秒级 `SystemClock.elapsedRealtimeNanos() / 1000000.0f`（保留 `100ms` 上限及原 `fx * 0.06f` 换算），消除 90／120 Hz 下的 1 ms 步进量化抖动；在 `Qa.run()` 更新光影方向向量后、调用 `rootNode.forceUpdateNeedDisplay()` 前检查 `PageView.hasPositivePageScrollProgress()`，翻页动画进行中暂缓触发整页 8 层投影 FBO 重绘。标准构建并保留数据覆盖安装 X200s（120 Hz）冷启动后执行 12 次往返滑动（594 帧，证据 `build/paging-nano-20261207/`）：同进程无崩溃，`latchBuffer` 间隔 `p50=8.32 ms / p95=8.61 ms / max=9.13 ms`，12 次单滑峰值 `8.49–9.13 ms`，活动期 GL `onDrawFrame` 耗时 `p50=0.59 ms / max=2.52 ms`。智能适配下的系统切频 `waitForBufferRelease` 仍由系统调度决定。MEMORY.md 未改。
+
+#### 文件夹首开动画漏预读一个应用的投影
+
+- X200s 标准 49 的追踪将首开分成两个阶段。预读有效时，落页前约 250 ms 的一帧仍有 6 次同步解码；缓存日志定位到文件夹内的联系人图标，原入口只取 3 个应用。沿用同一个异步预读入口及投影路径，覆盖 4 个应用，实际保留最多 24 张不同位图，维持原有效期与图稿失效规则。
+- X200s 原生位图夹具验证了 24 层上限、未命中回退和单次移交。候选构建、签名、16 KiB 对齐、覆盖安装及在机摘要核对通过。受控日志确认 24 层准备完成，联系人 6 层全部命中。三个冷进程均正常展开并关闭；对应的落页帧各为 0 次同步解码。开始展开处仍有两轮记录到 8 次解码，桌面图层锁存间隔最大 8.77 ms；本轮仅证实消除指定区域的解码，整体首开提速及预读过期场景仍待验证。证据见 `build/folder-first-open-20261207/`。MEMORY.md 未改。
+- **起始帧 8 次同步解码根因与修复**：核对 `fresh-a1/b1-open.atrace` 确认 8 次 `decodeFileDescriptor` 为 4 对（`inJustDecodeBounds` + 实解码）256×256／192×192 改进版应用图标 PNG。原因是冷启动后续 11 页将首页 4 个文件夹子应用挤出 `8 MiB` 的 `sSmartisanIconCache`，首次展开文件夹查询 `desktopTextureCacheKey`（`keyOnly=true`）时，`IMPROVED` 路径缺少与 `DEFAULT` 同等的元数据指纹短路，被迫重新解码 4 张 PNG 并逐像素哈希，随后仍直接命中 `Ea` 既有纹理。现于 `MaintainedLauncherSettingsHost.desktopSourceForItem`（`keyOnly=true`）补充 `improvedDesktopSourceFingerprint`（对已校验的 IconHub `digest` 与已落盘 `online_icon_cache_v4` 文件按路径／摘要／大小／mtime 生成指纹，跳过解码），并在 `IconBitmapDecoder.decodeFileNearTarget` 中以 24 字节 PNG IHDR 读取替代 `inJustDecodeBounds` 额外解码。标准构建、保留数据覆盖安装 X200s 后同条件 3 轮冷进程实测（`build/folder-first-open-20261207/fast-key-run/`）：三轮起始帧同步解码全部降至 **0 次 / 0.00 ms**（修前两轮 8 次 / 4.16 ms、4.07 ms），起始帧耗时由 19.88／19.63 ms 降至 **14.94／14.15／14.55 ms**，展开最大图层锁存间隔 **8.60–8.66 ms**，展开／关闭画面与修前逐像素对照一致。MEMORY.md 未改。
 
 #### 1.6.1 版本与更新摘要
 
 - 使用项目工具同步文本 Manifest、打包用二进制 Manifest 及设置页版本显示。构建号升至 49，以支持从构建 47 和已安装的构建 48 升级。README 汇总从已发布的构建 47 到本地构建 49 的用户可见变更。
-- 标准构建通过，成品位于 `build/release-1.6.1-vc49/launcher-signed.apk`。核对最终 APK 为 1.6.1／49，内嵌设置资源显示 1.6.1，签名证书与 47 发布包一致，v1／v2／v3 签名和 16 KiB 对齐检查通过。与 X200s 已验证的 48 方影修复包相比，非签名载荷仅 Manifest 和内嵌设置资源变更。49 的设备安装及在线 OTA 验收尚未执行。MEMORY.md 未改。
+- 标准构建通过，成品位于 `build/release-1.6.1-vc49/launcher-signed.apk`。核对最终 APK 为 1.6.1／49，内嵌设置资源显示 1.6.1，签名证书与 47 发布包一致，v1／v2／v3 签名和 16 KiB 对齐检查通过。与 X200s 已验证的 48 方影修复包相比，非签名载荷仅 Manifest 和内嵌设置资源变更。X200s 从 48 保留数据覆盖到同版本号诊断包，采集后回装标准 49，已核对在机 SHA-256 和桌面前台。在线 OTA 尚未验收。MEMORY.md 未改。
+
+#### 冷启动天气两次感应投影的来源
+
+- X200s 原 48 三次冷启动均由 GL 线程在场景绑定和页面就绪后分别生成同一天气入口的八层投影。以 49 独立诊断包记录两次调用栈、源 Alpha 及生成前 256×256 遮罩摘要。两次皆由 `composeActiveIconToBaseBounds` 正常提交，第一次来自初始化，第二次来自天气视图事件刷新。图稿尺寸均为 269×269，源 Alpha 和实际遮罩摘要均不同。第二次提交时旧缓存完整且没有强制重建。
+- 保留按实际遮罩更新的现有行为。同键直接合并会让后一个图稿沿用前一状态的阴影。诊断只在隔离包，生产代码未改。X200s 回装标准 49 后冷启动并往返滑动六次，最长桌面图层呈现间隔 8.71 ms。证据见 `build/weather-projection-20261207/`。
 
 #### 默认圆形应用图标补建出方形投影
 

@@ -2724,6 +2724,19 @@
 
     if-eqz v9, :cond_source_persist_required
 
+    invoke-static {p1}, Lcom/smartisanos/launcher/theme/IconRasterDiagnostics;->consumeStartupPrecomposed(Ljava/lang/String;)Landroid/graphics/Bitmap;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_no_startup_precomposed
+
+    move-object p0, v3
+
+    const/4 v2, 0x1
+
+    goto :goto_codex_texture_ready
+
+    :cond_no_startup_precomposed
     invoke-static {p0, p3}, Lcom/smartisanos/launcher/theme/IconRasterDiagnostics;->composeUncachedStaticApplicationIconTexture(Ljava/lang/Object;I)Landroid/graphics/Bitmap;
 
     move-result-object v3

@@ -47,14 +47,24 @@ public final class IconBitmapDecoder {
             return null;
         }
         try {
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            int outWidth = 0;
+            int outHeight = 0;
+            int[] pngBounds = readPngBounds(file);
+            if (pngBounds != null) {
+                outWidth = pngBounds[0];
+                outHeight = pngBounds[1];
+            } else {
+                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
+                outWidth = bounds.outWidth;
+                outHeight = bounds.outHeight;
+            }
+            if (outWidth <= 0 || outHeight <= 0) {
                 return null;
             }
 
-            int sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, targetPixelSize);
+            int sampleSize = calculateInSampleSize(outWidth, outHeight, targetPixelSize);
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inSampleSize = sampleSize;
             options.inPreferredConfig = Bitmap.Config.ARGB_8888;
@@ -64,13 +74,39 @@ public final class IconBitmapDecoder {
             long duration = android.os.SystemClock.elapsedRealtime() - start;
 
             if (decoded != null) {
-                logSample("FILE", file.getName(), bounds.outWidth, bounds.outHeight,
+                logSample("FILE", file.getName(), outWidth, outHeight,
                         targetPixelSize, sampleSize, decoded.getWidth(), decoded.getHeight(), duration);
             }
             return decoded;
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /** Fast 24-byte PNG IHDR bounds read to avoid an extra BitmapFactory decodeFileDescriptor call. */
+    private static int[] readPngBounds(File file) {
+        byte[] header = new byte[24];
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+            int read = 0;
+            while (read < header.length) {
+                int n = in.read(header, read, header.length - read);
+                if (n < 0) return null;
+                read += n;
+            }
+        } catch (Throwable ignored) {
+            return null;
+        }
+        if ((header[0] & 0xFF) != 0x89 || header[1] != 'P' || header[2] != 'N' || header[3] != 'G'
+                || header[4] != 0x0D || header[5] != 0x0A || header[6] != 0x1A || header[7] != 0x0A
+                || header[12] != 'I' || header[13] != 'H' || header[14] != 'D' || header[15] != 'R') {
+            return null;
+        }
+        int width = ((header[16] & 0xFF) << 24) | ((header[17] & 0xFF) << 16)
+                | ((header[18] & 0xFF) << 8) | (header[19] & 0xFF);
+        int height = ((header[20] & 0xFF) << 24) | ((header[21] & 0xFF) << 16)
+                | ((header[22] & 0xFF) << 8) | (header[23] & 0xFF);
+        if (width <= 0 || height <= 0) return null;
+        return new int[] { width, height };
     }
 
     /**

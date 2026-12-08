@@ -975,7 +975,7 @@
     check-cast v0, Lcom/smartisanos/launcher/data/FolderInfo;
     invoke-virtual {v0}, Lcom/smartisanos/launcher/data/FolderInfo;->lf()I
     move-result v1
-    const/4 v2, 0x3
+    const/4 v2, 0x4
     invoke-static {v1, v2}, Ljava/lang/Math;->min(II)I
     move-result v1
     if-lez v1, :done

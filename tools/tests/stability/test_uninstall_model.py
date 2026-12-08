@@ -60,7 +60,10 @@ STUBS['com/smartisanos/launcher/model/PackageStateRepository.java'] = STUBS['com
     'public static class PackageStateResult',
     'public java.util.List<android.content.pm.ResolveInfo> launcherComponentsForRefresh(String p,int u){return null;}'
     'public boolean isLauncherComponentExplicitlyDisabled(String p,String c,int u){return false;}'
-    'public static class PackageStateResult')
+    'public java.util.Set<String> visiblePackagesForUser(UserHandle u,ProfileState p){return null;}'
+    'public PackageStateResult queryForStartupReconcile(LauncherItemKey k,UserHandle u,ProfileState p,java.util.Set<String> v){return query(k,u,false);}'
+    'public static class PackageStateResult').replace('public String reason="test";',
+    'public String reason="test";public String source="fixture";')
 
 def check_scene_contract():
     scene = (ROOT/'launcher/smali/com/smartisanos/launcher/view/Sc.smali').read_text('utf-8')

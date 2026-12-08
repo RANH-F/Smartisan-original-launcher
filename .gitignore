@@ -1,6 +1,7 @@
 build/
 *.apk
 *.png
+!launcher/tools/maintained_settings_res/res/drawable-*/stock_settings_common_bg.png
 !launcher/tools/maintained_settings_res/res/drawable-nodpi/donate_wechat.png
 !launcher/tools/maintained_settings_res/res/drawable-nodpi/donate_alipay.png
 !launcher/assets/Textures/1080p/status_bar.png
@@ -21,6 +22,13 @@ build/
 !launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/app_operation.png
 !launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/btn_*_classic_dark.9.png
 !launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/btn_pressed.9.png
+!launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/about_logo_dark.png
+!launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/flag_china.png
+!launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/flag_germany.png
+!launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/flag_usa.png
+!launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/flag_france.png
+!launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/flag_korea.png
+!launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/flag_japan.png
 launcher/scratch/
 scratch/
 decoded_desktop/

@@ -14,6 +14,7 @@ import com.smartisanos.launcher.profile.DoppelgangerCompat;
 import com.smartisanos.launcher.diagnostics.StartupPageSceneDiagnostics;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Arrays;
@@ -31,6 +32,304 @@ public final class IconRasterDiagnostics {
             new java.util.LinkedHashMap<String, Object>();
     private static boolean sDesktopPageReady;
     private static boolean sSourceWriteScheduled;
+
+    private static final java.util.concurrent.ConcurrentHashMap<String, Bitmap> STARTUP_PRECOMPOSED =
+            new java.util.concurrent.ConcurrentHashMap<String, Bitmap>();
+    private static volatile java.util.concurrent.ExecutorService sStartupPrecomposePool;
+    private static volatile java.util.concurrent.Semaphore sStartupPrecomposeBudget;
+    private static final java.util.concurrent.atomic.AtomicInteger sPrecomposeQueued =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger sPrecomposeComposed =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger sPrecomposeHits =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger sPrecomposeSkipped =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger sPrecomposeErrors =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static volatile String sPrecomposeFirstError;
+
+    /** Parallel CPU pre-composition during Eb.oh() scene bind; bounded and drained on exit. */
+    public static synchronized void beginStartupParallelPrecompose() {
+        endStartupParallelPrecompose();
+        sPrecomposeQueued.set(0);
+        sPrecomposeComposed.set(0);
+        sPrecomposeHits.set(0);
+        sPrecomposeSkipped.set(0);
+        sPrecomposeErrors.set(0);
+        sPrecomposeFirstError = null;
+        try {
+            Object rawMap = Class.forName("com.smartisanos.launcher.Aa")
+                    .getMethod("qc").invoke(null);
+            if (!(rawMap instanceof Map<?, ?>) || ((Map<?, ?>) rawMap).isEmpty()) return;
+            int resolvedMode = desktopRenderMode();
+            try {
+                int singleMode = ((Integer) Class.forName("com.smartisanos.launcher.data.Constants")
+                        .getMethod("getSinglePageMode").invoke(null)).intValue();
+                if (singleMode > 0) resolvedMode = singleMode;
+            } catch (Throwable ignored) {
+            }
+            final int pageMode = resolvedMode;
+            final java.util.ArrayList<Object> items = new java.util.ArrayList<Object>();
+            for (Object item : ((Map<?, ?>) rawMap).values()) {
+                if (item == null) continue;
+                if (!"0".equals(itemField(item, "itemType"))) continue;
+                if (intField(item, "pageIndex") < 0) continue;
+                if (intField(item, "folderIndex") >= 0) continue;
+                if (!shouldUseHighResolutionDesktopRaster(item)) continue;
+                if (isDesktopSettingsShortcut(item) || isOriginalActiveIcon(item)) continue;
+                items.add(item);
+            }
+            sPrecomposeQueued.set(items.size());
+            if (items.size() <= 4) return;
+            java.util.Collections.sort(items, new java.util.Comparator<Object>() {
+                @Override public int compare(Object a, Object b) {
+                    int pa = intField(a, "pageIndex");
+                    int pb = intField(b, "pageIndex");
+                    if (pa != pb) return pa < pb ? -1 : 1;
+                    return Integer.compare(intField(a, "cellIndex"), intField(b, "cellIndex"));
+                }
+            });
+            final java.util.concurrent.Semaphore budget = new java.util.concurrent.Semaphore(36);
+            sStartupPrecomposeBudget = budget;
+            final int workers = Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() - 2));
+            final java.util.concurrent.atomic.AtomicInteger cursor =
+                    new java.util.concurrent.atomic.AtomicInteger(4);
+            java.util.concurrent.ExecutorService pool =
+                    java.util.concurrent.Executors.newFixedThreadPool(workers);
+            sStartupPrecomposePool = pool;
+            for (int w = 0; w < workers; w++) {
+                pool.execute(new Runnable() {
+                    @Override public void run() {
+                        android.os.Process.setThreadPriority(
+                                android.os.Process.THREAD_PRIORITY_DEFAULT);
+                        while (sStartupPrecomposeBudget == budget) {
+                            int idx = cursor.getAndIncrement();
+                            if (idx >= items.size()) break;
+                            Object item = items.get(idx);
+                            boolean acquired = false;
+                            try {
+                                String baseKey = (String) item.getClass().getMethod("Ne").invoke(item);
+                                if (baseKey == null || baseKey.isEmpty()) {
+                                    sPrecomposeSkipped.incrementAndGet();
+                                    continue;
+                                }
+                                String key = textureCacheKey(item, baseKey, pageMode);
+                                if (key == null || STARTUP_PRECOMPOSED.containsKey(key)) {
+                                    sPrecomposeSkipped.incrementAndGet();
+                                    continue;
+                                }
+                                while (sStartupPrecomposeBudget == budget && !acquired) {
+                                    acquired = budget.tryAcquire(
+                                            50L, java.util.concurrent.TimeUnit.MILLISECONDS);
+                                }
+                                if (!acquired || sStartupPrecomposeBudget != budget) {
+                                    if (acquired) budget.release();
+                                    break;
+                                }
+                                StaticSource resolved = resolveStaticSource(item, null);
+                                if (resolved.drawable == null || resolved.legacyDefaultBitmap
+                                        || "APK_DEFAULT".equals(resolved.identity)) {
+                                    sPrecomposeSkipped.incrementAndGet();
+                                    budget.release();
+                                    acquired = false;
+                                    continue;
+                                }
+                                Bitmap source = borrowedCompositionSource(item, resolved);
+                                boolean borrowed = source != null;
+                                if (!borrowed) source = prepareResolvedStaticSource(item, null, resolved);
+                                if (source == null || source.isRecycled()) {
+                                    sPrecomposeSkipped.incrementAndGet();
+                                    budget.release();
+                                    acquired = false;
+                                    continue;
+                                }
+                                Bitmap composed = composePreparedStaticSource(
+                                        item, source, pageMode, resolved, borrowed);
+                                if (composed == null || composed.isRecycled()) {
+                                    if (!borrowed && !source.isRecycled()) source.recycle();
+                                    sPrecomposeSkipped.incrementAndGet();
+                                    budget.release();
+                                    acquired = false;
+                                    continue;
+                                }
+                                // Closing this batch and publishing its final bitmap are mutually exclusive.
+                                synchronized (IconRasterDiagnostics.class) {
+                                    if (sStartupPrecomposeBudget == budget
+                                            && STARTUP_PRECOMPOSED.putIfAbsent(key, composed) == null) {
+                                        sPrecomposeComposed.incrementAndGet();
+                                        continue;
+                                    }
+                                    composed.recycle();
+                                    budget.release();
+                                }
+                            } catch (Throwable t) {
+                                sPrecomposeErrors.incrementAndGet();
+                                if (sPrecomposeFirstError == null) {
+                                    sPrecomposeFirstError = t.getClass().getSimpleName() + ":" + t.getMessage();
+                                }
+                                if (acquired) budget.release();
+                            }
+                        }
+                    }
+                });
+            }
+        } catch (Throwable t) {
+            sPrecomposeErrors.incrementAndGet();
+            if (sPrecomposeFirstError == null) {
+                sPrecomposeFirstError = t.getClass().getSimpleName() + ":" + t.getMessage();
+            }
+        }
+    }
+
+    public static synchronized Bitmap consumeStartupPrecomposed(String key) {
+        if (key == null || STARTUP_PRECOMPOSED.isEmpty()) return null;
+        Bitmap ready = STARTUP_PRECOMPOSED.remove(key);
+        if (ready == null) return null;
+        java.util.concurrent.Semaphore budget = sStartupPrecomposeBudget;
+        if (budget != null) budget.release();
+        if (ready.isRecycled()) return null;
+        sPrecomposeHits.incrementAndGet();
+        return ready;
+    }
+
+    public static synchronized void endStartupParallelPrecompose() {
+        java.util.concurrent.ExecutorService pool = sStartupPrecomposePool;
+        sStartupPrecomposePool = null;
+        boolean wasActive = pool != null;
+        if (pool != null) {
+            pool.shutdownNow();
+        }
+        java.util.concurrent.Semaphore budget = sStartupPrecomposeBudget;
+        sStartupPrecomposeBudget = null;
+        if (budget != null) {
+            budget.release(64);
+        }
+        int drained = 0;
+        for (java.util.Iterator<Map.Entry<String, Bitmap>> it =
+                STARTUP_PRECOMPOSED.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<String, Bitmap> entry = it.next();
+            it.remove();
+            drained++;
+            Bitmap bmp = entry.getValue();
+            if (bmp != null && !bmp.isRecycled()) {
+                bmp.recycle();
+            }
+        }
+        if (wasActive || sPrecomposeErrors.get() > 0) {
+            Log.i(TAG, "STARTUP_PRECOMPOSE_SUMMARY queued=" + sPrecomposeQueued.get()
+                    + " composed=" + sPrecomposeComposed.get()
+                    + " hits=" + sPrecomposeHits.get()
+                    + " skipped=" + sPrecomposeSkipped.get()
+                    + " drained=" + drained
+                    + " errors=" + sPrecomposeErrors.get()
+                    + (sPrecomposeFirstError != null ? " firstError=" + sPrecomposeFirstError : ""));
+        }
+    }
+
+    /** Releases orphaned theme-transition GL textures on the GL thread after transition cleanup. */
+    public static void pruneOrphanedThemeRasterTextures() {
+        try {
+            Object ra = Class.forName("com.smartisanos.smengine.Ra").getMethod("getInstance").invoke(null);
+            if (ra == null) return;
+            Object ea = ra.getClass().getMethod("rt").invoke(ra);
+            if (ea == null) return;
+            java.lang.reflect.Method deleteTex = ea.getClass().getMethod("ab", String.class);
+            java.lang.reflect.Field mapField = ea.getClass().getDeclaredField("tT");
+            mapField.setAccessible(true);
+            Object rawMap = mapField.get(ea);
+            if (!(rawMap instanceof Map<?, ?>)) return;
+            @SuppressWarnings("unchecked")
+            Map<String, ?> texMap = (Map<String, ?>) rawMap;
+
+            boolean blurAnimRemoved = false;
+            if (texMap.containsKey("t_blur_anim_background")) {
+                deleteTex.invoke(ea, "t_blur_anim_background");
+                blurAnimRemoved = true;
+            }
+
+            Set<String> liveKeys = new HashSet<String>();
+            collectLiveCellRasterKeys(liveKeys);
+
+            java.util.HashMap<String, java.util.ArrayList<String>> byBase =
+                    new java.util.HashMap<String, java.util.ArrayList<String>>();
+            for (String key : new java.util.ArrayList<String>(texMap.keySet())) {
+                if (key == null) continue;
+                int marker = key.indexOf("#raster:");
+                if (marker <= 0) continue;
+                String base = key.substring(0, marker);
+                java.util.ArrayList<String> list = byBase.get(base);
+                if (list == null) {
+                    list = new java.util.ArrayList<String>(2);
+                    byBase.put(base, list);
+                }
+                list.add(key);
+            }
+
+            int staleRemoved = 0;
+            for (java.util.ArrayList<String> list : byBase.values()) {
+                if (list.size() < 2 || java.util.Collections.disjoint(list, liveKeys)) continue;
+                for (String key : list) {
+                    if (!liveKeys.contains(key)) {
+                        deleteTex.invoke(ea, key);
+                        staleRemoved++;
+                    }
+                }
+            }
+            Log.i(TAG, "THEME_GL_PRUNE blurAnimRemoved=" + blurAnimRemoved
+                    + " staleRasterRemoved=" + staleRemoved
+                    + " liveRasterKeys=" + liveKeys.size()
+                    + " totalEaKeys=" + texMap.size());
+        } catch (Throwable error) {
+            Log.w(TAG, "THEME_GL_PRUNE failed", error);
+        }
+    }
+
+    private static void collectLiveCellRasterKeys(Set<String> out) throws ReflectiveOperationException {
+        Object eb = Class.forName("com.smartisanos.launcher.view.Eb").getMethod("getInstance").invoke(null);
+        if (eb == null) throw new IllegalStateException("Launcher scene unavailable");
+        Object pageView = eb.getClass().getMethod("Ih").invoke(eb);
+        Object dock = eb.getClass().getMethod("zh").invoke(eb);
+        if (pageView == null || dock == null) throw new IllegalStateException("Page or Dock unavailable");
+
+        Class<?> cell = Class.forName("com.smartisanos.launcher.view.a.g");
+        java.lang.reflect.Method key = cell.getMethod("Ol");
+        java.lang.reflect.Field layers = cell.getDeclaredField("sc");
+        layers.setAccessible(true);
+        java.lang.reflect.Method textureName = Class.forName("com.smartisanos.smengine.SceneNode")
+                .getMethod("getTextureName", Integer.TYPE);
+
+        List<?> pages = (List<?>) pageView.getClass().getMethod("mr").invoke(pageView);
+        for (Object page : pages) {
+            if (page == null) continue;
+            List<?> cells = (List<?>) page.getClass().getMethod("pn").invoke(page);
+            collectCellKeys(cells, key, layers, textureName, out);
+        }
+        List<?> dockCells = (List<?>) dock.getClass().getMethod("Fo").invoke(dock);
+        collectCellKeys(dockCells, key, layers, textureName, out);
+    }
+
+    private static void collectCellKeys(List<?> cells, java.lang.reflect.Method key,
+            java.lang.reflect.Field layers, java.lang.reflect.Method textureName, Set<String> out)
+            throws ReflectiveOperationException {
+        for (Object cell : cells) {
+            if (cell == null) continue;
+            String cellKey = (String) key.invoke(cell);
+            if (cellKey != null && cellKey.contains("#raster:")) out.add(cellKey);
+            Object[] nodes = (Object[]) layers.get(cell);
+            if (nodes == null || nodes.length == 0 || nodes[0] == null) continue;
+            String textureKey = (String) textureName.invoke(nodes[0], 0);
+            if (textureKey != null && textureKey.contains("#raster:")) out.add(textureKey);
+        }
+    }
+
+    private static int intField(Object obj, String name) {
+        try {
+            return obj.getClass().getField(name).getInt(obj);
+        } catch (Throwable ignored) {
+            return Integer.MAX_VALUE;
+        }
+    }
 
     /** Color metadata is required by sorting; obtain its bitmap without forcing a PNG cache write. */
     public static Bitmap prepareDeferredColorSource(Object item) {

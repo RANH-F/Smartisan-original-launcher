@@ -122,7 +122,7 @@
       </intent-filter>
       <meta-data android:name="revone_entry" android:value="com.smartisanos.desktop/com.smartisanos.launcher.ConfirmPasswordActivity" />
     </activity>
-    <activity android:theme="@0x7f0c015f" android:name="com.smartisanos.launcher.theme.ThemeChooserActivity" android:exported="true" android:enableOnBackInvokedCallback="true" android:taskAffinity="com.android.settings" android:excludeFromRecents="true" android:launchMode="1" android:screenOrientation="1">
+    <activity android:theme="@0x7f0c015f" android:name="com.smartisanos.launcher.theme.ThemeChooserActivity" android:exported="true" android:enableOnBackInvokedCallback="true" android:taskAffinity="com.android.settings" android:excludeFromRecents="true" android:launchMode="1" android:screenOrientation="1" android:configChanges="uiMode">
       <meta-data android:name="smartisanos.PACKAGELOCK_PACKAGENAME" android:value="com.android.settings" />
     </activity>
     <activity android:theme="@0x7f0c015f" android:name="com.smartisanos.launcher.theme.ThemeItemActivity" android:taskAffinity="com.android.settings" android:launchMode="1" android:screenOrientation="1">

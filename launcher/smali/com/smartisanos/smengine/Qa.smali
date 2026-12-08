@@ -173,6 +173,28 @@
     invoke-virtual {v0, v1, p0}, Lcom/smartisanos/smengine/a/d;->c(Lcom/smartisanos/smengine/a/j;Lcom/smartisanos/smengine/a/j;)V
 
     .line 10
+    # Avoid forcing full-page 8-layer shadow FBO rebakes mid-swipe while PageScrollAnimation is active.
+    invoke-static {}, Lcom/smartisanos/launcher/view/Eb;->getInstance()Lcom/smartisanos/launcher/view/Eb;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_force_shadow_redraw
+
+    invoke-virtual {v0}, Lcom/smartisanos/launcher/view/Eb;->Ih()Lcom/smartisanos/launcher/view/b/fa;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_force_shadow_redraw
+
+    invoke-virtual {v0}, Lcom/smartisanos/launcher/view/b/fa;->hasPositivePageScrollProgress()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_force_shadow_redraw
+
+    return-void
+
+    :cond_force_shadow_redraw
     invoke-static {}, Lcom/smartisanos/smengine/Ra;->getInstance()Lcom/smartisanos/smengine/Ra;
 
     move-result-object p0

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="donate_title">支援開發者</string>
+    <string name="donate_description">如果你喜歡錘子桌面的體驗，歡迎請開發者喝杯咖啡。\n你的支援，是支援作者繼續打磨它的一份動力。</string>
+    <string name="donate_wechat">微信打賞</string>
+    <string name="donate_alipay">支付寶打賞</string>
+    <string name="donate_footer">備注你的名字，他將出現在power by名單中，感謝支援！</string>
+    <string name="donate_wechat_code">微信打賞收款碼</string>
+    <string name="donate_alipay_code">支付寶打賞收款碼</string>
+    <string name="donate_image_error">無法載入本地收款碼，請返回后重新打開本頁。</string>
+    <string name="donate_page_error">無法打開頁面，請返回后重試。</string>
+</resources>

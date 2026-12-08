@@ -243,6 +243,10 @@
     <string name="setting_grade_txt">去 Google Play 评分</string>
     <string name="setting_main_title">锤子桌面</string>
     <string name="setting_battery_optimization">后台运行设置</string>
+    <string name="setting_high_refresh_rate">屏幕刷新率设置</string>
+    <string name="setting_language_title">语言</string>
+    <string name="setting_language_follow_system">跟随系统</string>
+    <string name="setting_high_refresh_rate_toast">请在系统设置中切换为高刷新率，或在应用刷新率中为锤子桌面开启最高刷新率</string>
     <string name="background_runtime_title">后台运行设置</string>
     <string name="background_runtime_tips">不同手机对后台运行有不同限制。建议检查“自启动”和“后台优化设置”。</string>
     <string name="background_runtime_autostart">自启动</string>

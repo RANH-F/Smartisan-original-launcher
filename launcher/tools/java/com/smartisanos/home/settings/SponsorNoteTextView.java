@@ -17,6 +17,11 @@ public final class SponsorNoteTextView extends TextView {
         rulePaint.setStrokeWidth(context.getResources().getDisplayMetrics().density * 0.5f);
     }
 
+    public void setSettingsDarkMode(boolean dark) {
+        rulePaint.setColor(dark ? 0xff44444c : 0xffe5e5e5);
+        invalidate();
+    }
+
     private float rowSpacing(Layout layout) {
         int count = layout.getLineCount();
         return count > 1 ? layout.getLineBaseline(count - 1) - layout.getLineBaseline(count - 2)

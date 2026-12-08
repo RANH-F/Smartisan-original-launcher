@@ -79,6 +79,7 @@ public final class IconIlluminationCompat {
         rendererThread = Thread.currentThread();
     }
     private static final Object PREPARED_LOCK = new Object();
+    private static final int MAX_PREPARED_FOLDER_LAYERS = 24;
     private static final Map<String, Bitmap> PREPARED_FOLDER_LAYERS = new HashMap<>();
     private static String[] preparedPaths = new String[0];
     private static long preparedRevision;
@@ -112,6 +113,7 @@ public final class IconIlluminationCompat {
                 }
                 Map<String, Bitmap> decoded = new HashMap<>();
                 for (String path : paths) {
+                    if (decoded.size() == MAX_PREPARED_FOLDER_LAYERS) break;
                     if (path == null || decoded.containsKey(path)
                             || !isProjectionTexture(path) || !projectionFileReadable(path)) continue;
                     Bitmap bitmap = BitmapFactory.decodeFile(path);

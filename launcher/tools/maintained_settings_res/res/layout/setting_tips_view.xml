@@ -18,7 +18,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/selector_setting_sub_item_bg_single"
+        android:background="@drawable/selector_setting_sub_item_bg_single" android:tag="settings_card:SINGLE"
         android:orientation="vertical"
         android:paddingLeft="@dimen/setting_item_text_left"
         android:paddingTop="16dp"

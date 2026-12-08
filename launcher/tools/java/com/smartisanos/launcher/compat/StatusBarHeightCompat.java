@@ -45,7 +45,7 @@ public final class StatusBarHeightCompat {
     }
 
     /** Apply once to each original layout before cell sizing and Dock bounds are derived. */
-    public static synchronized void applyDockHeight(Object layout) {
+    public static synchronized void applyDockHeight(Object layout, boolean singlePage) {
         if (layout == null || DOCK_ADJUSTED.containsKey(layout)) return;
         Context context = com.smartisanos.launcher.theme.MaintainedLauncherSettingsHost
                 .currentApplicationContext();
@@ -58,7 +58,8 @@ public final class StatusBarHeightCompat {
             if (original > 0f) {
                 float density = sceneDensity(context, width);
                 float userHeight = Math.max(1f, original + getDockExtraDp(context) * density);
-                if (sDockBottomInset > 0 && width < constantsInt("window_height", width)) {
+                // The overview uses its own Dock geometry and draws no label.
+                if (singlePage && sDockBottomInset > 0 && width < constantsInt("window_height", width)) {
                     userHeight = Math.max(userHeight,
                             minimumDockHeight(layout, density, sDockBottomInset));
                 }

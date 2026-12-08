@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="author_homepage_open_failed">無法打開 B 站主頁，請確認設備有可用的瀏覽器或嗶哩嗶哩應用。</string>
+</resources>

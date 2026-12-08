@@ -17,6 +17,7 @@ public final class OriginalSearchBarCompat extends RelativeLayout {
     private View clearButton;
     private View cancelButton;
     private OnClickListener cancelListener;
+    private boolean settingsPresentation;
 
     public OriginalSearchBarCompat(Context context) {
         this(context, null);
@@ -55,6 +56,7 @@ public final class OriginalSearchBarCompat extends RelativeLayout {
     public void setSettingsPresentation(android.graphics.drawable.Drawable background) {
         View field = findViewById(resource("id", "qs_original_search_edit_layout"));
         if (field == null) return;
+        settingsPresentation = true;
         RelativeLayout.LayoutParams fieldParams = (RelativeLayout.LayoutParams) field.getLayoutParams();
         fieldParams.height = Math.round(48f * getResources().getDisplayMetrics().density);
         fieldParams.leftMargin = Math.round(12f * getResources().getDisplayMetrics().density);
@@ -79,6 +81,49 @@ public final class OriginalSearchBarCompat extends RelativeLayout {
             field.setElevation(0f);
             setClipChildren(false);
             setClipToPadding(false);
+        }
+    }
+
+    public boolean usesSettingsPresentation() {
+        return settingsPresentation;
+    }
+
+    public void setDarkMode(boolean dark) {
+        View searchIcon = findViewById(resource("id", "qs_original_search_left_icon"));
+        if (dark) {
+            if (searchIcon instanceof android.widget.ImageView) {
+                ((android.widget.ImageView) searchIcon).setColorFilter(
+                        0xff9a9aa6, android.graphics.PorterDuff.Mode.SRC_IN);
+            }
+            if (searchIcon != null && searchIcon.getBackground() != null) {
+                searchIcon.getBackground().mutate().setColorFilter(
+                        0xff9a9aa6, android.graphics.PorterDuff.Mode.SRC_IN);
+            }
+            if (clearButton instanceof android.widget.ImageView) {
+                ((android.widget.ImageView) clearButton).setColorFilter(
+                        0xff9a9aa6, android.graphics.PorterDuff.Mode.SRC_IN);
+            }
+            if (clearButton != null && clearButton.getBackground() != null) {
+                clearButton.getBackground().mutate().setColorFilter(
+                        0xff9a9aa6, android.graphics.PorterDuff.Mode.SRC_IN);
+            }
+            if (editText != null) {
+                editText.setTextColor(0xffe8e8ec);
+                editText.setHintTextColor(0xff8a8a92);
+            }
+        } else {
+            if (searchIcon instanceof android.widget.ImageView) {
+                ((android.widget.ImageView) searchIcon).clearColorFilter();
+            }
+            if (searchIcon != null && searchIcon.getBackground() != null) {
+                searchIcon.getBackground().clearColorFilter();
+            }
+            if (clearButton instanceof android.widget.ImageView) {
+                ((android.widget.ImageView) clearButton).clearColorFilter();
+            }
+            if (clearButton != null && clearButton.getBackground() != null) {
+                clearButton.getBackground().clearColorFilter();
+            }
         }
     }
 

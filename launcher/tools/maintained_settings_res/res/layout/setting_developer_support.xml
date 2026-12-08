@@ -16,7 +16,7 @@
             <RelativeLayout android:id="@+id/donate_wechat_option"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/setting_item_top"
-                android:background="@drawable/setting_item_up">
+                android:background="@drawable/setting_item_up" android:tag="settings_card:TOP">
                 <TextView style="@style/SmartisanSettingsRowTitle" android:layout_height="wrap_content"
                     android:layout_centerVertical="true" android:layout_toLeftOf="@id/donate_wechat_checked"
                     android:paddingTop="16dp" android:paddingBottom="16dp" android:text="@string/donate_wechat" />
@@ -28,7 +28,7 @@
             </RelativeLayout>
             <RelativeLayout android:id="@+id/donate_alipay_option"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:background="@drawable/more_item_middle">
+                android:background="@drawable/more_item_middle" android:tag="settings_card:MIDDLE">
                 <TextView style="@style/SmartisanSettingsRowTitle" android:layout_height="wrap_content"
                     android:layout_centerVertical="true" android:layout_toLeftOf="@id/donate_alipay_checked"
                     android:paddingTop="16dp" android:paddingBottom="16dp" android:text="@string/donate_alipay" />
@@ -42,7 +42,7 @@
                 android:layout_height="wrap_content"
                 android:paddingLeft="@dimen/setting_item_text_left" android:paddingRight="@dimen/setting_item_text_left"
                 android:paddingTop="@dimen/setting_item_top" android:paddingBottom="@dimen/setting_item_top"
-                android:background="@drawable/setting_item_down_normal">
+                android:background="@drawable/setting_item_down_normal" android:tag="settings_card:BOTTOM">
                 <ImageView android:id="@+id/donate_code" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:maxHeight="360dp"
                     android:adjustViewBounds="true" android:scaleType="fitCenter" />

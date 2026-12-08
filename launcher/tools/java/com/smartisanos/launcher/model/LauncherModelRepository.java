@@ -77,6 +77,10 @@ public final class LauncherModelRepository {
         RemovalGateway removal = new RemovalGateway();
         LauncherModelRepository model = new LauncherModelRepository(context);
         Set<Long> processed = new HashSet<Long>();
+        java.util.HashMap<Integer, UserHandle> userCache = new java.util.HashMap<Integer, UserHandle>();
+        java.util.HashMap<Integer, Long> serialCache = new java.util.HashMap<Integer, Long>();
+        java.util.HashMap<Integer, ProfileState> stateCache = new java.util.HashMap<Integer, ProfileState>();
+        java.util.HashMap<Integer, Set<String>> visibleCache = new java.util.HashMap<Integer, Set<String>>();
         for (Object item : items) {
             String packageName = stringField(item, "packageName");
             if (packageName.length() == 0) continue;
@@ -85,19 +89,42 @@ public final class LauncherModelRepository {
             int itemType = (int) longField(item, "itemType", -1L);
             if (itemType != 0) continue;
             int legacyUserId = legacyUserId(item);
-            UserHandle user = profiles.userForLegacyId(legacyUserId);
-            long serial = profiles.serialFor(user);
+            Integer userKey = Integer.valueOf(legacyUserId);
+            UserHandle user;
+            long serial;
+            ProfileState profileState;
+            Set<String> visiblePackages;
+            if (userCache.containsKey(userKey)) {
+                user = userCache.get(userKey);
+                serial = serialCache.get(userKey).longValue();
+                profileState = stateCache.get(userKey);
+                visiblePackages = visibleCache.get(userKey);
+            } else {
+                user = profiles.userForLegacyId(legacyUserId);
+                serial = profiles.serialFor(user);
+                profileState = serial < 0L ? null : profiles.stateFor(user);
+                visiblePackages = serial < 0L ? null : packages.visiblePackagesForUser(user, profileState);
+                userCache.put(userKey, user);
+                serialCache.put(userKey, Long.valueOf(serial));
+                stateCache.put(userKey, profileState);
+                visibleCache.put(userKey, visiblePackages);
+            }
             if (serial < 0L) {
                 Log.i(TAG, "[MODEL][UNAVAILABLE] itemId=" + longField(item, "id", -1L)
                         + " reason=UNKNOWN_USER_SERIAL legacyUserId=" + legacyUserId);
                 continue;
             }
             LauncherItemKey key = new LauncherItemKey(serial, packageName, stringField(item, "componentName"));
-            ProfileState profileState = profiles.stateFor(user);
-            PackageStateRepository.PackageStateResult packageState = packages.query(key, user, false);
+            PackageStateRepository.PackageStateResult packageState =
+                    packages.queryForStartupReconcile(key, user, profileState, visiblePackages);
             if (packageState.state != PackageState.REMOVED_CONFIRMED) {
-                if (packageState.state == PackageState.PRESENT) model.restoreAvailable(key, "startup_" + packageState.reason);
-                else model.markUnavailable(key, "startup_" + packageState.state + "_" + packageState.reason);
+                if (packageState.state == PackageState.PRESENT) {
+                    if (!"pm_bulk".equals(packageState.source) && !"launcher_apps_bulk".equals(packageState.source)) {
+                        model.restoreAvailable(key, "startup_" + packageState.reason);
+                    }
+                } else {
+                    model.markUnavailable(key, "startup_" + packageState.state + "_" + packageState.reason);
+                }
                 continue;
             }
             RemovalGateway.RemovalRequest request = new RemovalGateway.RemovalRequest(key,

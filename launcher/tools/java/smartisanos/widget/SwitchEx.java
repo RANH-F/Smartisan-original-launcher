@@ -36,6 +36,11 @@ public class SwitchEx extends CompoundButton {
     }
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final PorterDuffXfermode maskMode = new PorterDuffXfermode(PorterDuff.Mode.DST_IN);
+    private static final android.graphics.ColorFilter DARK_TRACK =
+            new android.graphics.LightingColorFilter(0xff636378, 0x00151519);
+    private static final android.graphics.ColorFilter DARK_KNOB =
+            new android.graphics.LightingColorFilter(0xffa3a3ad, 0x00101016);
+    private boolean settingsDark;
     private Bitmap bottom;
     private Bitmap frame;
     private Bitmap mask;
@@ -76,6 +81,12 @@ public class SwitchEx extends CompoundButton {
         drawSmartisanSwitch(canvas);
     }
 
+    public void setSettingsDarkMode(boolean dark) {
+        if (settingsDark == dark) return;
+        settingsDark = dark;
+        invalidate();
+    }
+
     private void drawSmartisanSwitch(Canvas canvas) {
         int contentW = mask.getWidth();
         int contentH = mask.getHeight();
@@ -90,13 +101,18 @@ public class SwitchEx extends CompoundButton {
         float slideX = minX + (0.0f - minX) * checkedProgress;
         paint.setAlpha(isEnabled() ? 255 : 191);
         int layer = canvas.saveLayer(0, 0, contentW, contentH, null, Canvas.ALL_SAVE_FLAG);
+        paint.setColorFilter(settingsDark ? DARK_TRACK : null);
         canvas.drawBitmap(bottom, slideX, 0, paint);
+        paint.setColorFilter(null);
         paint.setXfermode(maskMode);
         canvas.drawBitmap(mask, 0, 0, paint);
         paint.setXfermode(null);
         canvas.restoreToCount(layer);
+        paint.setColorFilter(settingsDark ? DARK_TRACK : null);
         canvas.drawBitmap(frame, 0, 0, paint);
+        paint.setColorFilter(settingsDark ? DARK_KNOB : null);
         canvas.drawBitmap(knob, slideX, 0, paint);
+        paint.setColorFilter(null);
         paint.setAlpha(255);
         canvas.restore();
     }

@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="pre_title_list">
+        <item>游戲</item>
+        <item>系統工具</item>
+        <item>新聞資訊</item>
+        <item>生活實用</item>
+        <item>交通出行</item>
+        <item>影音圖像</item>
+        <item>商務辦公</item>
+        <item>學習教育</item>
+        <item>社交通訊</item>
+        <item>兒童母嬰</item>
+        <item>金融理財</item>
+        <item>書刊閱讀</item>
+    </string-array>
+    <string-array name="page_scroll_anim_item">
+        <item>預設動畫</item>
+        <item>圖示翻轉動畫</item>
+        <item>圖示拆開動畫</item>
+        <item>頁面翻轉動畫</item>
+        <item>百頁窗動畫</item>
+        <item>圖示聚合動畫</item>
+        <item>切牌動畫</item>
+    </string-array>
+</resources>

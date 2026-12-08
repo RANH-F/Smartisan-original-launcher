@@ -14,7 +14,7 @@
             android:orientation="vertical" android:paddingBottom="24dp">
             <RelativeLayout android:id="@+id/backup_location"
                 android:layout_width="match_parent" android:layout_height="72dp"
-                android:layout_marginTop="12dp" android:background="@drawable/selector_setting_sub_item_bg_top">
+                android:layout_marginTop="12dp" android:background="@drawable/selector_setting_sub_item_bg_top" android:tag="settings_card:TOP">
                 <TextView style="@style/SmartisanSettingsRowTitle" android:id="@+id/backup_location_title"
                     android:layout_toLeftOf="@id/backup_location_value"
                     android:text="@string/backup_location" />
@@ -24,7 +24,7 @@
             </RelativeLayout>
             <RelativeLayout android:id="@+id/backup_now"
                 android:layout_width="match_parent" android:layout_height="82dp"
-                android:background="@drawable/selector_setting_sub_item_bg_bottom">
+                android:background="@drawable/selector_setting_sub_item_bg_bottom" android:tag="settings_card:BOTTOM">
                 <TextView style="@style/SmartisanSettingsRowTitle" android:id="@+id/backup_now_title"
                     android:layout_toLeftOf="@id/backup_now_value"
                     android:text="@string/backup_now" />
@@ -34,7 +34,7 @@
             </RelativeLayout>
             <RelativeLayout android:id="@+id/restore_from_backup"
                 android:layout_width="match_parent" android:layout_height="72dp"
-                android:layout_marginTop="12dp" android:background="@drawable/selector_setting_sub_item_bg_top">
+                android:layout_marginTop="12dp" android:background="@drawable/selector_setting_sub_item_bg_top" android:tag="settings_card:TOP">
                 <TextView android:id="@+id/undo_last_restore_title" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:layout_toLeftOf="@id/undo_last_restore_value"
                     android:paddingLeft="@dimen/setting_item_text_left" android:gravity="center_vertical"
@@ -46,7 +46,7 @@
             </RelativeLayout>
             <RelativeLayout android:id="@+id/undo_last_restore"
                 android:layout_width="match_parent" android:layout_height="72dp"
-                android:background="@drawable/selector_setting_sub_item_bg_bottom">
+                android:background="@drawable/selector_setting_sub_item_bg_bottom" android:tag="settings_card:BOTTOM">
                 <TextView android:layout_width="wrap_content" android:layout_height="match_parent"
                     android:paddingLeft="@dimen/setting_item_text_left" android:gravity="center_vertical"
                     android:text="@string/undo_last_restore" android:textSize="@dimen/setting_item_text_size"

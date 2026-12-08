@@ -20,7 +20,7 @@
                 android:paddingBottom="18dp" android:textSize="15sp"
                 android:textColor="#777777" />
             <RelativeLayout android:id="@+id/weather_manual_city"
-                android:background="@drawable/selector_setting_sub_item_bg_top"
+                android:background="@drawable/selector_setting_sub_item_bg_top" android:tag="settings_card:TOP"
                 android:layout_width="match_parent" android:layout_height="@dimen/settings_item_height">
                 <LinearLayout android:orientation="vertical" android:gravity="center_vertical"
                     android:layout_width="wrap_content" android:layout_height="match_parent"
@@ -38,7 +38,7 @@
                     android:layout_alignParentRight="true" android:layout_centerVertical="true" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/weather_refresh" android:layout_width="match_parent"
-                android:layout_height="72dp" android:background="@drawable/selector_setting_sub_item_bg_bottom">
+                android:layout_height="72dp" android:background="@drawable/selector_setting_sub_item_bg_bottom" android:tag="settings_card:BOTTOM">
                 <TextView android:layout_width="match_parent" android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="@string/dynamic_weather_refresh" android:textSize="18sp"

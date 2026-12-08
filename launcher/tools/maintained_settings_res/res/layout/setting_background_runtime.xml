@@ -11,7 +11,7 @@
         <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:paddingTop="@dimen/setting_item_top">
             <RelativeLayout android:id="@+id/background_runtime_autostart"
-                android:background="@drawable/setting_item_up" android:layout_width="match_parent"
+                android:background="@drawable/setting_item_up" android:tag="settings_card:TOP" android:layout_width="match_parent"
                 android:layout_height="72dp">
                 <TextView style="@style/SmartisanSettingsRowTitle"
                     android:layout_toLeftOf="@id/background_runtime_autostart_status"
@@ -26,7 +26,7 @@
                     style="@style/SmartisanSettingsRowArrow" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/background_runtime_power"
-                android:background="@drawable/setting_item_down" android:layout_width="match_parent"
+                android:background="@drawable/setting_item_down" android:tag="settings_card:BOTTOM" android:layout_width="match_parent"
                 android:layout_height="72dp">
                 <TextView style="@style/SmartisanSettingsRowTitle"
                     android:layout_toLeftOf="@id/background_runtime_power_status"

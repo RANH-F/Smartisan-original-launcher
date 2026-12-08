@@ -90,6 +90,26 @@ public class PreviewSettingItemView extends RelativeLayout {
         }
     }
 
+    public void setGridPreviewDrawables(Drawable normal, Drawable focused) {
+        if (normal != null) {
+            normalDrawable = normal;
+        }
+        if (focused != null) {
+            focusedDrawable = focused;
+        }
+        boolean isChecked = checkedImage != null && checkedImage.getVisibility() == VISIBLE;
+        if (previewImage != null) {
+            Drawable target = isChecked ? focusedDrawable : normalDrawable;
+            if (target != null) {
+                previewImage.setImageDrawable(target);
+            }
+        }
+    }
+
+    public CharSequence getTitleText() {
+        return previewTitle != null ? previewTitle.getText() : "";
+    }
+
     private int attrRes(AttributeSet attrs, String name) {
         if (attrs == null) return 0;
         int value = attrs.getAttributeResourceValue("http://schemas.android.com/apk/res-auto", name, 0);
