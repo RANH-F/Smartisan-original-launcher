@@ -122,6 +122,7 @@ import com.smartisanos.home.settings.icons.IconChoiceCell;
 import com.smartisanos.home.settings.icons.IconLibrarySearchPage;
 import com.smartisanos.launcher.quicksearch.ui.OriginalSearchBarCompat;
 import com.smartisanos.launcher.quicksearch.ui.OriginalQuickSearchResources;
+import com.smartisanos.launcher.compat.LauncherUiLanguage;
 import com.smartisanos.home.settings.icons.IconPackManager;
 import com.smartisanos.home.settings.icons.IconSourceManager;
 import com.smartisanos.home.widget.sys.Title;
@@ -1427,24 +1428,14 @@ public final class MaintainedLauncherSettingsHost {
         return new SettingsResourceContext(context, resources);
     }
 
-    private static final String PREF_SETTINGS_LANGUAGE = "settings_language_override";
+    private static final String PREF_SETTINGS_LANGUAGE = LauncherUiLanguage.PREFERENCE;
 
     private static void applySettingsLocaleConfiguration(Context context, Resources target) {
         if (context == null || target == null || context.getResources() == null) return;
         try {
             Resources baseRes = context.getResources();
-            android.content.res.Configuration cfg =
-                    new android.content.res.Configuration(baseRes.getConfiguration());
-            String lang = context.getSharedPreferences("launcher_settings", Context.MODE_PRIVATE)
-                    .getString(PREF_SETTINGS_LANGUAGE, "");
-            if ("zh-CN".equals(lang)) {
-                cfg.setLocale(java.util.Locale.SIMPLIFIED_CHINESE);
-            } else if ("zh-TW".equals(lang)) {
-                cfg.setLocale(java.util.Locale.TRADITIONAL_CHINESE);
-            } else if ("en".equals(lang)) {
-                cfg.setLocale(java.util.Locale.US);
-            }
-            target.updateConfiguration(cfg, baseRes.getDisplayMetrics());
+            target.updateConfiguration(LauncherUiLanguage.configuration(context),
+                    baseRes.getDisplayMetrics());
         } catch (Throwable ignored) {
         }
     }

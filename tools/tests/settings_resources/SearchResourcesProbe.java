@@ -72,6 +72,11 @@ public final class SearchResourcesProbe {
                     throw new UnsupportedOperationException(name);
                 }});
     }
+    private static void checkString(Context context, String name, String expected) {
+        Resources resources = context.getResources();
+        int id = resources.getIdentifier(name, "string", "com.smartisanos.launcher.quicksearch.originalresources");
+        check(id != 0 && expected.equals(resources.getString(id)), "wrong string for " + name);
+    }
     public static void main(String[] args) {
         try { run(); System.exit(0); }
         catch (Throwable error) { error.printStackTrace(); System.exit(1); }
@@ -101,6 +106,29 @@ public final class SearchResourcesProbe {
             check(a.getTheme()!=b.getTheme(),"shared a caller theme");
         }
         double warmMs=(android.os.SystemClock.elapsedRealtimeNanos()-warmStart)/1e6;
+
+        Configuration english = new Configuration(config);
+        english.setLocale(Locale.US);
+        Base languageBase = new Base(app, directory, source, prefs, english, metrics);
+        prefs.edit().putString("settings_language_override", "zh-TW").commit();
+        Context traditional = OriginalQuickSearchResources.create(languageBase);
+        checkString(traditional, "qs_original_searchbar_hint", "搜尋本機與聯絡人");
+        checkString(traditional, "qs_original_search_history", "搜尋記錄");
+        checkString(traditional, "qs_original_application_header", "應用程式");
+        checkString(traditional, "qs_original_clear_history_confirm", "確定要清除所有搜尋記錄嗎？");
+        check(OriginalQuickSearchResources.isPrepared(languageBase), "Traditional cache key missing");
+        prefs.edit().putString("settings_language_override", "zh-CN").commit();
+        check(!OriginalQuickSearchResources.isPrepared(languageBase), "language switch reused cache key");
+        checkString(OriginalQuickSearchResources.create(languageBase), "qs_original_search_history", "搜索历史");
+        prefs.edit().putString("settings_language_override", "en").commit();
+        checkString(OriginalQuickSearchResources.create(languageBase), "qs_original_search_history", "Search History");
+        prefs.edit().putString("settings_language_override", "").commit();
+        Configuration hongKong = new Configuration(config);
+        hongKong.setLocale(Locale.forLanguageTag("zh-HK"));
+        Context followSystem = OriginalQuickSearchResources.create(new Base(app, directory, source, prefs, hongKong, metrics));
+        checkString(followSystem, "qs_original_search_history", "搜尋記錄");
+        a = OriginalQuickSearchResources.create(first);
+
         for(int i=0;i<4;i++) {
             Configuration changed=new Configuration(config);
             if(i==0) changed.setLocale(Locale.ENGLISH);

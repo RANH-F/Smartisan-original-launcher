@@ -15,6 +15,7 @@ def main():
     run([jdk/'bin/javac.exe','-encoding','UTF-8','-source','8','-target','8','-bootclasspath',
          sdk/'platforms/android-30/android.jar','-d',classes,
          ROOT/'launcher/tools/java/com/smartisanos/launcher/quicksearch/ui/OriginalQuickSearchResources.java',
+         ROOT/'launcher/tools/java/com/smartisanos/launcher/compat/LauncherUiLanguage.java',
          pathlib.Path(__file__).with_name('SearchResourcesProbe.java')],'compile.log')
     run([jdk/'bin/jar.exe','cf',out/'probe.jar','-C',classes,'.'],'jar.log')
     os.environ['JAVA_HOME']=str(jdk)

@@ -6,6 +6,7 @@ import android.content.res.AssetManager;
 import android.content.res.Resources;
 import android.content.res.Configuration;
 import android.util.DisplayMetrics;
+import com.smartisanos.launcher.compat.LauncherUiLanguage;
 import java.io.File;
 import java.io.InputStream;
 import java.io.FileOutputStream;
@@ -17,12 +18,12 @@ public final class OriginalQuickSearchResources {
     private OriginalQuickSearchResources() { }
     public static synchronized boolean isPrepared(Context base) {
         return cached != null && cached.matches(sourceStamp(base),
-                base.getResources().getConfiguration(), base.getResources().getDisplayMetrics());
+                LauncherUiLanguage.configuration(base), base.getResources().getDisplayMetrics());
     }
     public static synchronized Context create(Context base) {
         try {
             Resources baseResources = base.getResources();
-            Configuration configuration = new Configuration(baseResources.getConfiguration());
+            Configuration configuration = LauncherUiLanguage.configuration(base);
             DisplayMetrics metrics = new DisplayMetrics();
             metrics.setTo(baseResources.getDisplayMetrics());
             String sourceStamp = sourceStamp(base);

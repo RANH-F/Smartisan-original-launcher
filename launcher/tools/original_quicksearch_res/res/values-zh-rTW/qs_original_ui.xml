@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qs_original_searchbar_hint">搜尋本機與聯絡人</string>
+    <string name="qs_original_search_clear">清除搜尋文字</string>
+    <string name="qs_original_search_cancel">取消</string>
+    <string name="qs_original_search_history">搜尋記錄</string>
+    <string name="qs_original_clear_history_confirm">確定要清除所有搜尋記錄嗎？</string>
+    <string name="qs_original_clear_history_button">清除</string>
+    <string name="qs_original_cancel_button">取消</string>
+    <string name="qs_original_application_header">應用程式</string>
+    <string name="qs_original_contacts_header">聯絡人</string>
+    <string name="smt_cancel">取消</string>
+    <string name="accessibility_clear_history_text">清除搜尋記錄</string>
+</resources>
