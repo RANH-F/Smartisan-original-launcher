@@ -5457,6 +5457,47 @@
     return-void
 .end method
 
+.method public queueLaunchShadowRelease(Z)V
+    .locals 2
+
+    invoke-static {}, Lcom/smartisanos/launcher/ub;->getInstance()Lcom/smartisanos/launcher/ub;
+
+    move-result-object v0
+
+    const/16 v1, 0x2000
+
+    invoke-virtual {v0, v1}, Lcom/smartisanos/launcher/ub;->S(I)Z
+
+    move-result v0
+
+    if-eqz v0, :done
+
+    new-instance v0, Lcom/smartisanos/launcher/w;
+
+    const/16 v1, 0x64
+
+    invoke-direct {v0, p0, v1, p1}, Lcom/smartisanos/launcher/w;-><init>(Lcom/smartisanos/launcher/J;IZ)V
+
+    if-eqz p1, :scene_queue
+
+    # A covered surface may no longer draw frames, but its GL event queue still runs.
+    iget-object v1, p0, Lcom/smartisanos/launcher/J;->cg:Lcom/smartisanos/launcher/view/SMGLSurfaceView;
+
+    if-eqz v1, :scene_queue
+
+    invoke-virtual {v1, v0}, Landroid/opengl/GLSurfaceView;->queueEvent(Ljava/lang/Runnable;)V
+
+    goto :done
+
+    :scene_queue
+    const/4 v1, 0x0
+
+    invoke-virtual {v0, v1}, Lcom/smartisanos/smengine/n;->q(F)V
+
+    :done
+    return-void
+.end method
+
 .method public onPause()V
     .locals 3
 
@@ -6025,12 +6066,7 @@
     if-eqz v3, :cond_d
 
     .line 35
-    new-instance v3, Lcom/smartisanos/launcher/w;
-
-    invoke-direct {v3, p0, v4}, Lcom/smartisanos/launcher/w;-><init>(Lcom/smartisanos/launcher/J;I)V
-
-    .line 36
-    invoke-virtual {v3, v5}, Lcom/smartisanos/smengine/n;->q(F)V
+    invoke-virtual {p0, v5}, Lcom/smartisanos/launcher/J;->queueLaunchShadowRelease(Z)V
 
     goto :goto_4
 

@@ -567,6 +567,18 @@
     .line 2
     iput-object p1, p0, Lcom/smartisanos/launcher/view/db;->Bv:Lcom/smartisanos/launcher/view/a/g;
 
+    instance-of v0, p1, Lcom/smartisanos/launcher/view/a/ka;
+
+    if-eqz v0, :cond_skip_prepare_open
+
+    move-object v0, p1
+
+    check-cast v0, Lcom/smartisanos/launcher/view/a/ka;
+
+    invoke-virtual {v0}, Lcom/smartisanos/launcher/view/a/ka;->prepareOpenChildLayers()V
+
+    :cond_skip_prepare_open
+
     .line 3
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 

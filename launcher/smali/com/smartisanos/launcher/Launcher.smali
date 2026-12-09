@@ -473,7 +473,7 @@
 .end method
 
 .method public static queueSettingsClickShadowReturn()V
-    .locals 3
+    .locals 2
 
     invoke-static {}, Lcom/smartisanos/launcher/J;->getInstance()Lcom/smartisanos/launcher/J;
 
@@ -481,26 +481,32 @@
 
     if-eqz v0, :done
 
-    new-instance v1, Lcom/smartisanos/launcher/w;
+    const/4 v1, 0x1
 
-    const/16 v2, 0x64
-
-    invoke-direct {v1, v0, v2}, Lcom/smartisanos/launcher/w;-><init>(Lcom/smartisanos/launcher/J;I)V
-
-    const/4 v0, 0x0
-
-    invoke-virtual {v1, v0}, Lcom/smartisanos/smengine/n;->q(F)V
+    invoke-virtual {v0, v1}, Lcom/smartisanos/launcher/J;->queueLaunchShadowRelease(Z)V
 
     :done
     return-void
 .end method
 
 .method protected onStop()V
-    .locals 0
+    .locals 2
 
     .line 1
     invoke-super {p0}, Landroid/app/Activity;->onStop()V
 
+    # The desktop is no longer visible. Keep the normal launch shadow until this handoff.
+    invoke-static {}, Lcom/smartisanos/launcher/J;->getInstance()Lcom/smartisanos/launcher/J;
+
+    move-result-object v0
+
+    if-eqz v0, :launch_shadow_done
+
+    const/4 v1, 0x1
+
+    invoke-virtual {v0, v1}, Lcom/smartisanos/launcher/J;->queueLaunchShadowRelease(Z)V
+
+    :launch_shadow_done
     invoke-static {p0}, Lcom/smartisanos/launcher/gesture/LauncherHomeCompat;->onLauncherStopped(Landroid/app/Activity;)V
 
     invoke-static {p0}, Lcom/smartisanos/launcher/theme/LauncherSettingsOverlayHost;->onLauncherStopped(Landroid/app/Activity;)V

@@ -80,6 +80,18 @@ public final class IconIlluminationCompat {
     }
     private static final Object PREPARED_LOCK = new Object();
     private static final int MAX_PREPARED_FOLDER_LAYERS = 24;
+    private static final int MAX_OPENING_FOLDER_LAYERS = 96;
+    private static final java.util.concurrent.ExecutorService FOLDER_DECODE_EXECUTOR =
+            java.util.concurrent.Executors.newFixedThreadPool(
+            Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)),
+            new java.util.concurrent.ThreadFactory() {
+                private int idx;
+                @Override public Thread newThread(Runnable runnable) {
+                    Thread thread = new Thread(runnable, "FolderLayerDecode-" + (++idx));
+                    thread.setDaemon(true);
+                    return thread;
+                }
+            });
     private static final Map<String, Bitmap> PREPARED_FOLDER_LAYERS = new HashMap<>();
     private static String[] preparedPaths = new String[0];
     private static long preparedRevision;
@@ -95,27 +107,95 @@ public final class IconIlluminationCompat {
     private IconIlluminationCompat() {}
 
     public static void prepareFolderLayers(final String[] paths) {
+        prepareFolderLayersInternal(paths, MAX_PREPARED_FOLDER_LAYERS, false);
+    }
+
+    /** Parallel on-open prefetch covering expired cold-start prefetch and large folders (up to 12 apps). */
+    public static void prepareOpeningFolderLayers(final String[] paths) {
+        prepareFolderLayersInternal(paths, MAX_OPENING_FOLDER_LAYERS, true);
+    }
+
+    private static void prepareFolderLayersInternal(
+            final String[] paths, final int maxLayers, final boolean parallel) {
         final Context context = MaintainedLauncherSettingsHost.currentApplicationContext();
-        if (context == null) return;
+        if (context == null || paths == null || paths.length == 0) return;
+        final java.util.ArrayList<String> needed = new java.util.ArrayList<>();
         final long revision;
         synchronized (PREPARED_LOCK) {
-            revision = clearPreparedFolderLayers();
+            java.util.HashSet<String> keep = new java.util.HashSet<>();
+            for (String path : paths) {
+                if (path != null) keep.add(path);
+            }
+            // Recycle only bitmaps not belonging to the target folder, preserving valid cold-start hits.
+            java.util.Iterator<Map.Entry<String, Bitmap>> it = PREPARED_FOLDER_LAYERS.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<String, Bitmap> entry = it.next();
+                if (!keep.contains(entry.getKey())) {
+                    if (entry.getValue() != null) entry.getValue().recycle();
+                    it.remove();
+                }
+            }
+            java.util.HashSet<String> seen = new java.util.HashSet<>(PREPARED_FOLDER_LAYERS.keySet());
+            for (String path : paths) {
+                if (seen.size() >= maxLayers) break;
+                if (path == null || seen.contains(path) || !isProjectionTexture(path)) continue;
+                seen.add(path);
+                needed.add(path);
+            }
             preparedPaths = paths;
+            revision = ++preparedRevision;
         }
-        com.smartisanos.home.settings.icons.IconPreviewRepository.get(context)
-                .schedulePersistence(new Runnable() {
+        if (needed.isEmpty()) {
+            schedulePreparedExpiry(revision);
+            return;
+        }
+        Runnable task = new Runnable() {
             @Override public void run() {
-                // Let a bundle replacement that already started finish before reading.
                 synchronized (MASK_LOCK) {
                     synchronized (PREPARED_LOCK) {
                         if (revision != preparedRevision) return;
                     }
                 }
+                if (parallel && needed.size() >= 6) {
+                    final java.util.concurrent.atomic.AtomicInteger nextIndex =
+                            new java.util.concurrent.atomic.AtomicInteger(0);
+                    int workers = Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2));
+                    for (int w = 0; w < workers; w++) {
+                        FOLDER_DECODE_EXECUTOR.execute(new Runnable() {
+                            @Override public void run() {
+                                while (true) {
+                                    int i = nextIndex.getAndIncrement();
+                                    if (i >= needed.size()) return;
+                                    synchronized (PREPARED_LOCK) {
+                                        if (revision != preparedRevision) return;
+                                    }
+                                    String path = needed.get(i);
+                                    if (!projectionFileReadable(path)) continue;
+                                    Bitmap bitmap = BitmapFactory.decodeFile(path);
+                                    if (bitmap == null) continue;
+                                    if (bitmap.getWidth() == 256 && bitmap.getHeight() == 256) {
+                                        synchronized (PREPARED_LOCK) {
+                                            if (revision == preparedRevision
+                                                    && PREPARED_FOLDER_LAYERS.size() < maxLayers
+                                                    && !PREPARED_FOLDER_LAYERS.containsKey(path)) {
+                                                PREPARED_FOLDER_LAYERS.put(path, bitmap);
+                                            } else {
+                                                bitmap.recycle();
+                                            }
+                                        }
+                                    } else {
+                                        bitmap.recycle();
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    return;
+                }
                 Map<String, Bitmap> decoded = new HashMap<>();
-                for (String path : paths) {
-                    if (decoded.size() == MAX_PREPARED_FOLDER_LAYERS) break;
-                    if (path == null || decoded.containsKey(path)
-                            || !isProjectionTexture(path) || !projectionFileReadable(path)) continue;
+                for (String path : needed) {
+                    if (decoded.size() >= maxLayers) break;
+                    if (!projectionFileReadable(path)) continue;
                     Bitmap bitmap = BitmapFactory.decodeFile(path);
                     if (bitmap == null) continue;
                     if (bitmap.getWidth() == 256 && bitmap.getHeight() == 256) {
@@ -126,18 +206,33 @@ public final class IconIlluminationCompat {
                 }
                 synchronized (PREPARED_LOCK) {
                     if (revision == preparedRevision) {
-                        PREPARED_FOLDER_LAYERS.putAll(decoded);
+                        for (Map.Entry<String, Bitmap> entry : decoded.entrySet()) {
+                            if (PREPARED_FOLDER_LAYERS.size() < maxLayers
+                                    && !PREPARED_FOLDER_LAYERS.containsKey(entry.getKey())) {
+                                PREPARED_FOLDER_LAYERS.put(entry.getKey(), entry.getValue());
+                            } else {
+                                entry.getValue().recycle();
+                            }
+                        }
                         if (TRACE_STATE) {
-                            Log.d(TAG, "FOLDER_LAYERS_PREPARED count=" + decoded.size());
-                            for (String path : decoded.keySet())
-                                Log.d(TAG, "FOLDER_LAYER_READY " + new File(path).getName());
+                            Log.d(TAG, "FOLDER_LAYERS_PREPARED count=" + PREPARED_FOLDER_LAYERS.size());
                         }
                     } else {
                         for (Bitmap bitmap : decoded.values()) bitmap.recycle();
                     }
                 }
             }
-        });
+        };
+        if (parallel) {
+            FOLDER_DECODE_EXECUTOR.execute(task);
+        } else {
+            com.smartisanos.home.settings.icons.IconPreviewRepository.get(context)
+                    .schedulePersistence(task);
+        }
+        schedulePreparedExpiry(revision);
+    }
+
+    private static void schedulePreparedExpiry(final long revision) {
         new Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
             @Override public void run() {
                 synchronized (PREPARED_LOCK) {

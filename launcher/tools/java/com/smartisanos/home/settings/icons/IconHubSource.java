@@ -163,6 +163,38 @@ public final class IconHubSource {
         }
     }
 
+    /** Resolve the originals of installed-app candidates against the current accepted catalog. */
+    public static java.util.Map<String, String> resolveCandidateOriginals(Context context,
+            java.util.ArrayList<String> targets, String revision) {
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return null;
+        java.util.Map<String, String> result = new java.util.LinkedHashMap<>();
+        // A single app can have multiple candidates. Keep Binder replies small.
+        final int batchSize = 25;
+        try {
+            for (int offset = 0; offset < targets.size(); offset += batchSize) {
+                android.os.Bundle args = new android.os.Bundle();
+                args.putStringArrayList("targets", new java.util.ArrayList<>(
+                        targets.subList(offset, Math.min(offset + batchSize, targets.size()))));
+                args.putBoolean("includeCandidateOriginals", true);
+                android.os.Bundle reply = callProvider(context, "resolve", null, args);
+                if (reply == null || !revision.equals(reply.getString("revision"))) return null;
+                java.util.ArrayList<String> sources = reply.getStringArrayList("candidateSources");
+                java.util.ArrayList<String> digests = reply.getStringArrayList("candidateDigests");
+                if (sources == null || digests == null || sources.size() != digests.size()) return null;
+                for (int index = 0; index < sources.size(); index++) {
+                    String source = sources.get(index);
+                    String digest = digests.get(index);
+                    if (isValidSourceId(source) && digest != null && digest.matches("[a-f0-9]{64}")) {
+                        result.put(source, digest);
+                    }
+                }
+            }
+            return result;
+        } catch (RuntimeException error) {
+            return null;
+        }
+    }
+
     public static java.util.List<String> candidates(Context context, String pkg, String component) {
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper() || !isAvailable(context)) return null;
         android.os.Bundle args = new android.os.Bundle();

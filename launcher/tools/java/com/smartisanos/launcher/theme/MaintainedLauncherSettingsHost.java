@@ -4229,9 +4229,13 @@ public final class MaintainedLauncherSettingsHost {
         if (source == null) return;
         SMARTISAN_ICON_FETCH_EXECUTOR.execute(new Runnable() {
             public void run() {
-                final boolean ready = isImprovedIconEnabled(activity)
-                        ? loadLibraryIconForPreview(activity, source, false) != null
-                        : IconPreviewRepository.get(activity).cacheIconHubOriginal(source);
+                final java.util.concurrent.atomic.AtomicReference<String> digest = new java.util.concurrent.atomic.AtomicReference<>();
+                final boolean ready;
+                if (isImprovedIconEnabled(activity)) {
+                    ready = loadChoiceLibraryIcon(activity, activity.getResources(), source, false, digest) != null;
+                } else {
+                    ready = IconPreviewRepository.get(activity).cacheIconHubOriginal(source);
+                }
                 activity.runOnUiThread(new Runnable() {
                     public void run() {
                         if (!ready) {
@@ -4241,8 +4245,7 @@ public final class MaintainedLauncherSettingsHost {
                         synchronized (sSmartisanIconCache) {
                             sSmartisanIconCache.remove(source);
                         }
-                        RedirectIconDB.updateResourceIcon(activity, target[0], component, source);
-                        syncSelectedLibraryIcon(activity, target[0], component, source);
+                        saveSelectedLibraryIcon(activity, target[0], component, source, digest.get());
                         IconPreviewRepository.get(activity).invalidateAppCandidates(target[0]);
                         applyIconChanges(activity, Collections.singleton(target[0]));
                         invalidateActiveIconAdapter();
@@ -18871,6 +18874,12 @@ public final class MaintainedLauncherSettingsHost {
             new java.util.concurrent.atomic.AtomicBoolean();
     private static final java.util.concurrent.atomic.AtomicReference<java.lang.ref.WeakReference<Activity>>
             ICON_HUB_RECOVERY_REQUEST = new java.util.concurrent.atomic.AtomicReference<>();
+    private static final Object ICON_HUB_PROJECTION_LOCK = new Object();
+    private static long sIconHubChoiceGeneration;
+    private static volatile String sIconHubPrefetchRevision;
+    private static volatile List<String> sIconHubPrefetchTargets = Collections.emptyList();
+    private static final java.util.concurrent.atomic.AtomicBoolean ICON_HUB_PREFETCH_RUNNING =
+            new java.util.concurrent.atomic.AtomicBoolean();
     private static volatile Map<String, String> sIconHubMatches = Collections.emptyMap();
     private static volatile Map<String, String> sIconHubDigests = Collections.emptyMap();
 
@@ -18967,15 +18976,21 @@ public final class MaintainedLauncherSettingsHost {
         }
         observeIconHub(app);
         IconHubSource.flushPendingChoices(app);
+        final long choiceGeneration;
+        synchronized (ICON_HUB_PROJECTION_LOCK) {
+            choiceGeneration = sIconHubChoiceGeneration;
+        }
         Intent query = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         List<ResolveInfo> apps = queryLauncherActivitiesWithProfiles(app.getPackageManager(), query, 0);
         Map<String, String> packages = new java.util.LinkedHashMap<>();
+        java.util.LinkedHashSet<String> installedTargets = new java.util.LinkedHashSet<>();
         Map<String, String> explicit = new java.util.LinkedHashMap<>();
         boolean improved = isImprovedIconEnabled(app);
         for (ResolveInfo info : apps) {
             ActivityInfo ai = info.activityInfo;
             if (ai == null) continue;
             String target = ai.packageName + "/" + ai.name;
+            if (improved) installedTargets.add(target);
             RedirectIconInfo stored = RedirectIconDB.getRedirectIconInfo(app, ai.packageName, ai.name);
             String mode = RedirectIconDB.modeOf(stored);
             if (RedirectIconDB.MODE_PACK.equals(mode) || RedirectIconDB.MODE_CUSTOM.equals(mode)
@@ -18990,7 +19005,7 @@ public final class MaintainedLauncherSettingsHost {
                 }
             }
         }
-        if (packages.isEmpty() && explicit.isEmpty()) return;
+        if (installedTargets.isEmpty()) return;
         IconHubSource.reconcileReinstalledChoices(app, packages.keySet());
         String[] revision = new String[2];
         List<String> revokedSources = new ArrayList<>();
@@ -19060,18 +19075,15 @@ public final class MaintainedLauncherSettingsHost {
             changedSources.add(source);
         }
         if (improved != isImprovedIconEnabled(app)) return;
-        // Another published source can still use the same verified raster, including as a fallback.
-        obsoleteDigests.removeAll(accepted.values());
-        for (String digest : obsoleteDigests) repo.removeVerifiedIconHubRaster(digest);
-        sIconHubDigests = accepted;
-        sIconHubMatches = matches;
-        try {
-            JSONObject projection = new JSONObject();
-            projection.put("matches", new JSONObject(matches));
-            projection.put("digests", new JSONObject(accepted));
-            store.edit().putString("projection", projection.toString()).apply();
-        } catch (org.json.JSONException error) {
-            Log.w(LOG_TAG, "ICONHUB_PROJECTION_SAVE_FAILED", error);
+        synchronized (ICON_HUB_PROJECTION_LOCK) {
+            if (choiceGeneration != sIconHubChoiceGeneration) {
+                ICON_HUB_SYNC_PENDING.set(true);
+                return;
+            }
+            // Another published source can still use the same verified raster.
+            obsoleteDigests.removeAll(accepted.values());
+            for (String digest : obsoleteDigests) repo.removeVerifiedIconHubRaster(digest);
+            saveIconHubProjection(store, matches, accepted);
         }
         Log.i(LOG_TAG, "ICONHUB_SYNC revision=" + revision[0] + " targets=" + matches.size()
                 + " ready=" + accepted.size() + " revoked=" + revokedSources.size());
@@ -19098,6 +19110,71 @@ public final class MaintainedLauncherSettingsHost {
         if (!changed.isEmpty()) {
             repo.invalidateCandidates();
             scheduleSmartisanIconRefresh(app, changed);
+        }
+        prefetchInstalledIconHubOriginals(app, new ArrayList<>(installedTargets), revision[0]);
+    }
+
+    private static void prefetchInstalledIconHubOriginals(final Context app,
+            final ArrayList<String> targets, final String revision) {
+        if (revision == null) return;
+        sIconHubPrefetchTargets = targets;
+        sIconHubPrefetchRevision = revision;
+        if (!ICON_HUB_PREFETCH_RUNNING.compareAndSet(false, true)) return;
+        final IconPreviewRepository repository = IconPreviewRepository.get(app);
+        if (!repository.schedulePersistence(new Runnable() {
+            @Override public void run() {
+                try {
+                    Map<String, String> originals = IconHubSource.resolveCandidateOriginals(app, targets, revision);
+                    if (originals == null) return;
+                    int ready = 0;
+                    for (Map.Entry<String, String> original : originals.entrySet()) {
+                        if (!isImprovedIconEnabled(app) || !revision.equals(sIconHubPrefetchRevision)
+                                || !targets.equals(sIconHubPrefetchTargets)) return;
+                        String source = original.getKey();
+                        if (IconHubSource.isUnavailable(source)) continue;
+                        String digest = original.getValue();
+                        if (repository.hasVerifiedIconHubRaster(digest)
+                                || repository.cacheIconHubOriginal(source, digest)) ready++;
+                    }
+                    Log.i(LOG_TAG, "ICONHUB_INSTALLED_ORIGINALS targets=" + targets.size()
+                            + " ready=" + ready + "/" + originals.size() + " revision=" + revision);
+                } finally {
+                    ICON_HUB_PREFETCH_RUNNING.set(false);
+                    // A newer publication can supersede this work while a request is in flight.
+                    if (!revision.equals(sIconHubPrefetchRevision)
+                            || !targets.equals(sIconHubPrefetchTargets)) syncIconHub(app);
+                }
+            }
+        })) ICON_HUB_PREFETCH_RUNNING.set(false);
+    }
+
+    private static void saveIconHubProjection(SharedPreferences store, Map<String, String> matches,
+            Map<String, String> digests) {
+        sIconHubDigests = digests;
+        sIconHubMatches = matches;
+        try {
+            JSONObject projection = new JSONObject();
+            projection.put("matches", new JSONObject(matches));
+            projection.put("digests", new JSONObject(digests));
+            store.edit().putString("projection", projection.toString()).apply();
+        } catch (org.json.JSONException error) {
+            Log.w(LOG_TAG, "ICONHUB_PROJECTION_SAVE_FAILED", error);
+        }
+    }
+
+    private static void saveSelectedLibraryIcon(Context context, String pkg, String component,
+            String source, String verifiedDigest) {
+        synchronized (ICON_HUB_PROJECTION_LOCK) {
+            RedirectIconDB.updateResourceIcon(context, pkg, component, source);
+            syncSelectedLibraryIcon(context, pkg, component, source);
+            if (TextUtils.isEmpty(verifiedDigest) || !isImprovedIconEnabled(context)) return;
+            loadStoredIconHubProjection(context);
+            Map<String, String> matches = new java.util.LinkedHashMap<>(sIconHubMatches);
+            Map<String, String> digests = new java.util.LinkedHashMap<>(sIconHubDigests);
+            matches.put(pkg + "/" + component, source);
+            digests.put(source, verifiedDigest);
+            sIconHubChoiceGeneration++;
+            saveIconHubProjection(context.getSharedPreferences("iconhub_catalog", 0), matches, digests);
         }
     }
 
@@ -20399,22 +20476,33 @@ public final class MaintainedLauncherSettingsHost {
 
     private static Drawable loadChoiceLibraryIcon(Context context, Resources resources,
             String sourceId, boolean cachedOnly) {
+        return loadChoiceLibraryIcon(context, resources, sourceId, cachedOnly, null);
+    }
+
+    private static Drawable loadChoiceLibraryIcon(Context context, Resources resources,
+            String sourceId, boolean cachedOnly, java.util.concurrent.atomic.AtomicReference<String> verifiedDigest) {
         if (isImprovedIconEnabled(context) && IconHubSource.isAvailable(context)) {
             if (IconHubSource.isUnavailable(sourceId)) return null;
             IconPreviewRepository repo = IconPreviewRepository.get(context);
             String digest = sIconHubDigests.get(sourceId);
-            if (TextUtils.isEmpty(digest) && !cachedOnly) {
+            Bitmap bitmap = repo.readVerifiedIconHubRaster(digest);
+            if (!isUsableIconBitmap(bitmap) && !cachedOnly) {
+                // A thumbnail or a stale digest cannot stand in for the original.
                 Map<String, String> published = IconHubSource.resolve(context,
                         new ArrayList<>(Collections.singletonList(sourceId)), false,
                         new String[2], new ArrayList<String>());
-                if (published != null) digest = published.get(sourceId);
+                if (published != null) {
+                    digest = published.get(sourceId);
+                    bitmap = repo.readVerifiedIconHubRaster(digest);
+                    if (!isUsableIconBitmap(bitmap) && !TextUtils.isEmpty(digest)
+                            && repo.cacheIconHubOriginal(sourceId, digest)) {
+                        bitmap = repo.readVerifiedIconHubRaster(digest);
+                    }
+                }
             }
-            if (TextUtils.isEmpty(digest)) return null;
-            Bitmap bitmap = repo.readVerifiedIconHubRaster(digest);
-            if (bitmap == null && !cachedOnly && repo.cacheIconHubOriginal(sourceId, digest)) {
-                bitmap = repo.readVerifiedIconHubRaster(digest);
-            }
-            return isUsableIconBitmap(bitmap) ? new BitmapDrawable(resources, bitmap) : null;
+            if (!isUsableIconBitmap(bitmap)) return null;
+            if (verifiedDigest != null) verifiedDigest.set(digest);
+            return new BitmapDrawable(resources, bitmap);
         }
         Drawable local = libraryIconDrawableNonBlocking(context, resources, sourceId);
         if (local != null || cachedOnly) return local;
@@ -21593,7 +21681,7 @@ public final class MaintainedLauncherSettingsHost {
                     android.graphics.Rect rect=new android.graphics.Rect();
                     if(cell.isShown() && cell.getLocalVisibleRect(rect) && !rect.isEmpty()) {
                         if(observer[0]!=null&&observer[0].isAlive())observer[0].removeOnPreDrawListener(this);
-                        bindChoiceIcon(icon,progress,check,info,choice);
+                        bindChoiceIcon(cell, info, choice);
                     }
                     return true;
                 }
@@ -21616,22 +21704,37 @@ public final class MaintainedLauncherSettingsHost {
                     IconPreviewRepository.IconRenderKey base=IconPreviewRepository.get(activity).candidateRenderKey(info.packageName,info.componentName,info.ownerId,choice);
                     IconPreviewRepository.IconRenderKey confirm=new IconPreviewRepository.IconRenderKey(base.packageName,base.componentName,base.userSerial,
                             base.sourceType+"_CONFIRM",base.sourceId,System.nanoTime(),base.targetPixelSize,base.densityDpi,base.renderRevision);
+                    final java.util.concurrent.atomic.AtomicReference<String> digest = new java.util.concurrent.atomic.AtomicReference<>();
                     IconPreviewRepository.get(activity).request(owner,confirm,IconPreviewRepository.Priority.P0_VISIBLE,
-                            new IconPreviewRepository.DrawableLoader(){public Drawable load(){return iconDrawableForChoice(info,choice);}},
+                            new IconPreviewRepository.DrawableLoader() {
+                                public Drawable load() {
+                                    return choice.type == AppIconCandidate.TYPE_LIBRARY
+                                            ? loadChoiceLibraryIcon(activity, resources, choice.sourceId, false, digest)
+                                            : iconDrawableForChoice(info, choice);
+                                }
+                            },
                             new IconPreviewRepository.Callback(){public void onIconReady(String key,Bitmap bitmap){
                                 if(choiceSession!=owner || !IconPreviewRepository.get(activity).isSessionActive(owner) || isActivityInvalid())return;
                                 choiceApplyPending=false;progress.setVisibility(View.GONE);
-                                if(bitmap==null){Toast.makeText(activity,"图标加载失败，请重试",Toast.LENGTH_SHORT).show();return;}
-                                applyChoice(row,info,choice,returnScrollY);finishChoice(dialog,returnScrollY);
+                                if (bitmap == null) {
+                                    cell.label.setText("点按重试");
+                                    Toast.makeText(activity, "图标加载失败，请重试", Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                applyChoice(row, info, choice, returnScrollY, digest.get());
+                                finishChoice(dialog, returnScrollY);
                             }});
                 }
             });
             grid.addView(cell);
         }
 
-        private void bindChoiceIcon(final ImageView icon, final ProgressBar progress,
-                                    final ImageView check,
+        private void bindChoiceIcon(IconChoiceCell cell,
                                     final RedirectIconInfo info, final AppIconCandidate choice) {
+            final ImageView icon = cell.icon;
+            final ProgressBar progress = cell.progress;
+            final ImageView check = cell.check;
+            final boolean libraryChoice = choice.type == AppIconCandidate.TYPE_LIBRARY;
             final IconPreviewRepository.IconRenderKey renderKey = IconPreviewRepository.get(activity)
                     .candidateRenderKey(info.packageName, info.componentName, info.ownerId, choice);
             final IconPreviewRepository.RequestSession session = choiceSession;
@@ -21644,7 +21747,7 @@ public final class MaintainedLauncherSettingsHost {
                 check.setVisibility(choice.selected ? View.VISIBLE : View.GONE);
                 return;
             }
-            progress.setVisibility(View.GONE);
+            progress.setVisibility(libraryChoice ? View.VISIBLE : View.GONE);
             icon.setVisibility(View.VISIBLE);
             if (choice.type == AppIconCandidate.TYPE_CUSTOM) {
                 icon.setImageDrawable(plusIcon(resources));
@@ -21654,15 +21757,18 @@ public final class MaintainedLauncherSettingsHost {
                 check.setVisibility(View.GONE);
             }
             final java.lang.ref.WeakReference<ImageView> iconRef = new java.lang.ref.WeakReference<ImageView>(icon);
-            final java.lang.ref.WeakReference<ImageView> checkRef = new java.lang.ref.WeakReference<ImageView>(check);
+            final java.lang.ref.WeakReference<IconChoiceCell> cellRef = new java.lang.ref.WeakReference<>(cell);
             IconPreviewRepository.get(activity).request(session, renderKey, IconPreviewRepository.Priority.P0_VISIBLE,
                     new IconPreviewRepository.DrawableLoader() {
                         public Drawable load() { return iconDrawableForChoice(info, choice); }
                     }, new IconPreviewRepository.Callback() {
                         public void onIconReady(String key, Bitmap bitmap) {
                             ImageView target = iconRef.get();
-                            ImageView targetCheck = checkRef.get();
-                            if (target == null || !key.equals(String.valueOf(target.getTag()))) return;
+                            IconChoiceCell current = cellRef.get();
+                            if (target == null || current == null || !key.equals(String.valueOf(target.getTag()))) return;
+                            ImageView targetCheck = current.check;
+                            current.progress.setVisibility(View.GONE);
+                            if (libraryChoice) current.label.setText(bitmap == null ? "点按重试" : "");
                             if (bitmap != null) {
                                 target.setImageBitmap(bitmap);
                                 if (targetCheck != null) {
@@ -21718,6 +21824,11 @@ public final class MaintainedLauncherSettingsHost {
         }
 
         private void applyChoice(View row, RedirectIconInfo info, AppIconCandidate choice, int returnScrollY) {
+            applyChoice(row, info, choice, returnScrollY, null);
+        }
+
+        private void applyChoice(View row, RedirectIconInfo info, AppIconCandidate choice,
+                                 int returnScrollY, String verifiedDigest) {
             if (choice == null || info == null) {
                 return;
             }
@@ -21735,8 +21846,7 @@ public final class MaintainedLauncherSettingsHost {
                 info.useImprovedAppIcon = true;
                 info.drawableName = RedirectIconDB.MODE_RESOURCE + ":" + choice.sourceId;
                 info.iconData = null;
-                RedirectIconDB.updateResourceIcon(activity, info.packageName, info.componentName, choice.sourceId);
-                syncSelectedLibraryIcon(activity, info.packageName, info.componentName, choice.sourceId);
+                saveSelectedLibraryIcon(activity, info.packageName, info.componentName, choice.sourceId, verifiedDigest);
                 forceUpdateIcon(activity, info);
                 invalidateIconData();
             }

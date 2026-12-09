@@ -1317,7 +1317,10 @@ public final class IconPreviewRepository implements ComponentCallbacks2 {
                 || (fetch != null && fetch.cancelled)) return false;
         try {
             byte[] data = IconHubSource.readOriginal(app, sourceId);
-            if (data == null || data.length < 33) return false;
+            if (data == null || data.length < 33) {
+                android.util.Log.w("SmartisanPerf", "ICON_ORIGINAL_EMPTY source=" + sourceId);
+                return false;
+            }
             if (digest != null) {
                 byte[] hash = java.security.MessageDigest.getInstance("SHA-256").digest(data);
                 StringBuilder hex = new StringBuilder(64);
@@ -1325,7 +1328,11 @@ public final class IconPreviewRepository implements ComponentCallbacks2 {
                     hex.append(Character.forDigit((value >>> 4) & 15, 16));
                     hex.append(Character.forDigit(value & 15, 16));
                 }
-                if (!digest.equalsIgnoreCase(hex.toString())) return false;
+                if (!digest.equalsIgnoreCase(hex.toString())) {
+                    android.util.Log.w("SmartisanPerf", "ICON_ORIGINAL_DIGEST_MISMATCH source=" + sourceId
+                            + " expected=" + digest + " received=" + hex);
+                    return false;
+                }
             }
             java.nio.ByteBuffer header = java.nio.ByteBuffer.wrap(data);
             if (header.getLong(0) != 0x89504e470d0a1a0aL) return false;
@@ -1347,7 +1354,9 @@ public final class IconPreviewRepository implements ComponentCallbacks2 {
             } else if (!saveToDiskCache(sourceId, data)) return false;
             trimOnlineDiskCacheAsync();
             return true;
-        } catch (java.io.IOException | java.security.NoSuchAlgorithmException | RuntimeException ignored) {
+        } catch (java.io.IOException | java.security.NoSuchAlgorithmException | RuntimeException error) {
+            android.util.Log.w("SmartisanPerf", "ICON_ORIGINAL_READ_FAILED source=" + sourceId
+                    + " reason=" + error.getClass().getSimpleName());
             return false;
         }
     }

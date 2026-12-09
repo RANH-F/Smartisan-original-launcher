@@ -180,6 +180,7 @@ public final class LauncherSettingsOverlayHost {
                                 if (overlay != entering || closing || !opening) return;
                                 opening = false;
                                 tuneWindow(ownerRef.get());
+                                queueClickShadowLikeAppReturn();
                                 Log.i(TAG, "SETTINGS_ENTER_END");
                             }
                         });
@@ -287,6 +288,7 @@ public final class LauncherSettingsOverlayHost {
             opening = false;
             edgeBackInProgress = false;
             tuneWindow(activity);
+            queueClickShadowLikeAppReturn();
             Log.i(TAG, "SETTINGS_ENTER_SETTLED_LIFECYCLE");
         }
     }
@@ -366,7 +368,7 @@ public final class LauncherSettingsOverlayHost {
 
     private static void queueClickShadowLikeAppReturn() {
         if (clickShadowReturnQueued) return;
-        // Queue the same GL event used by J.onResume when a regular app returns.
+        // Finish the existing launch shadow once settings covers the desktop.
         // The bridge is in classes.dex, which is outside javac's helper classpath.
         try {
             Class.forName(LAUNCHER_CLASS).getMethod("queueSettingsClickShadowReturn")
