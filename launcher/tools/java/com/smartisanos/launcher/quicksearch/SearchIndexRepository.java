@@ -4,6 +4,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Process;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -11,6 +13,8 @@ import android.util.Log;
 
 import com.smartisanos.launcher.profile.DoppelgangerCompat;
 import com.smartisanos.launcher.install.SmartisanInstallManager;
+import com.smartisanos.launcher.compat.LauncherUiLanguage;
+import com.smartisanos.launcher.theme.MaintainedLauncherSettingsHost;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -60,6 +64,7 @@ public final class SearchIndexRepository {
     private String warmupReason = "unspecified";
     private int pendingIncrementalCount;
     private boolean fullRebuildRequested;
+    private Locale requestedLocale;
 
     private SearchIndexRepository(Context context) {
         appContext = context.getApplicationContext() == null
@@ -106,6 +111,23 @@ public final class SearchIndexRepository {
 
     public SearchSnapshot getCurrentSnapshot() {
         return currentSnapshot;
+    }
+
+    public static void onUiLanguageChanged() {
+        SearchIndexRepository repository = sInstance;
+        if (repository != null) repository.refreshLanguage();
+    }
+
+    public void refreshLanguage() {
+        Locale locale = LauncherUiLanguage.configuration(appContext).locale;
+        synchronized (stateLock) {
+            if (!sLauncherModelReady || locale.equals(requestedLocale)) return;
+            requestedLocale = locale;
+            if (!locale.equals(currentSnapshot.locale) || state == State.BUILDING
+                    || state == State.DIRTY) {
+                rebuildAsync("ui_language");
+            }
+        }
     }
 
     /** Listener storage is weak so a process repository can never retain a search Activity. */
@@ -279,12 +301,13 @@ public final class SearchIndexRepository {
             int modelCount = modelSnapshot == null ? 0 : modelSnapshot.size();
             QuickSearchIndexLogger.event("QS_INDEX_BASE_DATA_READY", generation,
                     modelCount, SystemClock.elapsedRealtime() - begin, reason);
-            BuildResult result = buildEntries(modelSnapshot);
+            Locale locale = LauncherUiLanguage.configuration(appContext).locale;
+            BuildResult result = buildEntries(modelSnapshot, null, -1, locale);
             List<SearchEntry> entries = result.entries;
             long elapsed = SystemClock.elapsedRealtime() - begin;
             QuickSearchIndexLogger.identity(generation, result.candidateCount,
                     result.duplicateCount, elapsed, reason);
-            SearchSnapshot snapshot = new SearchSnapshot(entries, generation);
+            SearchSnapshot snapshot = new SearchSnapshot(entries, generation, locale);
             currentSnapshot = snapshot;
             generationCounter.set(generation);
             notifySnapshotPublished(snapshot);
@@ -316,6 +339,7 @@ public final class SearchIndexRepository {
         } catch (Throwable error) {
             synchronized (stateLock) {
                 state = State.FAILED;
+                requestedLocale = null;
             }
             QuickSearchIndexLogger.failure(generation,
                     SystemClock.elapsedRealtime() - begin, reason, error);
@@ -362,11 +386,11 @@ public final class SearchIndexRepository {
             }
             BuildResult packageResult = removeOnly
                     ? new BuildResult(Collections.<SearchEntry>emptyList(), 0, 0)
-                    : buildEntries(launcherModelSnapshot(), packageName, userId);
+                    : buildEntries(launcherModelSnapshot(), packageName, userId, before.locale);
             IncrementalResult result = mergePackage(before.entries, packageResult.entries,
                     packageName, userId);
             long generation = before.generation + 1L;
-            SearchSnapshot after = new SearchSnapshot(result.entries, generation);
+            SearchSnapshot after = new SearchSnapshot(result.entries, generation, before.locale);
             currentSnapshot = after;
             generationCounter.set(generation);
             notifySnapshotPublished(after);
@@ -386,21 +410,22 @@ public final class SearchIndexRepository {
     private void finishIncremental(boolean failed) {
         synchronized (stateLock) {
             pendingIncrementalCount = Math.max(0, pendingIncrementalCount - 1);
-            if (pendingIncrementalCount > 0 || fullRebuildRequested) {
+            if (pendingIncrementalCount > 0) {
                 state = State.DIRTY;
+            } else if (fullRebuildRequested) {
+                fullRebuildRequested = false;
+                state = State.EMPTY;
+                rebuildAsync("incremental_dirty");
             } else {
                 state = failed ? State.FAILED : State.READY;
             }
         }
     }
 
-    private BuildResult buildEntries(Map modelSnapshot) throws Exception {
-        return buildEntries(modelSnapshot, null, -1);
-    }
-
-    private BuildResult buildEntries(Map modelSnapshot, String packageFilter, int userFilter)
-            throws Exception {
+    private BuildResult buildEntries(Map modelSnapshot, String packageFilter, int userFilter,
+            Locale locale) throws Exception {
         LinkedHashMap<String, SearchEntry> unique = new LinkedHashMap<String, SearchEntry>();
+        Map<ComponentName, String> labels = new LinkedHashMap<ComponentName, String>();
         int candidateCount = 0;
         int duplicateCount = 0;
         if (modelSnapshot != null) {
@@ -426,9 +451,13 @@ public final class SearchIndexRepository {
                 }
                 long profileSerial = profileSerial(userId);
                 String label = stringField(value, "title").trim();
-                if (label.length() == 0) {
-                    label = loadMissingLabel(packageName, className);
+                ComponentName component = new ComponentName(packageName, className);
+                if (!labels.containsKey(component)) {
+                    labels.put(component, localizedLabel(component, locale));
                 }
+                String localized = labels.get(component);
+                if (!TextUtils.isEmpty(localized)) label = localized;
+                if (TextUtils.isEmpty(label)) label = packageName;
                 String iconKey = packageName + "/" + className + "@"
                         + (profileSerial >= 0L ? profileSerial : userId);
                 SearchEntry entry = new SearchEntry(label, normalizeLabel(label),
@@ -624,14 +653,34 @@ public final class SearchIndexRepository {
         return value == null ? "" : String.valueOf(value);
     }
 
-    private String loadMissingLabel(String packageName, String className) {
+    private String localizedLabel(ComponentName component, Locale locale) {
+        String packageName = component.getPackageName();
+        String className = component.getClassName();
+        String custom = MaintainedLauncherSettingsHost.displayNameForDesktopItem(
+                packageName, className, null);
+        if (!TextUtils.isEmpty(custom)) return custom;
+        String settingsLabel = MaintainedLauncherSettingsHost.localizedDesktopSettingsItemLabel(
+                packageName, className, null);
+        if (settingsLabel != null) return settingsLabel;
         try {
             PackageManager pm = appContext.getPackageManager();
-            ActivityInfo info = pm.getActivityInfo(new ComponentName(packageName, className), 0);
-            CharSequence label = info.loadLabel(pm);
-            return label == null ? packageName : label.toString().trim();
-        } catch (Throwable ignored) {
-            return packageName;
+            ActivityInfo info = pm.getActivityInfo(component, 0);
+            if (!TextUtils.isEmpty(info.nonLocalizedLabel)) return info.nonLocalizedLabel.toString().trim();
+            int labelId = info.labelRes;
+            if (labelId == 0 && info.applicationInfo != null) {
+                CharSequence appLabel = info.applicationInfo.nonLocalizedLabel;
+                if (!TextUtils.isEmpty(appLabel)) return appLabel.toString().trim();
+                labelId = info.applicationInfo.labelRes;
+            }
+            if (labelId == 0) return info.loadLabel(pm).toString().trim();
+            Configuration override = new Configuration();
+            override.setLocale(locale);
+            Resources resources = appContext.createPackageContext(packageName, 0)
+                    .createConfigurationContext(override).getResources();
+            return resources.getText(labelId).toString().trim();
+        } catch (PackageManager.NameNotFoundException | Resources.NotFoundException
+                | SecurityException ignored) {
+            return null; // Keep the model label for profiles whose resources cannot be opened.
         }
     }
 

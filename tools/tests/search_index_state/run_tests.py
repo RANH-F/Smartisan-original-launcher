@@ -67,7 +67,7 @@ TEST = '''
 def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument('--jdk', required=True, type=Path)
-    ap.add_argument('--probe-deferred-api', action='store_true', help='Known API-only liveness gap; no current production caller demonstrated. Expected to fail on the current owner.')
+    ap.add_argument('--probe-deferred-api', action='store_true', help='Verify that package updates cannot strand a queued language rebuild.')
     ap.add_argument('--owner', type=Path, default=ROOT / 'launcher/tools/java/com/smartisanos/launcher/quicksearch/SearchIndexRepository.java')
     args = ap.parse_args()
     source = args.owner.read_text(encoding='utf-8')

@@ -121,6 +121,7 @@ import com.smartisanos.home.settings.icons.AppIconSearchIndex;
 import com.smartisanos.home.settings.icons.IconChoiceCell;
 import com.smartisanos.home.settings.icons.IconLibrarySearchPage;
 import com.smartisanos.launcher.quicksearch.ui.OriginalSearchBarCompat;
+import com.smartisanos.launcher.quicksearch.SearchIndexRepository;
 import com.smartisanos.launcher.quicksearch.ui.OriginalQuickSearchResources;
 import com.smartisanos.launcher.compat.LauncherUiLanguage;
 import com.smartisanos.home.settings.icons.IconPackManager;
@@ -1741,6 +1742,7 @@ public final class MaintainedLauncherSettingsHost {
                     public void onClick(View v) {
                         if (code.equals(prefs.getString(PREF_SETTINGS_LANGUAGE, ""))) return;
                         prefs.edit().putString(PREF_SETTINGS_LANGUAGE, code).commit();
+                        SearchIndexRepository.onUiLanguageChanged();
                         LauncherSettingsOverlayHost.clearMainRoot(activity);
                         try {
                             settingsResources(activity);
@@ -5176,7 +5178,8 @@ public final class MaintainedLauncherSettingsHost {
                                                             String fallback) {
         if ("com.smartisanos.launcher".equals(packageName)
                 && "com.smartisanos.launcher.theme.ThemeChooserActivity".equals(componentName)
-                && ("桌面设置".equals(fallback) || "Desktop Settings".equals(fallback)
+                && (fallback == null || "桌面设置".equals(fallback) || "桌面設定".equals(fallback)
+                    || "Desktop Settings".equals(fallback)
                     || "Launcher Settings".equals(fallback))) {
             return localizedDesktopSettingsLabel("Desktop Settings");
         }

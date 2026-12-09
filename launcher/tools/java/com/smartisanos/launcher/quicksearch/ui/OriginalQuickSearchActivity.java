@@ -50,6 +50,8 @@ import com.smartisanos.launcher.quicksearch.SearchEntry;
 import com.smartisanos.launcher.quicksearch.SearchIconBackend;
 import com.smartisanos.launcher.quicksearch.SearchHistoryRepository;
 import com.smartisanos.launcher.quicksearch.SearchIndexRepository;
+import com.smartisanos.launcher.compat.LauncherUiLanguage;
+import com.smartisanos.launcher.compat.CalendarAppDetector;
 import com.smartisanos.launcher.quicksearch.SearchSnapshot;
 import com.smartisanos.launcher.quicksearch.ContactSearchRepository;
 import com.smartisanos.launcher.quicksearch.ContactSearchEntry;
@@ -223,6 +225,11 @@ public final class OriginalQuickSearchActivity extends Activity
 
     @Override protected void onStart() {
         super.onStart();
+        if (!uiResources.getConfiguration().locale.equals(LauncherUiLanguage.configuration(this).locale)) {
+            recreate();
+            return;
+        }
+        repository.refreshLanguage();
         if (!listenerBound) {
             listenerBound = true;
             repository.addSnapshotListener(this);
@@ -786,6 +793,7 @@ public final class OriginalQuickSearchActivity extends Activity
 
     private void bindSnapshot(SearchSnapshot snapshot, boolean force) {
         if (snapshot == null || snapshot.generation <= 0L
+                || !uiResources.getConfiguration().locale.equals(snapshot.locale)
                 || (!force && snapshot.generation == boundGeneration)) return;
         cancelIconRequests();
         boundGeneration = snapshot.generation;
@@ -940,9 +948,13 @@ public final class OriginalQuickSearchActivity extends Activity
             return;
         }
         for (final SearchHistoryRepository.HistoryEntry history : snapshot.entries) {
+            boolean application = history.type == SearchHistoryRepository.TYPE_APPLICATION;
+            if (application && boundGeneration <= 0L) continue;
+            final SearchEntry historyApplication = findHistoryApplication(history);
             TextView tag = (TextView) uiInflater.inflate(
                     resource("layout", "qs_original_history_tag"), historyLayout, false);
-            tag.setText(history.content);
+            tag.setText(application && historyApplication != null
+                    ? historyApplication.label : history.content);
             tag.setIncludeFontPadding(false);
             tag.setGravity(Gravity.CENTER);
             int horizontalPaddingReduction = dimen(
@@ -952,7 +964,6 @@ public final class OriginalQuickSearchActivity extends Activity
                     tag.getPaddingTop(),
                     Math.max(0, tag.getPaddingRight() - horizontalPaddingReduction),
                     tag.getPaddingBottom());
-            final SearchEntry historyApplication = findHistoryApplication(history);
             if (historyApplication != null) {
                 Bitmap cached = SearchIconBackend.getDecoded(historyApplication);
                 if (cached != null) {
@@ -983,6 +994,10 @@ public final class OriginalQuickSearchActivity extends Activity
                 }
             });
             historyLayout.addView(tag);
+        }
+        if (historyLayout.getChildCount() == 0) {
+            historyTitle.setVisibility(View.GONE);
+            historyLayout.setVisibility(View.GONE);
         }
         Log.i(QUERY_TAG, "QS_ORIGINAL_HISTORY_BOUND count=" + snapshot.entries.size()
                 + " generation=" + snapshot.generation
@@ -1247,8 +1262,6 @@ public final class OriginalQuickSearchActivity extends Activity
                                 resource("id", "text1")),
                         (TextView) convertView.findViewById(
                                 resource("id", "text2")));
-                holder.icon.setTranslationY((float) dimen(
-                        "qs_original_result_icon_visual_offset_y"));
                 convertView.setTag(holder);
             } else {
                 holder = (RowHolder) convertView.getTag();
@@ -1259,6 +1272,11 @@ public final class OriginalQuickSearchActivity extends Activity
             final long expectedSourceGeneration = SearchIconBackend.getSourceGeneration();
             final String expectedEntryKey = model.stableKey();
             final String expectedIconKey = model.isContact() ? "" : model.entry.iconKey;
+            boolean isCalendar = !model.isContact() && CalendarAppDetector.isCalendarPackage(
+                    getApplicationContext(), model.entry.packageName);
+            holder.icon.setTranslationY(dimen(isCalendar
+                    ? "qs_original_calendar_result_icon_visual_offset_y"
+                    : "qs_original_result_icon_visual_offset_y"));
             holder.bindKey = expectedEntryKey;
             holder.bindGeneration = expectedAdapterGeneration;
             holder.title.setText(highlightLiteralQuery(model.label(), currentQuery));

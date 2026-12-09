@@ -52,9 +52,21 @@ public class Bitmap {private boolean recycled; private int w,h;
  public enum Config {ARGB_8888} public Bitmap(int a,int b){w=a;h=b;}
  public boolean isRecycled(){return recycled;} public void recycle(){recycled=true;}
  public int getWidth(){return w;} public int getHeight(){return h;}
+ public int getDensity(){return 0;} public void setDensity(int d){}
+ public void getPixels(int[] a,int o,int s,int x,int y,int w,int h){}
+ public static Bitmap createBitmap(int w,int h,Config config){return new Bitmap(w,h);}
  public int getByteCount(){return w*h*4;} public int getAllocationByteCount(){return getByteCount();}
  public static Bitmap createScaledBitmap(Bitmap b,int w,int h,boolean f){return new Bitmap(w,h);}}
 ''',
+    "android/graphics/Canvas.java": '''package android.graphics;
+public class Canvas { public Canvas(Bitmap bitmap){}
+ public void drawBitmap(Bitmap bitmap,float x,float y,Paint paint){} }''',
+    "android/graphics/Paint.java": '''package android.graphics;
+public class Paint { public static final int FILTER_BITMAP_FLAG=2; public Paint(int flags){} }''',
+    "com/smartisanos/launcher/compat/CalendarAppDetector.java": '''package com.smartisanos.launcher.compat;
+public class CalendarAppDetector {
+ public static boolean isCalendarPackage(android.content.Context context,String pkg){return false;}
+}''',
     "android/graphics/BitmapFactory.java": '''package android.graphics;
 public class BitmapFactory {public static class Options {public boolean inJustDecodeBounds;
  public int outWidth=36,outHeight=36,inSampleSize; public Bitmap.Config inPreferredConfig;}

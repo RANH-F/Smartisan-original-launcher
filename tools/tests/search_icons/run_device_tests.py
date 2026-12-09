@@ -51,6 +51,19 @@ public class AndroidSearchIconProbe {
   com.smartisanos.launcher.Aa.items.put(1L,absent);CountDownLatch recovered=new CountDownLatch(1);
   SearchIconBackend.scheduleHydration(context,new SearchSnapshot(Arrays.asList(entry(0)),2),g->recovered.countDown());waitFor(recovered);
   check(SearchIconBackend.getDecoded(entry(0))!=null,"deferred PNG uses final composer");
+  Bitmap calendar=Bitmap.createBitmap(36,36,Bitmap.Config.ARGB_8888);
+  Paint paint=new Paint();
+  paint.setColor(Color.RED);
+  new Canvas(calendar).drawRect(3,4,19,16,paint);
+  java.lang.reflect.Method align=SearchIconBackend.class.getDeclaredMethod(
+   "centerCalendarArtwork",Bitmap.class);
+  align.setAccessible(true);
+  Bitmap centered=(Bitmap)align.invoke(null,calendar);
+  check(centered.getWidth()==36&&centered.getHeight()==36,"calendar canvas size");
+  check(centered.getPixel(10,12)==Color.RED&&centered.getPixel(25,23)==Color.RED
+   &&centered.getPixel(9,12)==Color.TRANSPARENT
+   &&centered.getPixel(10,11)==Color.TRANSPARENT,"visible calendar pixels centered");
+  centered.recycle();
   System.out.println("PASS ANDROID_SEARCH_ICON_CHECKS="+checks+" pngBytes="+png.length);
  }
  public static void main(String[] args){if(Looper.getMainLooper()==null)Looper.prepareMainLooper();
@@ -88,6 +101,7 @@ public class IconRasterDiagnostics {public static android.graphics.Bitmap compos
         files.append(p)
     for name in ("SearchIconBackend", "SearchEntry", "SearchSnapshot", "QuickSearchIndexLogger"):
         files.append(ROOT / "launcher/tools/java/com/smartisanos/launcher/quicksearch" / (name + ".java"))
+    files.append(ROOT / "launcher/tools/java/com/smartisanos/launcher/compat/CalendarAppDetector.java")
     run([jdk / "bin/javac.exe", "-source", "8", "-target", "8", "-encoding", "UTF-8", "-cp", sdk / "platforms/android-36/android.jar", "-d", classes, *files])
     run([jdk / "bin/jar.exe", "cf", out / "probe.jar", "-C", classes, "."])
     os.environ["JAVA_HOME"] = str(jdk)

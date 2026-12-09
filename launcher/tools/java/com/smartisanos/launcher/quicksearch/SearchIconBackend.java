@@ -5,6 +5,8 @@ import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.os.Debug;
 import android.os.Build;
 import android.os.Handler;
@@ -13,6 +15,8 @@ import android.os.Process;
 import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.Log;
+
+import com.smartisanos.launcher.compat.CalendarAppDetector;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -198,12 +202,13 @@ public final class SearchIconBackend {
         }
         if (startDecode) {
             final int targetPx = searchIconPixels(context);
+            final Context app = context.getApplicationContext();
             EXECUTOR.execute(new Runnable() {
                 @Override
                 public void run() {
                     Bitmap bitmap = null;
                     try {
-                        bitmap = loadVisibleIcon(entry, null, targetPx);
+                        bitmap = loadAlignedIcon(app, entry, null, targetPx);
                     } catch (Exception error) {
                         Log.i(TAG, "QS_ICON_LOAD_FAILED type=" + error.getClass().getName());
                     }
@@ -409,7 +414,7 @@ public final class SearchIconBackend {
             SearchEntry entry = selected.get(i).entry;
             Bitmap bitmap = null;
             try {
-                bitmap = loadVisibleIcon(entry, selected.get(i).item, targetPx);
+                bitmap = loadAlignedIcon(context, entry, selected.get(i).item, targetPx);
             } catch (Exception error) {
                 Log.i(TAG, "QS_ICON_LOAD_FAILED type=" + error.getClass().getName());
             }
@@ -496,6 +501,44 @@ public final class SearchIconBackend {
         field.setAccessible(true);
         Object value = field.get(item);
         return value instanceof byte[] && ((byte[]) value).length > 0;
+    }
+
+    private static Bitmap loadAlignedIcon(Context context, SearchEntry entry, Object clone,
+            int targetPx) throws Exception {
+        Bitmap bitmap = loadVisibleIcon(entry, clone, targetPx);
+        return bitmap != null && CalendarAppDetector.isCalendarPackage(context, entry.packageName)
+                ? centerCalendarArtwork(bitmap) : bitmap;
+    }
+
+    /** Calendar textures include desktop placement padding. Center the artwork in search. */
+    private static Bitmap centerCalendarArtwork(Bitmap bitmap) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        int[] pixels = new int[width * height];
+        bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
+        int left = width;
+        int top = height;
+        int right = -1;
+        int bottom = -1;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                // Ignore the low-opacity tail of the shadow when finding the artwork center.
+                if ((pixels[y * width + x] >>> 24) < 128) continue;
+                left = Math.min(left, x);
+                top = Math.min(top, y);
+                right = Math.max(right, x);
+                bottom = Math.max(bottom, y);
+            }
+        }
+        if (right < 0) return bitmap;
+        int dx = Math.round((width - 1 - left - right) * 0.5f);
+        int dy = Math.round((height - 1 - top - bottom) * 0.5f);
+        if (dx == 0 && dy == 0) return bitmap;
+        Bitmap centered = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        centered.setDensity(bitmap.getDensity());
+        new Canvas(centered).drawBitmap(bitmap, dx, dy, new Paint(Paint.FILTER_BITMAP_FLAG));
+        bitmap.recycle();
+        return centered;
     }
 
     /** Targeted model lookup on cache miss; no per-row full model/PM scan. */
