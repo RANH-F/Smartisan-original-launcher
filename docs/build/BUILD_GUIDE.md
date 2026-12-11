@@ -176,14 +176,14 @@ python tools/set_launcher_version.py 1.6.0-T 46
 
 工具解析 AXML 字符串池及属性后重建，支持不同长度的版本名。临时降版测试也使用该工具，结束后恢复三个入口原有的版本。发布所用 versionCode 按渠道和已安装版本确认，最终版本以签名 APK 的 badging 为准。
 
-以下示例从仓库根目录构建 1.6.1，versionCode 为 49。
+以下示例从仓库根目录构建 1.6.2，versionCode 为 51。
 
 ```powershell
-python tools/set_launcher_version.py 1.6.1 49
+python tools/set_launcher_version.py 1.6.2 51
 .\build.bat
 ```
 
-用下文命令核对签名 APK 的包名 `com.smartisanos.launcher`、versionName `1.6.1`、versionCode `49`，以及证书是否与已安装版本一致。发布时，在 Smartisan Icon 管理后台的 OTA 页面选择「锤子桌面」，上传 APK，填写对应的版本名、版本号和更新说明。用于升级时，versionCode 必须高于客户端已安装版本及该渠道当前发布版本。
+用下文命令核对签名 APK 的包名 `com.smartisanos.launcher`、versionName `1.6.2`、versionCode `51`，以及证书是否与已安装版本一致。发布时，在 Smartisan Icon 管理后台的 OTA 页面选择「锤子桌面」，上传 APK，填写对应的版本名、版本号和更新说明。用于升级时，versionCode 必须高于客户端已安装版本及该渠道当前发布版本。
 
 ## 构建后验证
 
@@ -239,7 +239,7 @@ D:\sdk\platform-tools\adb.exe shell dumpsys package com.smartisanos.launcher |
 
 ## 发版前注意
 
-- 当前为 `1.6.0-T / 34` 测试版；只有明确正式发布时才改为 `1.6.0`。
+- 当前本地构建为 `1.6.2 / 51`，线上状态以对应渠道记录为准。
 - 三个版本入口必须同步：文本 Manifest、设置页字符串、二进制 Manifest。
 - 最终判断只看 `aapt2 dump badging build\launcher-signed.apk`。
 - `build\theme-trans-signed.apk` 是透明主题 Android 15 / Android 16 兼容安装包；发 Release 时建议和主 APK 一起上传。当前策略是用 Android 16 SDK 元数据重新打包，但保留 `targetSdkVersion=28` 兼容旧桌面逻辑。

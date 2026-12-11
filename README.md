@@ -17,8 +17,8 @@
 
 <p align="center">
   <img alt="Android" src="https://img.shields.io/badge/Android-8.0%2B-brightgreen?style=flat-square">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.6.1-orange?style=flat-square">
-  <img alt="Build" src="https://img.shields.io/badge/build-49-orange?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.6.2-orange?style=flat-square">
+  <img alt="Build" src="https://img.shields.io/badge/build-51-orange?style=flat-square">
   <img alt="Status" src="https://img.shields.io/badge/status-active-success?style=flat-square">
 </p>
 
@@ -49,12 +49,21 @@
 
 ## 当前状态
 
-当前本地构建为 **1.6.1（构建 49）**。线上 OTA 发布进度以桌面设置中的「检查更新」为准。
+当前本地构建为 **1.6.2（构建 51）**。线上 OTA 发布进度以桌面设置中的「检查更新」为准。
 
 支持系统：**Android 8.0 及以上**
 测试环境：已在 **Android 12 / Android 15 / Android 16** 环境开展兼容测试。
 
 不同厂商 ROM 在应用分身、后台限制、主题行为、解锁广播和系统入口暴露方式上仍可能存在差异，本项目会持续针对真实设备反馈进行适配。
+
+### v1.6.2 更新摘要
+
+* **Dock 布局** — 恢复 1.5.8 的高度计算，手动调节重新生效。12／20 宫格切换全面屏手势和虚拟三键时保持 Dock 高度和桌面行距。「强迫症选项」新增「隐藏 Dock 栏文字」，默认关闭。
+* **桌面主题列表** — 新增「桌面主题自动补位」开关，默认开启。关闭后，奇数张主题的末行只显示实际卡片，省去重复的补位卡片。
+* **桌面搜索** — 搜索框、常用应用和历史记录随桌面语言切换，修复简繁混用。调整搜索结果里的日历图标对齐。
+* **桌面设置** — 统一设置卡片、筛选浮层和弹窗的圆角与投影，调整首页入口图标的视觉大小。修复进入桌面设置时的按压释放时机，以及 Dock 启动按压阴影超出槽位的问题。
+* **Smartisan Icon 联动** — 配合 Smartisan Icon 使用「改进版图标」时，优先同步当前图标，后台补齐已安装应用匹配到的候选原图及其他变体。修复缩略图被当作原图交付、候选图标加载空白的问题，并保留 Smartisan Icon 独立图库的按需预览。
+* **感应光影与文件夹** — 减少开启光影后首轮翻页的重复投影解码，以及文件夹首次展开时的同步加载。锁屏解锁后偶发的翻页长帧仍在跟踪。
 
 ### v1.6.1 更新摘要
 
@@ -110,7 +119,7 @@ Smartisan Launcher 负责桌面显示、图标来源选择和本机布局；Smar
 * **新增默认应用图标框**：修复 DEFAULT 自适应圆形图标四端平边、原版图标 MD5 命中时不必要的重试；跟进主题切换后的状态栏颜色和在线图标备份。
 * **新增应用图标和图标包搜索**：支持快速搜索应用和搜索在线图标、图标包的功能，方便修改应用图标。
 * **桌面图标优化**：优化桌面图标边缘模糊的问题。
-* **桌面主题界面优化**：桌面主题新增自动补位功能，屏幕上下滚动左右两侧一致。
+* **桌面主题界面优化**：桌面主题列表每组为奇数时，会自动重复该组首张主题卡片补齐末行。可在「强迫症选项」关闭「桌面主题自动补位」。
 * **解锁动画优化**：强迫症选项新增解锁动画兼容开关，开启后解锁动画略微提前播放。
 * **四指横滑切换主题优化**：修复oriain os下，桌面四指横滑切换主题后状态栏颜色不跟随的问题。
 * **搜索页面图标逻辑修复**：修复微信分身关闭后，搜索界面微信图标不显示的问题。

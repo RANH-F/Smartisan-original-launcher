@@ -4725,6 +4725,12 @@
 .method public Na(Z)V
     .locals 1
 
+    if-eqz p1, :dock_label_setting_ready
+    invoke-static {}, Lcom/smartisanos/launcher/theme/LauncherSettingBridge;->hideDockLabels()Z
+    move-result v0
+    xor-int/lit8 p1, v0, 0x1
+    :dock_label_setting_ready
+
     .line 1
     iget-object v0, p0, Lcom/smartisanos/launcher/view/V;->IJ:Ljava/util/ArrayList;
 

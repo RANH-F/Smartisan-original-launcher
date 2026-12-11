@@ -5164,11 +5164,7 @@
 
     move-result-object v0
 
-    invoke-static {p0}, Lcom/smartisanos/launcher/data/Constants;->isSinglePageMode(I)Z
-
-    move-result v1
-
-    invoke-static {v0, v1}, Lcom/smartisanos/launcher/compat/StatusBarHeightCompat;->applyDockHeight(Ljava/lang/Object;Z)V
+    invoke-static {v0}, Lcom/smartisanos/launcher/compat/StatusBarHeightCompat;->applyDockHeight(Ljava/lang/Object;)V
 
     .line 2
     iget v1, v0, Lcom/smartisanos/launcher/data/LayoutProperty;->page_cell_row_num:I
@@ -8190,6 +8186,7 @@
     invoke-static {p0}, Lcom/smartisanos/launcher/data/Constants;->applyLauncherIconSize(Landroid/content/Context;)V
 
     invoke-static {p0}, Lcom/smartisanos/launcher/theme/LauncherSettingBridge;->applyDesktopTextSize(Landroid/content/Context;)V
+    invoke-static {p0}, Lcom/smartisanos/launcher/theme/LauncherSettingBridge;->applyDockLabelSetting(Landroid/content/Context;)V
 
     .line 50
     invoke-static {}, Lcom/smartisanos/launcher/data/Constants;->initPoints()V

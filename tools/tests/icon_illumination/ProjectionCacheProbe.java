@@ -32,6 +32,58 @@ public final class ProjectionCacheProbe {
     static void sameLayers(String a,String b){for(int i=1;i<=8;i++)check(Arrays.equals(pixels(file(a,i)),pixels(file(b,i))),"layer "+i+" pixels unchanged");}
     static void mark(String key){for(int i=1;i<=8;i++)check(file(key,i).setLastModified(1000),"mark layer "+i);}
     static void notWritten(String key){for(int i=1;i<=8;i++)check(file(key,i).lastModified()==1000,"layer "+i+" reused");}
+    static void checkPublishedLayers(Bitmap artwork) throws Exception {
+        Field field = IconIlluminationCompat.class.getDeclaredField("PUBLISHED_LAYERS");
+        field.setAccessible(true);
+        java.util.Map<?,?> published = (java.util.Map<?,?>) field.get(null);
+        for (int group = 0; group < 4; group++) {
+            String key = "handoff_" + group;
+            check(IconIlluminationCompat.write(key, artwork, true), "seed published bundle");
+            java.util.concurrent.FutureTask<Boolean> rewrite = new java.util.concurrent.FutureTask<>(
+                    new java.util.concurrent.Callable<Boolean>() {
+                        @Override public Boolean call() {
+                            return IconIlluminationCompat.write(key, artwork, true);
+                        }
+                    });
+            new Thread(rewrite, "ProjectionProbeWorker").start();
+            check(rewrite.get(10, java.util.concurrent.TimeUnit.SECONDS), "worker publishes bundle");
+        }
+        check(published.size() == 24 && !published.containsKey(file("handoff_0", 1).getAbsolutePath()),
+                "published store evicts oldest bundle at 6 MiB");
+        for (int i = 1; i <= 8; i++) {
+            String path = file("handoff_3", i).getAbsolutePath();
+            Bitmap expected = BitmapFactory.decodeFile(path);
+            Bitmap pending = (Bitmap) published.get(path);
+            Bitmap actual = IconIlluminationCompat.decodeMaterialFile(path);
+            check(actual == pending && !published.containsKey(path), "one-shot bitmap transfer " + i);
+            check(actual.sameAs(expected) && actual.getDensity() == expected.getDensity()
+                    && actual.isPremultiplied() == expected.isPremultiplied(), "PNG parity " + i);
+            actual.recycle();
+            expected.recycle();
+        }
+        String path = file("handoff_2", 1).getAbsolutePath();
+        Bitmap pending = (Bitmap) published.get(path);
+        IconIlluminationCompat.remove(context.getFilesDir(), "handoff_2");
+        check(pending.isRecycled() && !published.containsKey(path), "removed bundle recycles pending layer");
+    }
+    static void checkRefreshKeepsOnlyCurrentLayers(Bitmap artwork) throws Exception {
+        String key = "refresh_revision";
+        String path = file(key, 1).getAbsolutePath();
+        String prefix = path.substring(0, path.length() - 5);
+        Method current = IconIlluminationCompat.class.getDeclaredMethod(
+                "hasLoadedPublishedLayer", String.class, String.class);
+        current.setAccessible(true);
+        check(IconIlluminationCompat.write(key, artwork, true), "publish initial projection revision");
+        check(!((Boolean) current.invoke(null, prefix, path)), "unread revision cannot suppress refresh");
+        IconIlluminationCompat.decodeMaterialFile(path).recycle();
+        check((Boolean) current.invoke(null, prefix, path), "late refresh keeps preloaded current layer");
+        check(IconIlluminationCompat.write(key, artwork, true), "publish replacement projection revision");
+        check(!((Boolean) current.invoke(null, prefix, path)), "replacement still invalidates old layer");
+        IconIlluminationCompat.decodeMaterialFile(path).recycle();
+        check((Boolean) current.invoke(null, prefix, path), "current layer loaded after replacement");
+        IconIlluminationCompat.remove(context.getFilesDir(), key);
+        check(!((Boolean) current.invoke(null, prefix, path)), "removed file cannot suppress refresh");
+    }
     static void bench(String key,Bitmap a,Bitmap b,String mode){
         for(int i=0;i<60;i++)IconIlluminationCompat.write(key,(i%2==0?a:b),false);
         double[] times=new double[5];
@@ -68,7 +120,10 @@ public final class ProjectionCacheProbe {
             check(IconIlluminationCompat.write(key+"-gold",copy,true),"opaque reference generated");sameLayers(key,key+"-gold");
             copy.recycle();check(!IconIlluminationCompat.write(key,copy,false),"recycled source rejected");a.recycle();
         }
-        Bitmap a=artwork(192);check(IconIlluminationCompat.write("failure",a,true),"seed write failure case");
+        Bitmap a=artwork(192);
+        checkPublishedLayers(a);
+        checkRefreshKeepsOnlyCurrentLayers(a);
+        check(IconIlluminationCompat.write("failure",a,true),"seed write failure case");
         File blocked=file("failure",4);check(blocked.delete()&&blocked.mkdir(),"block output rename with directory");
         try(FileOutputStream child=new FileOutputStream(new File(blocked,"occupied"))){child.write(1);}
         check(!IconIlluminationCompat.write("failure",a,true),"partial force rewrite reports failure");

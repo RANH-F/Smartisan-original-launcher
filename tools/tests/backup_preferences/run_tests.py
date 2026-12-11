@@ -32,6 +32,21 @@ JSONObject subset=new JSONObject().put("excludedSwitches",new JSONArray().put("s
 source.getSharedPreferences(FILE,0).edit().putString("launcher_global_icon_source_v2","pack:org.example.pack").putString("prefs_key_selected_icon_pack","org.example.pack").putBoolean("launcher_improved_icon_enabled",false).commit();
 PreferenceBackupCodec.restore(target,PreferenceBackupCodec.encode(source));check("pack:org.example.pack".equals(value(target,FILE,"launcher_global_icon_source_v2")));check("org.example.pack".equals(value(target,FILE,"prefs_key_selected_icon_pack")));
 source.getSharedPreferences(FILE,0).edit().putString("launcher_global_icon_source_v2","improved").putBoolean("launcher_improved_icon_enabled",true).commit();PreferenceBackupCodec.restore(target,PreferenceBackupCodec.encode(source));check("improved".equals(value(target,FILE,"launcher_global_icon_source_v2")));check(Boolean.TRUE.equals(value(target,FILE,"launcher_improved_icon_enabled")));
+String settingsFile = "launcher_settings";
+String hideDock = "launcher_hide_dock_labels", themeAuto = "launcher_theme_auto_fallback";
+JSONObject dockDefaults = defaultArchive.getJSONObject("files").getJSONObject(settingsFile);
+check(!dockDefaults.getJSONObject(hideDock).getBoolean("value"));
+check(dockDefaults.getJSONObject(themeAuto).getBoolean("value"));
+source.getSharedPreferences(settingsFile,0).edit().putBoolean(hideDock,true).putBoolean(themeAuto,false).commit();
+PreferenceBackupCodec.restore(target,PreferenceBackupCodec.encode(source));
+check(Boolean.TRUE.equals(value(target,settingsFile,hideDock)));
+check(Boolean.FALSE.equals(value(target,settingsFile,themeAuto)));
+PreferenceBackupCodec.restore(target,old);
+check(Boolean.TRUE.equals(value(target,settingsFile,hideDock)));
+check(Boolean.FALSE.equals(value(target,settingsFile,themeAuto)));
+PreferenceBackupCodec.restore(target,defaultArchive);
+check(Boolean.FALSE.equals(value(target,settingsFile,hideDock)));
+check(Boolean.TRUE.equals(value(target,settingsFile,themeAuto)));
 System.out.println("PASS production backup preference checks="+checks);}}
 '''}
 def main():

@@ -392,6 +392,18 @@ public final class LauncherSettingBridge {
         return defValue;
     }
 
+    public static final String KEY_HIDE_DOCK_LABELS = "launcher_hide_dock_labels";
+    public static final String KEY_FILL_THEME_GRID = "launcher_theme_auto_fallback";
+    private static volatile boolean sHideDockLabels;
+
+    public static void applyDockLabelSetting(Context context) {
+        sHideDockLabels = readBool(context, KEY_HIDE_DOCK_LABELS, false);
+    }
+
+    public static boolean hideDockLabels() {
+        return sHideDockLabels;
+    }
+
     public static boolean dynamicWeatherCalendarEnabled(Context context) {
         return readBool(context, KEY_DYNAMIC_WEATHER_CALENDAR, false);
     }

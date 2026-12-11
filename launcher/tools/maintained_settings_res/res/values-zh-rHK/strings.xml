@@ -167,6 +167,8 @@
     <string name="obsession_badge_notification_access_action">前往設定</string>
     <string name="obsession_header_title">強迫癥選項</string>
     <string name="obsession_hide_badge">角標提醒</string>
+    <string name="obsession_hide_dock_labels">隱藏 Dock 欄文字</string>
+    <string name="obsession_theme_auto_fallback">桌面主題自動補位</string>
     <string name="obsession_hide_lable">隱藏桌面圖示名稱</string>
     <string name="hide_navigation_bar_label">隱藏虛擬鍵</string>
     <string name="ocd_setting">強迫癥選項</string>

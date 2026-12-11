@@ -12,6 +12,7 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.Trace;
 import android.util.Log;
 import java.io.File;
 import java.io.DataInputStream;
@@ -93,6 +94,19 @@ public final class IconIlluminationCompat {
                 }
             });
     private static final Map<String, Bitmap> PREPARED_FOLDER_LAYERS = new HashMap<>();
+    // One-shot handoff of freshly generated layers to the existing material loader.
+    private static final int MAX_PUBLISHED_LAYERS = 24;
+    private static final LinkedHashMap<String, Bitmap> PUBLISHED_LAYERS = new LinkedHashMap<>();
+    private static final Map<String, Object> PUBLISHED_REVISIONS = new LinkedHashMap<String, Object>() {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Object> entry) {
+            return size() > MAX_MASK_ENTRIES;
+        }
+    };
+    private static final Map<String, Object> LOADED_REVISIONS = new LinkedHashMap<String, Object>() {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Object> entry) {
+            return size() > MAX_MASK_ENTRIES * SIGMAS.length;
+        }
+    };
     private static String[] preparedPaths = new String[0];
     private static long preparedRevision;
     private static final int MAX_MASK_ENTRIES = 256;
@@ -244,16 +258,67 @@ public final class IconIlluminationCompat {
 
     /** Transfer ownership to the original material or use its existing synchronous decode. */
     public static Bitmap decodeMaterialFile(String path) {
+        if (!isProjectionTexture(path)) {
+            return BitmapFactory.decodeFile(path);
+        }
+        String bundlePrefix = path.substring(0, path.length() - 5);
         Bitmap bitmap;
+        boolean published;
+        Object revision;
         synchronized (PREPARED_LOCK) {
-            bitmap = PREPARED_FOLDER_LAYERS.remove(path);
+            revision = PUBLISHED_REVISIONS.get(bundlePrefix);
+            bitmap = PUBLISHED_LAYERS.remove(path);
+            published = bitmap != null;
+            if (bitmap == null) bitmap = PREPARED_FOLDER_LAYERS.remove(path);
             if (bitmap == null && TRACE_STATE && !PREPARED_FOLDER_LAYERS.isEmpty()
                     && isProjectionTexture(path))
                 Log.d(TAG, "FOLDER_LAYER_MISS " + new File(path).getName());
         }
-        if (bitmap == null) return BitmapFactory.decodeFile(path);
-        if (TRACE_STATE) Log.d(TAG, "FOLDER_LAYER_CONSUMED " + new File(path).getName());
+        if (TRACE_STATE && bitmap != null && !published)
+            Log.d(TAG, "FOLDER_LAYER_CONSUMED " + new File(path).getName());
+        boolean trace = android.os.Build.VERSION.SDK_INT >= 29 ? Trace.isEnabled() : TRACE_STATE;
+        if (trace) Trace.beginSection(bitmap == null ? "ProjectionDecode"
+                : published ? "ProjectionPublishedHit" : "ProjectionFolderHit");
+        try {
+            if (bitmap == null) bitmap = BitmapFactory.decodeFile(path);
+        } finally {
+            if (trace) Trace.endSection();
+        }
+        synchronized (PREPARED_LOCK) {
+            // A rewrite during decoding cannot make that read current.
+            if (bitmap != null && revision != null
+                    && revision == PUBLISHED_REVISIONS.get(bundlePrefix)) {
+                LOADED_REVISIONS.put(path, revision);
+            } else {
+                LOADED_REVISIONS.remove(path);
+            }
+        }
         return bitmap;
+    }
+
+    private static void publishLayers(File directory, String key, Bitmap[] layers) {
+        synchronized (PREPARED_LOCK) {
+            String prefix = new File(directory, key).getAbsolutePath() + '_';
+            PUBLISHED_REVISIONS.put(prefix, new Object());
+            if (layers == null) return;
+            for (int i = 0; i < layers.length; i++) {
+                String path = prefix + (i + 1) + ".png";
+                Bitmap old = PUBLISHED_LAYERS.put(path, layers[i]);
+                if (old != null) old.recycle();
+            }
+            Iterator<Bitmap> entries = PUBLISHED_LAYERS.values().iterator();
+            while (PUBLISHED_LAYERS.size() > MAX_PUBLISHED_LAYERS) {
+                entries.next().recycle();
+                entries.remove();
+            }
+        }
+    }
+
+    private static boolean hasLoadedPublishedLayer(String prefix, String path) {
+        synchronized (PREPARED_LOCK) {
+            Object revision = PUBLISHED_REVISIONS.get(prefix);
+            return revision != null && revision == LOADED_REVISIONS.get(path);
+        }
     }
 
     private static long clearPreparedFolderLayers() {
@@ -267,6 +332,20 @@ public final class IconIlluminationCompat {
 
     private static void invalidatePreparedFolderLayers(String keyPrefix) {
         synchronized (PREPARED_LOCK) {
+            Iterator<String> revisions = PUBLISHED_REVISIONS.keySet().iterator();
+            while (revisions.hasNext()) {
+                String path = revisions.next();
+                if (path.startsWith(keyPrefix, path.lastIndexOf('/') + 1)) revisions.remove();
+            }
+            Iterator<Map.Entry<String, Bitmap>> published = PUBLISHED_LAYERS.entrySet().iterator();
+            while (published.hasNext()) {
+                Map.Entry<String, Bitmap> layer = published.next();
+                String path = layer.getKey();
+                if (path.startsWith(keyPrefix, path.lastIndexOf('/') + 1)) {
+                    layer.getValue().recycle();
+                    published.remove();
+                }
+            }
             for (String path : preparedPaths) {
                 if (path != null && new File(path).getName().startsWith(keyPrefix)) {
                     clearPreparedFolderLayers();
@@ -370,6 +449,8 @@ public final class IconIlluminationCompat {
                         boolean replaced = false;
                         for (int layer = 1; layer <= SIGMAS.length; layer++) {
                             String path = prefix + layer + ".png";
+                            // The scene may have preloaded the completed PNG before this event ran.
+                            if (hasLoadedPublishedLayer(prefix, path)) continue;
                             if (lookup.invoke(textures, path) != null) {
                                 release.invoke(textures, path);
                                 replaced = true;
@@ -814,6 +895,10 @@ public final class IconIlluminationCompat {
         }
         invalidatePreparedFolderLayers(key + '_');
         boolean replacingLayers = new File(directory, key + "_1.png").isFile();
+        boolean refresh = (fromQueue || replacingLayers) && !"com.smartisan.folder".equals(key);
+        Bitmap[] published = refresh && Thread.currentThread() != rendererThread
+                && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()
+                ? new Bitmap[SIGMAS.length] : null;
         WRITING_MASKS.add(key);
         READY_MASKS.remove(key); BROKEN_MASKS.add(key);
         try {
@@ -854,6 +939,13 @@ public final class IconIlluminationCompat {
                     }
                     lengths[layer] = destination.length(); crc[layer] = checksum.getValue();
                     times[layer] = destination.lastModified();
+                    if (published != null) {
+                        // Matches the indexed PNG palette: black RGB, with Alpha from tRNS.
+                        for (int i = 0; i < pixels.length; i++) {
+                            pixels[i] = (blurred[i] & 0xff) << 24;
+                        }
+                        published[layer] = Bitmap.createBitmap(pixels, 256, 256, Bitmap.Config.ARGB_8888);
+                    }
                 } finally {
                     if (temporary.exists()) temporary.delete();
                 }
@@ -868,9 +960,12 @@ public final class IconIlluminationCompat {
                     Log.w(TAG, "PROJECTION_INDEX_WRITE_FAILED key=" + key, error);
                 }
             }
+            publishLayers(directory, key, published);
+            published = null;
             BROKEN_MASKS.remove(key); READY_MASKS.put(key, Boolean.TRUE);
+            WRITING_MASKS.remove(key);
             // The folder's shared projection is refreshed by its original compositor.
-            if ((fromQueue || replacingLayers) && !"com.smartisan.folder".equals(key)) {
+            if (refresh) {
                 refreshProjectionTextures(directory, key, fromQueue);
             }
             Log.i(TAG, "ORIGINAL_PROJECTION_MASK_READY key=" + key + " layers=8 alphaCutoff=0");
@@ -879,6 +974,9 @@ public final class IconIlluminationCompat {
             Log.e(TAG, "PROJECTION_MASK_WRITE_FAILED key=" + key, error);
             return false;
         }
-        } finally { WRITING_MASKS.remove(key); }
+        } finally {
+            if (published != null) for (Bitmap layer : published) if (layer != null) layer.recycle();
+            WRITING_MASKS.remove(key);
+        }
     }
 }

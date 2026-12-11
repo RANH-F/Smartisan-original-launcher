@@ -18,6 +18,9 @@ def main():
         'private static ThemeListState loadThemeListState(',
         'private static List<ThemeEntry> themeEntriesFor(',
         'private static void stopThemePagePolling()', 'private static void pauseThemePagePolling()']]
+    adapter_source=source[source.index('private static final class ThemePreviewAdapter'): ]
+    adapter_methods='\n'.join(block(adapter_source, sig) for sig in (
+        'public int getCount()', 'ThemeEntry entryAt(int position)'))
     start=source.index('    private static void startThemePagePolling(')
     end=source.index('    private static void stopThemePagePolling()',start)
     methods.append(source[start:end])
@@ -57,7 +60,16 @@ public class ThemeStateProbe {
  static final ThemeEntry[] LOCAL_THEMES={new ThemeEntry("base","base")};
  static final ThemeEntry[] ONLINE_THEMES={new ThemeEntry("a","a"),new ThemeEntry("b","b"),new ThemeEntry("c","c")};
  static class ThemeEntry {final String id,pkg;ThemeEntry(String i,String p){id=i;pkg=p;}}
- static class ThemePreviewAdapter {int applied; ThemeListState state; void applyState(ThemeListState s){applied++;state=s;}}
+ static class ThemePreviewAdapter {
+  int applied; ThemeListState state; List<ThemeEntry> entries;
+  void applyState(ThemeListState s){applied++;state=s;}
+  // PRODUCTION_ADAPTER_METHODS
+ }
+ static class LauncherSettingBridge {
+  static final String KEY_FILL_THEME_GRID="launcher_theme_auto_fallback";
+  static Boolean fillGrid;
+  static boolean readBool(Context c, String key, boolean def) {return fillGrid==null ? def : fillGrid;}
+ }
  static String currentTheme(Context c){return theme;}
  static boolean packageInstalled(Context c,String p){queries++;return packages.contains(p);}
  static int[] getDownloadProgress(Context c,long id){downloads++;return progress.get(id);}
@@ -112,10 +124,27 @@ public class ThemeStateProbe {
   stopThemePagePolling();activity.finishing=false;
   packages.clear();progress.put(1L,new int[]{16,20,100});state=loadThemeListState(context);
   check(!state.hasActiveDownload&&state.downloads.get("b")[0]==16,"failed download lost status");
+  ThemePreviewAdapter grid = new ThemePreviewAdapter();
+  grid.state = loadThemeListState(context);
+  grid.entries = Arrays.asList(LOCAL_THEMES[0], ONLINE_THEMES[0], ONLINE_THEMES[1]);
+  check(grid.getCount()==4 && grid.entryAt(3)==grid.entries.get(0),"odd list did not duplicate the first card");
+  grid.entries = Arrays.asList(ONLINE_THEMES[0], ONLINE_THEMES[1], ONLINE_THEMES[2]);
+  check(grid.getCount()==4 && grid.entryAt(3)==ONLINE_THEMES[0],"online list duplicated the wrong card");
+  LauncherSettingBridge.fillGrid = false;
+  grid.state = loadThemeListState(context);
+  check(grid.getCount()==3 && grid.entryAt(3)==null,"disabled option still adds a card");
+  check(grid.entryAt(0)==ONLINE_THEMES[0] && grid.entryAt(2)==ONLINE_THEMES[2],"actual cards changed");
+  LauncherSettingBridge.fillGrid = true;
+  grid.state = loadThemeListState(context);
+  grid.entries = Arrays.asList(LOCAL_THEMES[0], ONLINE_THEMES[0]);
+  check(grid.getCount()==2 && grid.entryAt(2)==null,"even list was padded");
+  grid.entries = Collections.emptyList();
+  check(grid.getCount()==0 && grid.entryAt(0)==null,"empty list produced a card");
   System.out.println("PASS THEME_STATE checks="+checks);
  }
 }'''
-    fixtures['ThemeStateProbe.java']=harness.replace('// PRODUCTION_METHODS','\n'.join(methods))
+    fixtures['ThemeStateProbe.java']=harness.replace('// PRODUCTION_METHODS','\n'.join(methods)).replace(
+        '// PRODUCTION_ADAPTER_METHODS', adapter_methods)
     files=[]
     for name,text in fixtures.items():
         file=src/name;file.parent.mkdir(parents=True,exist_ok=True);file.write_text(text,'utf-8');files.append(file)

@@ -1641,7 +1641,11 @@
     .line 59
     sget-boolean v2, Lcom/smartisanos/launcher/data/Constants;->SHOW_APP_NAME:Z
 
-    if-nez v2, :cond_9
+    if-eqz v2, :hide_dock_labels_cond_9
+    invoke-static {}, Lcom/smartisanos/launcher/theme/LauncherSettingBridge;->hideDockLabels()Z
+    move-result v2
+    if-eqz v2, :cond_9
+    :hide_dock_labels_cond_9
 
     .line 60
     iget p5, v1, Lcom/smartisanos/launcher/data/LayoutProperty;->dock_cells_offset_y_without_app_name:F
@@ -1729,7 +1733,11 @@
     .line 122
     sget-boolean v2, Lcom/smartisanos/launcher/data/Constants;->SHOW_APP_NAME:Z
 
-    if-nez v2, :cond_1
+    if-eqz v2, :hide_dock_labels_cond_1
+    invoke-static {}, Lcom/smartisanos/launcher/theme/LauncherSettingBridge;->hideDockLabels()Z
+    move-result v2
+    if-eqz v2, :cond_1
+    :hide_dock_labels_cond_1
 
     .line 123
     iget v1, p0, Lcom/smartisanos/launcher/data/LayoutProperty;->dock_cells_offset_y_without_app_name:F

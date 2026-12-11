@@ -6101,7 +6101,7 @@
 .end method
 
 .method public a(Lcom/smartisanos/launcher/view/a/g;ZLjava/lang/Runnable;)V
-    .locals 8
+    .locals 9
 
     .line 17
     sget-boolean v0, Lcom/smartisanos/launcher/data/Constants;->ENABLE_LARGE_SCREEN_MODE:Z
@@ -6411,6 +6411,24 @@
 
     .line 56
     :cond_8
+    # The press highlights the fixed Dock slot. Only the cell content has a vertical offset.
+    const/4 v8, 0x0
+    invoke-virtual {p1}, Lcom/smartisanos/launcher/view/a/g;->Dl()I
+    move-result v7
+    invoke-static {v7}, Lcom/smartisanos/launcher/data/Constants;->isSinglePageMode(I)Z
+    move-result v7
+    if-eqz v7, :dock_click_shadow_offset_ready
+
+    iget v8, p2, Lcom/smartisanos/launcher/data/LayoutProperty;->dock_cells_offset_y:F
+    sget-boolean v7, Lcom/smartisanos/launcher/data/Constants;->SHOW_APP_NAME:Z
+    if-eqz v7, :dock_click_shadow_without_labels
+    invoke-static {}, Lcom/smartisanos/launcher/theme/LauncherSettingBridge;->hideDockLabels()Z
+    move-result v7
+    if-eqz v7, :dock_click_shadow_offset_ready
+    :dock_click_shadow_without_labels
+    iget v8, p2, Lcom/smartisanos/launcher/data/LayoutProperty;->dock_cells_offset_y_without_app_name:F
+
+    :dock_click_shadow_offset_ready
     iget-object p2, p0, Lcom/smartisanos/launcher/view/Eb;->wx:Lcom/smartisanos/smengine/F;
 
     invoke-static {v2, v3}, Lcom/smartisanos/launcher/pb;->f(Ljava/lang/String;Z)Ljava/lang/String;
@@ -6443,6 +6461,7 @@
 
     iget p2, p2, Lcom/smartisanos/smengine/a/j;->y:F
 
+    sub-float/2addr p2, v8
     invoke-virtual {p1, v0, p2, v5}, Lcom/smartisanos/smengine/SceneNode;->setTranslate(FFF)V
 
     goto :goto_1
@@ -10989,7 +11008,7 @@
     if-nez v3, :cond_23
 
     .line 118
-    invoke-static {v13}, Landroid/graphics/BitmapFactory;->decodeFile(Ljava/lang/String;)Landroid/graphics/Bitmap;
+    invoke-static {v13}, Lcom/smartisanos/launcher/theme/IconIlluminationCompat;->decodeMaterialFile(Ljava/lang/String;)Landroid/graphics/Bitmap;
 
     move-result-object v3
 

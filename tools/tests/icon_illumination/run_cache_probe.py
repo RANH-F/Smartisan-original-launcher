@@ -31,11 +31,23 @@ def main():
     }.items():
         file=out/'src'/P/(name+'.java');file.parent.mkdir(parents=True,exist_ok=True)
         file.write_text('package com.smartisanos.launcher.theme;public class '+name+'{'+source+'}',encoding='utf-8');files.append(file)
+    repository=out/'src/com/smartisanos/home/settings/icons/IconPreviewRepository.java'
+    repository.parent.mkdir(parents=True,exist_ok=True)
+    repository.write_text('''package com.smartisanos.home.settings.icons;
+public final class IconPreviewRepository {
+    public static IconPreviewRepository get(android.content.Context context) {
+        throw new AssertionError("Cache probe does not enqueue production repository work");
+    }
+    public boolean scheduleProjectionRecovery(Runnable work) { return false; }
+    public void schedulePersistence(Runnable work) {}
+}''',encoding='utf-8')
+    files.append(repository)
     owner=ROOT/'launcher/tools/java'/P/'IconIlluminationCompat.java'
     if args.baseline:
         owner=out/'src'/P/'IconIlluminationCompat.java'
         owner.write_bytes(subprocess.check_output(['git','show','HEAD:launcher/tools/java/'+P+'IconIlluminationCompat.java'],cwd=ROOT))
-    files += [owner,ROOT/'launcher/tools/java'/P/'IconProjectionBlur.java',Path(__file__).with_name('ProjectionCacheProbe.java')]
+    files += [owner,ROOT/'launcher/tools/java'/P/'IconProjectionBlur.java',
+              ROOT/'launcher/tools/java'/P/'ProjectionPng.java',Path(__file__).with_name('ProjectionCacheProbe.java')]
     run([jdk/'bin/javac.exe','-encoding','UTF-8','-source','8','-target','8','-bootclasspath',sdk/'platforms/android-30/android.jar','-d',classes,*files],'compile.log')
     run([jdk/'bin/jar.exe','cf',out/'probe.jar','-C',classes,'.']);os.environ['JAVA_HOME']=str(jdk)
     run([sdk/'build-tools/36.0.0/d8.bat','--min-api','26','--output',dex,out/'probe.jar'],'dex.log')

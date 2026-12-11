@@ -11359,12 +11359,15 @@ public final class MaintainedLauncherSettingsHost {
         final java.util.HashSet<String> installed = new java.util.HashSet<String>();
         final java.util.HashMap<String, int[]> downloads = new java.util.HashMap<String, int[]>();
         String currentThemeId;
+        boolean fillThemeGrid;
         boolean hasActiveDownload;
     }
 
     private static ThemeListState loadThemeListState(Context context) {
         ThemeListState state = new ThemeListState();
         state.currentThemeId = currentTheme(context);
+        state.fillThemeGrid = LauncherSettingBridge.readBool(
+                context, LauncherSettingBridge.KEY_FILL_THEME_GRID, true);
         SharedPreferences downloads = context.getSharedPreferences(THEME_DOWNLOAD_PREFS, Context.MODE_PRIVATE);
         for (ThemeEntry entry : LOCAL_THEMES) state.installed.add(entry.pkg);
         for (ThemeEntry entry : ONLINE_THEMES) {
@@ -16389,6 +16392,10 @@ public final class MaintainedLauncherSettingsHost {
             bindBackTitle(activity, resources, root, "view_title",
                     getString(resources, "obsession_header_title", "OCD Settings"), "OCD_OPTIONS", backToMainAction(activity));
             bindSwitch(activity, resources, root, "item_id_hide_lable", "launcher_hide_lable", false);
+            bindDesktopPreferenceSwitch(activity, resources, root, "item_id_hide_dock_labels",
+                    LauncherSettingBridge.KEY_HIDE_DOCK_LABELS, false, true);
+            bindDesktopPreferenceSwitch(activity, resources, root, "item_id_theme_auto_fallback",
+                    LauncherSettingBridge.KEY_FILL_THEME_GRID, true, false);
             bindSwitch(activity, resources, root, "item_id_hide_navigation_bar", "launcher_hide_navigation_bar", false);
             bindBadgeVisibilitySwitch(activity, resources, root);
             bindBadgeSwipeCleanSwitch(activity, resources, root);
@@ -16427,6 +16434,26 @@ public final class MaintainedLauncherSettingsHost {
         } catch (Throwable t) {
             showInfoDialog(activity, "OCD Settings", "Unable to open OCD settings");
         }
+    }
+
+    private static void bindDesktopPreferenceSwitch(final Activity activity, Resources resources,
+            View root, String idName, final String key, boolean defaultValue, final boolean reload) {
+        View view = find(resources, root, idName);
+        if (!(view instanceof SettingItemSwitch)) return;
+        final SettingItemSwitch item = (SettingItemSwitch) view;
+        final SharedPreferences prefs = activity.getSharedPreferences("launcher_settings", Context.MODE_PRIVATE);
+        item.setChecked(prefs.getBoolean(key, defaultValue));
+        bindSwitchControlOnly(item, new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                boolean enabled = !item.isChecked();
+                if (!prefs.edit().putBoolean(key, enabled).commit()) return;
+                if (reload && !LauncherColdReloadCoordinator.beginDockLabelReload(activity)) {
+                    prefs.edit().putBoolean(key, !enabled).commit();
+                    return;
+                }
+                item.setCheckedAnimated(enabled);
+            }
+        });
     }
 
     private static void applyLauncherNetworkSetting(Activity activity, SettingItemSwitch item, boolean enabled) {
@@ -20284,7 +20311,8 @@ public final class MaintainedLauncherSettingsHost {
         }
 
         public int getCount() {
-            return entries.size() + (entries.size() & 1);
+            int size = entries.size();
+            return state.fillThemeGrid ? size + (size & 1) : size;
         }
 
         public Object getItem(int position) {

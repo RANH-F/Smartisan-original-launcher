@@ -12538,8 +12538,20 @@
 .end method
 
 .method public ib(I)Z
-    .locals 0
+    .locals 1
 
+    # Bit 0x10 controls the ordinary application title.
+    const/16 v0, 0x10
+    if-ne p1, v0, :original_visibility
+    iget-boolean v0, p0, Lcom/smartisanos/launcher/view/a/g;->HH:Z
+    if-nez v0, :original_visibility
+    invoke-static {}, Lcom/smartisanos/launcher/theme/LauncherSettingBridge;->hideDockLabels()Z
+    move-result v0
+    if-eqz v0, :original_visibility
+    const/4 v0, 0x0
+    return v0
+
+    :original_visibility
     .line 1
     iget p0, p0, Lcom/smartisanos/launcher/view/a/g;->VH:I
 

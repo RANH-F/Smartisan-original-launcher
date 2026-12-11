@@ -95,6 +95,8 @@ public final class PreferenceBackupCodec {
             "status_bar_auto_enabled",
             "status_bar_extra_dp",
             "dock_extra_dp",
+            "launcher_hide_dock_labels",
+            "launcher_theme_auto_fallback",
             "launcher_unlock_animation_enabled",
             "dock_slide_reverse_enabled",
             // Icon source / pack (no permission gate; missing pack falls back gracefully)
@@ -229,6 +231,8 @@ public final class PreferenceBackupCodec {
             if (!complete.containsKey("status_bar_auto_enabled")) complete.put("status_bar_auto_enabled", true);
             if (!complete.containsKey("status_bar_extra_dp")) complete.put("status_bar_extra_dp", 0);
             if (!complete.containsKey("dock_extra_dp")) complete.put("dock_extra_dp", 0);
+            if (!complete.containsKey("launcher_hide_dock_labels")) complete.put("launcher_hide_dock_labels", false);
+            if (!complete.containsKey("launcher_theme_auto_fallback")) complete.put("launcher_theme_auto_fallback", true);
             return complete;
         }
         if ("com.smartisanos.launcher_prefs".equals(file)) {
