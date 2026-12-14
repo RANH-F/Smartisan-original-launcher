@@ -125,6 +125,13 @@
     .line 6
     iget-object v5, p0, Lcom/smartisanos/launcher/a/N;->Mj:Landroid/content/Intent;
 
+    iget v4, p0, Lcom/smartisanos/launcher/a/N;->Nj:I
+    iget v6, p0, Lcom/smartisanos/launcher/a/N;->Oj:I
+    invoke-static {v5, v2, v4, v6}, Lcom/smartisan/onestep/fusion/LauncherFusionHook;->openDesktopApp(Landroid/content/Intent;III)Z
+    move-result v6
+    if-nez v6, :goto_0
+    const/4 v4, -0x1
+
     invoke-static {v0, v5, v3, v2}, Lcom/smartisanos/launcher/theme/MaintainedLauncherSettingsHost;->startActivityForUser(Landroid/content/Context;Landroid/content/Intent;Landroid/os/Bundle;I)V
 
     goto :goto_0

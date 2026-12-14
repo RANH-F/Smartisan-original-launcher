@@ -465,12 +465,21 @@ if exist "%ROOT%launcher\tools\java" (
   mkdir "%BUILD_SCRATCH%\classes"
   mkdir "%BUILD_SCRATCH%\dex"
 
-  dir /s /b "%ROOT%launcher\tools\java\*.java" > "%BUILD_SCRATCH%\java_sources.txt"
+  dir /s /b "%ROOT%launcher\tools\java\*.java" | findstr /v /i "\\com\\smartisan\\onestep\\fusion\\" > "%BUILD_SCRATCH%\java_sources.txt"
 
   javac -encoding UTF-8 -source 1.8 -target 1.8 -bootclasspath "%ANDROID_JAR%" -classpath "%ANDROID_JAR%;%OUT_DIR%\launcher-unsigned.apk" -d "%BUILD_SCRATCH%\classes" @"%BUILD_SCRATCH%\java_sources.txt"
   if errorlevel 1 (
     echo FAIL: javac migrated settings host failed.
     exit /b 1
+  )
+
+  if exist "%ROOT%launcher\tools\java\com\smartisan\onestep\fusion" (
+    dir /s /b "%ROOT%launcher\tools\java\com\smartisan\onestep\fusion\*.java" > "%BUILD_SCRATCH%\onestep_sources.txt"
+    javac -encoding UTF-8 -source 1.8 -target 1.8 -classpath "%ANDROID_JAR%;%BUILD_SCRATCH%\classes;%OUT_DIR%\launcher-unsigned.apk" -d "%BUILD_SCRATCH%\classes" @"%BUILD_SCRATCH%\onestep_sources.txt"
+    if errorlevel 1 (
+      echo FAIL: javac OneStep fusion bridge failed.
+      exit /b 1
+    )
   )
 
   pushd "%BUILD_SCRATCH%\classes"
@@ -482,7 +491,7 @@ if exist "%ROOT%launcher\tools\java" (
   )
   popd
 
-  call "%D8%" --min-api 23 --classpath "%ANDROID_JAR%" --output "%BUILD_SCRATCH%\dex" "%BUILD_SCRATCH%\helpers.jar"
+  call "%D8%" --min-api 23 --lib "%ANDROID_JAR%" --output "%BUILD_SCRATCH%\dex" "%BUILD_SCRATCH%\helpers.jar"
   if errorlevel 1 (
     echo FAIL: d8 migrated settings host failed.
     exit /b 1

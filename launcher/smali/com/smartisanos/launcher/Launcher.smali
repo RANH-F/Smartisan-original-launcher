@@ -228,6 +228,8 @@
 
     invoke-static {p0}, Lcom/smartisanos/launcher/theme/MaintainedLauncherSettingsHost;->scheduleLauncherPostFirstFrameTasks(Landroid/app/Activity;)V
 
+    invoke-static {p0}, Lcom/smartisan/onestep/fusion/LauncherFusionHook;->install(Landroid/app/Activity;)V
+
     return-void
 .end method
 
@@ -278,6 +280,16 @@
     invoke-super {p0, p1}, Landroid/app/Activity;->onNewIntent(Landroid/content/Intent;)V
 
     invoke-virtual {p0, p1}, Landroid/app/Activity;->setIntent(Landroid/content/Intent;)V
+
+    invoke-static {p1}, Lcom/smartisan/onestep/fusion/LauncherFusionHook;->consumeHomeIntent(Landroid/content/Intent;)Z
+
+    move-result v0
+
+    if-eqz v0, :onestep_home_passthrough
+
+    return-void
+
+    :onestep_home_passthrough
 
     invoke-static {p0, p1}, Lcom/smartisanos/launcher/gesture/LauncherHomeCompat;->onHomeIntent(Landroid/app/Activity;Landroid/content/Intent;)V
 

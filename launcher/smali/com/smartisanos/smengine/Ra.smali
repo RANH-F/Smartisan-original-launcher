@@ -28,6 +28,8 @@
 
 
 # instance fields
+.field overviewShadowPending:Z
+
 .field private AU:Lcom/smartisanos/smengine/m;
 
 .field private BU:Lcom/smartisanos/smengine/b/i;
@@ -1438,6 +1440,23 @@
     div-float v1, p1, v1
 
     invoke-virtual {v0, v1}, Lcom/smartisanos/smengine/b/i;->ea(F)V
+
+    # Resolve after input and tween updates, including cancellation and rapid reversals.
+    iget-boolean v0, p0, Lcom/smartisanos/smengine/Ra;->overviewShadowPending:Z
+    if-eqz v0, :overview_shadow_done
+    if-eqz v3, :overview_shadow_done
+    invoke-virtual {v3}, Lcom/smartisanos/launcher/view/Eb;->Gh()Lcom/smartisanos/launcher/view/b/fa;
+    move-result-object v0
+    invoke-static {v0}, Lcom/smartisanos/smengine/Qa;->overviewMoving(Lcom/smartisanos/launcher/view/b/fa;)Z
+    move-result v0
+    if-nez v0, :overview_shadow_done
+    iput-boolean v0, p0, Lcom/smartisanos/smengine/Ra;->overviewShadowPending:Z
+    iget-object v0, p0, Lcom/smartisanos/smengine/Ra;->vU:Lcom/smartisanos/smengine/Q;
+    invoke-virtual {v0}, Lcom/smartisanos/smengine/Q;->getRootNode()Lcom/smartisanos/smengine/SceneNode;
+    move-result-object v0
+    if-eqz v0, :overview_shadow_done
+    invoke-virtual {v0}, Lcom/smartisanos/smengine/SceneNode;->forceUpdateNeedDisplay()V
+    :overview_shadow_done
 
     .line 9
     iget-object v0, p0, Lcom/smartisanos/smengine/Ra;->vU:Lcom/smartisanos/smengine/Q;

@@ -1600,6 +1600,12 @@ public final class MaintainedLauncherSettingsHost {
                 showOcdOptionsPage(activity);
             }
         });
+        try {
+            Class.forName("com.smartisan.onestep.fusion.LauncherFusionHook")
+                    .getMethod("attachSettingsSwitchTo", View.class)
+                    .invoke(null, root);
+        } catch (Throwable ignored) {
+        }
         click(activity, resources, root, "item_id_status_bar_compat", new View.OnClickListener() {
             public void onClick(View v) {
                 showStatusBarSettingsPage(activity);

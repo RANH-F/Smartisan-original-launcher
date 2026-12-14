@@ -165,6 +165,9 @@
 
     iget-object v3, v0, Lcom/smartisanos/launcher/data/ItemInfo;->title:Ljava/lang/String;
 
+    invoke-static {v1, v2, v3}, Lcom/smartisan/onestep/fusion/LauncherFusionHook;->desktopLabel(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v3
+
     invoke-static {v1, v2, v3}, Lcom/smartisanos/launcher/theme/MaintainedLauncherSettingsHost;->localizedDesktopSettingsItemLabel(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
@@ -546,6 +549,9 @@
 
     .line 64
     iput-object v6, v0, Lcom/smartisanos/launcher/data/ItemInfo;->componentName:Ljava/lang/String;
+
+    invoke-static {v5, v6, v4}, Lcom/smartisan/onestep/fusion/LauncherFusionHook;->desktopLabel(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v4
 
     invoke-static {v5, v6, v4}, Lcom/smartisanos/launcher/theme/MaintainedLauncherSettingsHost;->localizedDesktopSettingsItemLabel(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 

@@ -19,6 +19,26 @@
 
 ## 近期记录
 
+### 2026-12-14
+
+#### 一步桥接壳 `codeCacheDir` 私有只读副本加载（修复更新一步偶发挤掉桌面与重置默认桌面）
+- **修改**：`launcher/tools/java/com/smartisan/onestep/fusion/LauncherFusionHook.java` 新增 `stageApkSnapshot()`，在 `PathClassLoader` 加载前先将已验签的一步 `base.apk` 原子拷贝到桌面自有只读 `codeCacheDir/onestep_bridge/runtime_<vc>_<ts>.apk`（`setReadOnly()` 符合 Android 14+ DCL 规范，兼容 Android 11–17），并保留上一代快照防止卸载期 `SIGBUS`；同时对 `PACKAGE_REPLACED` 热重载增加 `350ms` 安全延迟。
+- **验证**：`build.bat` 全量编译与签名通过，产物 `build/launcher-signed.apk`（SHA-256 `87B9833C5BB8E9B1E350FA1EF30B0D6BD8F79F3D26EEA45E0E7528A7D857FEB7`）。
+- **剩余**：需在真机覆盖安装后配合一步 OTA 更新回归验证零闪退、零默认桌面重置。
+
+#### 一步融合层彻底解耦为永久极简动态加载桥接壳
+
+- **修改**：将 `launcher/tools/java/com/smartisan/onestep/fusion/` 精简为**唯一 1 个永久桥接文件 `LauncherFusionHook.java`**（移除 `FusionMenu.java`、`FusionOptions.java`、`FusionTrust.java`），完整舞台运行时 `OneStepStageRuntime` 收回 `Smartisan-OneStep` APK。桌面启动时校验一步 APK 证书 SHA-256（`9bc454f4...`）后通过只读 `PathClassLoader` 动态加载并监听一步安装/更新广播实现无重启热重载；后续一步所有功能与 UI 迭代均不再需要更新锤子桌面。
+- **验证**：`build.bat` 标准全量构建与 16 KiB 对齐签名通过，产物 `build/launcher-signed.apk`（SHA-256 `6521E6D1C1E3FDC91D06DA8A602A137DD70B57C4769CF3AB0995839758CAD1EE`，签名证书 `414a7363...66fa`）；Android 14 `user` 模拟器验证冷启动动态加载与不重启桌面覆盖更新一步热重载全部零崩溃通过（`OneStepBridge: Hot-reloaded OneStepStageRuntime after companion update`，`LEAKED_DISPLAYS=0`）。MEMORY.md 未改。
+
+### 2026-12-13
+
+#### 接入 Smartisan OneStep 一步融合桥接与桌面设置开关
+
+- **修改**：将 `Smartisan-OneStep` 融合层 4 个隔离 Java 类（`LauncherFusionHook.java`、`FusionTrust.java`、`FusionOptions.java`、`FusionMenu.java`）同步至 `launcher/tools/java/com/smartisan/onestep/fusion/`，默认关闭且仅在 API 30+ 且用户于「桌面设置 → 一步」手动开启并安装同信任签名（`9bc454f4...0503`）配套应用时生效，未开启时不增加后台常驻开销。在 1.6.2 基线接入 4 处最小 Smali Hook：`Launcher.smali`（`onCreate` 安装 Hook、`onNewIntent` 在一步主窗存在应用时经 `consumeHomeIntent` 拦截误滚回首页）、`a/N.smali`（一步内桌面图标启动与点击「一步」直启主窗）、`data/ItemInfo.smali`（旧库「一步」图标名升级）；保留既有暂存的 `smengine/Qa.smali`、`Ra.smali` 未动。更新 `build.bat`，在保持既有设置宿主 `javac -bootclasspath` 编译参数不变的前提下，将 `com/smartisan/onestep/fusion/` 独立编译并打入同一 `classes2.dex`，并将 `d8` 参数 `--classpath "%ANDROID_JAR%"` 修正为 `--lib "%ANDROID_JAR%"`，避免 `d8 --min-api 23` 对 `ActivityLifecycleCallbacks` 默认方法误生成不存在的 `$-CC` 脱糖调用。
+- **验证**：`build.bat` 标准全量构建通过（图标源审计、1.6.2 维护设置资源、QuickSearch 资源、apktool、`classes2.dex`、16 KiB zipalign 与正式签名）。同步 `FusionOptions.java` 的三次贝塞尔圆弧指示条与可调弧度参数后，最新产物 `build/launcher-signed.apk`（SHA-256 `C50ADB5EC7C5F18215DE7ABE9157FE9111832E3DED18E62BFB7C6EF132ABE6A2`，签名证书 `414a7363...66fa`）已在 X200s（Android 17）验证桌面零闪退启动及「桌面设置 → 强迫症选项」下方固定显示「一步」开关。
+- **剩余**：1.6.2 新开关与一步主副窗联合操作待真机交互复核。MEMORY.md 未改。
+
 ### 2026-12-11
 
 #### 1.6.2 版本与更新摘要
