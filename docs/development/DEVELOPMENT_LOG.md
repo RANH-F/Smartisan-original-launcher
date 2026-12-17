@@ -1,6 +1,6 @@
 # 开发与修复记录
 
-当前本地版本为 **1.6.2 / versionCode 51**。最近一次线上发布记录为 **1.6.0-T / 47**。
+当前本地版本为 **1.6.41 / versionCode 54**。最近一次线上发布记录为 **1.6.0-T / 47**。
 
 ## 当前状态
 
@@ -18,6 +18,47 @@
 完整旧日志与旧专项计划已合并到**一份[历史归档](archive/DEVELOPMENT_HISTORY.md)**，保留原始样本、哈希、失败尝试和旧锚点，停止滚动追加。新证据放对应 `build/` 目录，本页只写结论和入口。构建方法、架构合同只有实际变化时才更新，不再复制每日记录。旧记录中的“下一项”不作为当前施工安排。
 
 ## 近期记录
+
+### 2026-12-17
+
+#### 与 Smartisan Icon 打通相册自定义图标双向同步（`capabilities >= 6`）
+- **修改**：
+  - `launcher/tools/java/com/smartisanos/home/settings/icons/IconHubSource.java`：将 `readOriginal()` 上限提升至 `2 MB` 以兼容 512×512 透明/实底相册 PNG；新增 `isLocalCustomSourceId()`、`lastSyncedLocalChoice()`、`markSyncedLocalChoice()` 与后台推送接口 `setLocalCustomIcon()`（仅在已安装同签名 Smartisan Icon 且 `capabilities >= 6` 时生效，未安装或旧版静默跳过）；切换回图库图标时同步清理 `synced_local.` 记录。
+  - `launcher/tools/java/com/smartisanos/launcher/theme/MaintainedLauncherSettingsHost.java`：桌面从相册保存自定义图标（`REQUEST_PICK_CUSTOM_ICON`）后自动推送 PNG 至 Smartisan Icon（优先使用 ≤400 KB 的 `.original.png`，兜底使用 192px `iconData`）；在图标选择页切回原版图标（`selectOriginal`）时同步清除 IconHub 对应的本机相册自定义记录；`updateIconHubMatches()` 对已与 IconHub 关联的 `MODE_CUSTOM` 项自动感知对端变更（换新相册图时拉取更新，切回图库/恢复默认时切回 `AUTO`），未关联的离线 `MODE_CUSTOM` 与第三方图标包继续保持独立隔离。
+- **验证**：`build.bat` 全量编译（含图标源审计、维护设置资源、`classes2.dex`、zipalign 与正式签名）通过，`aapt2 dump badging` 确认 `versionCode='54' versionName='1.6.41'`，产物 `build/launcher-signed.apk`（`58,235,886 B`，SHA-256 `2019A2B7C8C51463D953648889FC7CCAB8E6AB220E2124B67DE3F3C3275CD5D4`）。
+- **剩余**：需在真机同时安装本包与 Smartisan Icon `v1.2.12+` 实测双端相册换图、替换与恢复默认闭环。
+
+#### 彻底切断一步融合运行时对 `com.smartisan.onestep` 的跨包 `pkgDeps` 依赖（修复更新一步时连带杀桌面回系统桌面）
+- **根因**：此前 `LauncherFusionHook.stageApkSnapshot()` 仅将 `PathClassLoader` 代码加载隔离到 `codeCacheDir/onestep_bridge/runtime_*.apk`，但运行在桌面进程内的 `OneStepStageRuntime` 与 `FusionMenu` 仍通过 `createPackageContext("com.smartisan.onestep", 0)` 与 `getResourcesForApplication("com.smartisan.onestep")` 访问原包，导致 AMS 向桌面进程登记 `ProcessRecord.pkgDeps` 并在更新安装 `Smartisan-OneStep` 时连带 `SIGKILL` 杀掉 `com.smartisanos.launcher` 退回系统桌面。
+- **修改**：
+  - 本仓库 `launcher/tools/java/com/smartisan/onestep/fusion/LauncherFusionHook.java`（及 `Smartisan-OneStep/poc/launcher-fusion/LauncherFusionHook.java` 同步副本）在加载 `OneStepStageRuntime` 后通过可选反射调用 `setCompanionApkPath(snapshotPath)` 注入私有只读快照路径（兼容旧版一步）；
+  - `Smartisan-OneStep/poc/launcher-fusion/OneStepStageRuntime.java` 新增 `setCompanionApkPath()` 与 `loadCompanionResources()`（通过 `PackageManager.getPackageArchiveInfo(snapshotPath, 0)` + `getResourcesForApplication(archive.applicationInfo)` 从私有快照加载并缓存资源，并用 `ContextWrapper` 替代 `createPackageContext` 供 `AnimationUtils.loadAnimation` 加载动画；`uninstall()` 时清缓存）；
+  - `Smartisan-OneStep/poc/launcher-fusion/FusionMenu.java` 改用 `OneStepStageRuntime.loadCompanionResources(host)`。
+- **验证**：本仓库 `build.bat` 全量编译与正式签名通过（`versionCode='54' versionName='1.6.41'`，SHA-256 `84C23BEC87AD4543F1E93F8188D814BB83AD7E68C307D8756F2364F73B1CBCB9`）；在 vivo X200s（`10AG6F1XUR00DD0`）crash 缓冲抓到更新一步 `1.1.59` 后 3 秒 `OneStepStageRuntime$LauncherPanel.styleBars()` 因热重载旧面板 `leftBar == null` 触发的真实主线程 NPE 崩溃栈，在 `Smartisan-OneStep` 中补充 `replies` 的 `installedPanel != this` 守卫、`styleBars()` 空守卫及 `dispose()` 置空 `replies` 并构建 `Smartisan-OneStep-1.1.60.apk`（`versionCode=170`，SHA-256 `e216dfd4419100a86bec81e992c1398c5f6badca26a7663b8750a68c733862f8`）；X200s 连续 2 轮覆盖安装（`1.1.59 -> 1.1.60` 与 `1.1.60 -> 1.1.60`）桌面 PID 始终保持 `26768` 不变、默认桌面保持 `com.smartisanos.launcher`、`OneStepBridge` 热重载 `versionCode=170` 通过、0 新增崩溃；PHN110（ColorOS 17）覆盖安装亦零闪退。
+- **剩余**：X200s 两轮 ADB 覆盖安装已通过；后续可补测手机端安装器覆盖安装与打开一步交互后再覆盖更新的长稳场景。
+
+#### OPPO ColorOS 17 小布助手第三方桌面启动秒退根因定案（已撤回无效 Action 补丁）
+- **根因（反编译 `speechassist_base.apk.1` 实锤）**：ColorOS 17 小布助手（`com.heytap.speechassist`，`vc=130502`）在 `SpeechAssistMainActivity.onCreate() -> q3() -> B6()` 中，通过反射读取 `Activity.mReferrer`（`rd0.a.a(Activity)`）获取真实调用方包名，并经 `DeeplinkRemoteConfig.c("/entrance", "AIChatHomeActivity", mReferrer)` / `k.p()` 严格放行仅限：① 自身、② 系统应用（`ApplicationInfo.flags` 含 `FLAG_SYSTEM | FLAG_UPDATED_SYSTEM_APP`，因此原厂桌面 `com.android.launcher` 与 `adb shell` 可过）、③ OPPO 云端白名单包名。所有第三方桌面（非系统应用）无论传 `ACTION_MAIN` 还是 `heytap.intent.action.NEW_AI_CHAT_HOME_ENTRANCE`，均会被 `B6()` 返回 `false` 并由 `q3()` 主动 `finish()` 秒退。
+- **修改**：确认无法通过更改 Intent Action/Flag 在第三方桌面侧合规绕过该访问控制后，撤回此前在 `MaintainedLauncherSettingsHost.java` 中试验性添加的 `tryOplusSpeechAssistDirectLaunch()`，保持启动链路干净。
+- **结论／建议**：属 OPPO ColorOS 17 小布助手对第三方桌面的系统级准入限制；用户可在锤子桌面下通过系统级入口（长按电源键、语音唤醒「小布小布」、侧边栏／快捷开关）唤起小布助手。
+
+#### 1.6.41（`versionCode 54`）：快捷桌面显示前同步回调一步预缩放（从根源消除一步内首次翻页闪全屏）
+- **修改**：
+  - `launcher/tools/java/com/smartisan/onestep/fusion/LauncherFusionHook.java` 新增 `onQuickDesktopWillShow(PopupWindow)` 桥接方法（对旧版一步或未安装一步零报错兼容）；
+  - `launcher/tools/java/com/smartisanos/launcher/quickdesktop/QuickDesktopController.java` 在 `hostWindow.showAtLocation(...)` 前一行通过缓存反射同步调用 `LauncherFusionHook.onQuickDesktopWillShow(hostWindow)`，让一步在快捷桌面窗口提交 `WindowManager` 前即完成缩放与触摸拦截绑定（未打开一步时零副作用，其他页面无改动）；
+  - 使用 `tools/set_launcher_version.py 1.6.41 54` 同步版本。
+- **验证**：`build.bat` 全量编译与正式签名通过，`aapt2 dump badging` 确认 `versionCode='54' versionName='1.6.41'`，产物 `build/launcher-signed.apk`（`58,231,790 B`，SHA-256 `E517BEF72D183B0739BD99B95A766D521D937ACE7C1A344BC445F7EC547A3A1F`）。
+- **剩余**：真机覆盖安装配合一步 `v1.1.49` 验证首次翻页快捷桌面零闪全屏。
+
+### 2026-12-15
+
+#### 1.6.4（`versionCode 53`）：OTA 下载域名白名单新增 `dl.fangbianmian.fun`
+- **修改**：在 `launcher/tools/java/com/smartisanos/launcher/theme/MaintainedLauncherSettingsHost.java` 中抽离 `isAllowedOtaReleaseUrl()`，同步在版本检测校验（`installable` / `update_release_without_apk`）与下载候选构造（`updateDownloadCandidates`）三处同时放行 `https://icon.fangbianmian.fun/v1/app/releases/` 与 `https://dl.fangbianmian.fun/v1/app/releases/`；使用 `tools/set_launcher_version.py 1.6.4 53` 同步版本。
+- **验证**：`build.bat` 全量编译与正式签名通过，`aapt2 dump badging` 确认 `versionCode='53' versionName='1.6.4'`，产物 `build/launcher-signed.apk`（`58.2 MB`，SHA-256 `101D669CB15E130861B5FC7CDBE0DF7A8A6AAFE7314C8FEA09BE8BB7B6D181F4`）。
+
+#### 1.6.3（`versionCode 52`）：桌面设置新增原生「一步 ›」跳转入口
+- **修改**：在 `launcher/tools/maintained_settings_res/res/layout/setting_main.xml` 中于 `setting_ocd_options` 下方新增原生 `setting_onestep_entry`（与上下条目共用 `@dimen/setting_item_text_left` 与 `@drawable/setting_next`，跨分辨率/全 DPI 0px 对齐），在 `MaintainedLauncherSettingsHost.java` 中按 `com.smartisan.onestep` 是否安装自动显隐并点击跳转 `ShizukuFusionActivity`；使用 `tools/set_launcher_version.py 1.6.3 52` 同步版本。
+- **验证**：`build.bat` 全量编译、图标源审计、维护设置资源打包与正式签名通过，产物 `build/launcher-signed.apk`（`versionCode=52`，`versionName=1.6.3`，SHA-256 `C04F6F2067CD747E3D4FD51B914C665E7CFA4C13AD68FC5E6DECBD75FD71081E`）。
 
 ### 2026-12-14
 

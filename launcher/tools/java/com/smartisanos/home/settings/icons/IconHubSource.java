@@ -118,6 +118,10 @@ public final class IconHubSource {
                 && !".".equals(sourceId) && !sourceId.contains("..");
     }
 
+    public static boolean isLocalCustomSourceId(String sourceId) {
+        return sourceId != null && sourceId.startsWith("local-") && isValidSourceId(sourceId);
+    }
+
     public static String pickedSource(Intent result, String pkg, String component) {
         if (result == null || result.getIntExtra(EXTRA + "PROTOCOL", 0) != 1
                 || !pkg.equals(result.getStringExtra(EXTRA + "PACKAGE"))
@@ -213,7 +217,7 @@ public final class IconHubSource {
         }
     }
 
-    static byte[] readOriginal(Context context, String sourceId) throws IOException {
+    public static byte[] readOriginal(Context context, String sourceId) throws IOException {
         if (!isAvailable(context)) return null;
         Uri uri = ROOT.buildUpon().appendPath("original").appendPath(sourceId).build();
         ContentProviderClient client = context.getContentResolver().acquireUnstableContentProviderClient(ROOT);
@@ -225,7 +229,7 @@ public final class IconHubSource {
                 byte[] buffer = new byte[8192];
                 int count;
                 while ((count = stream.read(buffer)) != -1) {
-                    if (bytes.size() + count > 512 * 1024) throw new IOException("Icon exceeds size limit");
+                    if (bytes.size() + count > 2 * 1024 * 1024) throw new IOException("Icon exceeds size limit");
                     bytes.write(buffer, 0, count);
                 }
                 return bytes.toByteArray();
@@ -243,6 +247,7 @@ public final class IconHubSource {
     private static final String SYNC_PREFS = "iconhub_choice_sync";
     private static final String PENDING = "pending.";
     private static final String SYNCED = "synced.";
+    private static final String SYNCED_LOCAL = "synced_local.";
     private static final String INSTALL_TIME = "companion_install_time";
     private static final String RECOVERY_CHOICES = "companion_recovery_choices";
     private static final Object SYNC_LOCK = new Object();
@@ -266,6 +271,7 @@ public final class IconHubSource {
         final Context app = context.getApplicationContext() == null ? context : context.getApplicationContext();
         synchronized (SYNC_LOCK) {
             app.getSharedPreferences(SYNC_PREFS, 0).edit()
+                    .remove(SYNCED_LOCAL + target)
                     .putString(PENDING + target, sourceId == null ? "" : sourceId).commit();
         }
         new Thread(new Runnable() {
@@ -363,6 +369,75 @@ public final class IconHubSource {
 
     public static String lastSyncedChoice(Context context, String pkg) {
         return context.getSharedPreferences(SYNC_PREFS, 0).getString(SYNCED + pkg, "");
+    }
+
+    public static String lastSyncedLocalChoice(Context context, String target) {
+        if (context == null || target == null) return "";
+        return context.getSharedPreferences(SYNC_PREFS, 0).getString(SYNCED_LOCAL + target, "");
+    }
+
+    public static void markSyncedLocalChoice(Context context, String target, String sourceId) {
+        if (context == null || target == null) return;
+        synchronized (SYNC_LOCK) {
+            android.content.SharedPreferences.Editor editor = context.getSharedPreferences(SYNC_PREFS, 0).edit();
+            if (sourceId == null || sourceId.isEmpty()) editor.remove(SYNCED_LOCAL + target);
+            else editor.putString(SYNCED_LOCAL + target, sourceId);
+            editor.commit();
+        }
+    }
+
+    /**
+     * Push a Launcher album custom icon (or clear when pngBytes is null/empty) to IconHub (v6+).
+     * Runs off the main thread and silently no-ops when IconHub is absent or older than v6.
+     */
+    public static void setLocalCustomIcon(final Context context, final String pkg,
+                                          final String component, final byte[] pngBytes,
+                                          final Runnable onAcknowledged) {
+        if (context == null || pkg == null || pkg.isEmpty()) return;
+        final String target = android.text.TextUtils.isEmpty(component) ? pkg : pkg + "/" + component;
+        final Context app = context.getApplicationContext() == null ? context : context.getApplicationContext();
+        final byte[] payload = pngBytes == null || pngBytes.length == 0 ? null : pngBytes.clone();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                if (!isAvailable(app)) return;
+                try {
+                    android.os.Bundle caps = callProvider(app, "capabilities", null, null);
+                    if (caps == null || caps.getInt("version", 0) < 6) return;
+                    android.os.Bundle args = new android.os.Bundle();
+                    args.putString("package", pkg);
+                    if (!android.text.TextUtils.isEmpty(component)) {
+                        args.putString("component", component);
+                    }
+                    if (payload == null) {
+                        args.putBoolean("clear", true);
+                    } else {
+                        args.putByteArray("pngBytes", payload);
+                    }
+                    android.os.Bundle reply = callProvider(app, "setLocalCustomIcon", pkg, args);
+                    boolean ok = reply != null && reply.getBoolean("success", false);
+                    if (ok) {
+                        String sourceId = reply.getString("sourceId", "");
+                        synchronized (SYNC_LOCK) {
+                            android.content.SharedPreferences.Editor editor =
+                                    app.getSharedPreferences(SYNC_PREFS, 0).edit().remove(PENDING + target);
+                            if (sourceId == null || sourceId.isEmpty()) {
+                                editor.remove(SYNCED + target).remove(SYNCED_LOCAL + target);
+                            } else {
+                                editor.putString(SYNCED + target, sourceId)
+                                        .putString(SYNCED_LOCAL + target, sourceId);
+                            }
+                            editor.commit();
+                        }
+                        android.util.Log.i("IconHubSource", "ICONHUB_LOCAL_CUSTOM_ACK target=" + target
+                                + " source=" + sourceId);
+                        if (onAcknowledged != null) onAcknowledged.run();
+                    }
+                } catch (Throwable error) {
+                    android.util.Log.w("IconHubSource", "ICONHUB_LOCAL_CUSTOM_PUSH_FAILED target=" + target, error);
+                }
+            }
+        }, "IconHubLocalIconPush").start();
     }
 
     public static void markSyncedChoice(Context context, String pkg, String sourceId) {

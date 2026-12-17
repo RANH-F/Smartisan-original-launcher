@@ -1600,11 +1600,35 @@ public final class MaintainedLauncherSettingsHost {
                 showOcdOptionsPage(activity);
             }
         });
-        try {
-            Class.forName("com.smartisan.onestep.fusion.LauncherFusionHook")
-                    .getMethod("attachSettingsSwitchTo", View.class)
-                    .invoke(null, root);
-        } catch (Throwable ignored) {
+        View oneStepEntry = find(resources, root, "setting_onestep_entry");
+        if (oneStepEntry != null) {
+            boolean oneStepInstalled = false;
+            try {
+                activity.getPackageManager().getPackageInfo("com.smartisan.onestep", 0);
+                oneStepInstalled = true;
+            } catch (Throwable ignored) {
+            }
+            oneStepEntry.setVisibility(oneStepInstalled ? View.VISIBLE : View.GONE);
+            if (oneStepInstalled) {
+                oneStepEntry.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        try {
+                            Intent intent = new Intent();
+                            intent.setClassName("com.smartisan.onestep", "com.smartisan.onestep.fusion.ShizukuFusionActivity");
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            activity.startActivity(intent);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                });
+            }
+        } else {
+            try {
+                Class.forName("com.smartisan.onestep.fusion.LauncherFusionHook")
+                        .getMethod("attachSettingsSwitchTo", View.class)
+                        .invoke(null, root);
+            } catch (Throwable ignored) {
+            }
         }
         click(activity, resources, root, "item_id_status_bar_compat", new View.OnClickListener() {
             public void onClick(View v) {
@@ -4288,6 +4312,7 @@ public final class MaintainedLauncherSettingsHost {
             byte[] iconData = saveCustomIcon(activity, key, data.getData());
             String[] parts = splitIconKey(key);
             RedirectIconDB.updateCustomIcon(activity, parts[0], parts[1], iconData);
+            syncLocalCustomIcon(activity, parts[0], parts[1], iconData);
             IconPreviewRepository.get(activity).invalidateAppCandidates(parts[0]);
             int returnScrollY = iconPrefs.getInt(PREF_PENDING_CUSTOM_ICON_RETURN_SCROLL_Y, 0);
             int choiceScrollY = iconPrefs.getInt(PREF_PENDING_CUSTOM_ICON_CHOICE_SCROLL_Y, 0);
@@ -13059,11 +13084,12 @@ public final class MaintainedLauncherSettingsHost {
                     final String finalApkName = apkName;
                     final String finalName = name.isEmpty() ? tag : name + " (" + latestVersionCode + ")";
                     final String finalBody = body;
+                    final boolean allowedReleaseUrl = isAllowedOtaReleaseUrl(finalApkUrl);
                     postUpdateCheckResult(handler, checkId, networkGeneration, new Runnable() {
                         public void run() {
                             boolean installable = latestVersionCode > 0
                                     && "com.smartisanos.launcher".equals(latest.optString("package_name", ""))
-                                    && finalApkUrl.startsWith("https://icon.fangbianmian.fun/v1/app/releases/")
+                                    && allowedReleaseUrl
                                     && sha256.length() == 64 && isHexString(sha256);
                             if (installable) rememberUpdateBadge(app, latestVersionCode);
                             if (!interactive || activity.isFinishing() || activity.isDestroyed()) return;
@@ -13074,8 +13100,7 @@ public final class MaintainedLauncherSettingsHost {
                                 showInfoDialog(activity, checkTitle, "OTA 信息与锤子桌面不匹配，已停止更新。");
                                 return;
                             }
-                            if (finalApkUrl == null || !finalApkUrl.startsWith(
-                                    "https://icon.fangbianmian.fun/v1/app/releases/")) {
+                            if (!allowedReleaseUrl) {
                                 showInfoDialog(activity, checkTitle,
                                         getFormattedString(resources, "update_release_without_apk",
                                                 "已找到线上版本：%1$s\n但该 Release 没有桌面主 APK 安装包"
@@ -13402,9 +13427,15 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
+    private static boolean isAllowedOtaReleaseUrl(String url) {
+        return url != null
+                && (url.startsWith("https://icon.fangbianmian.fun/v1/app/releases/")
+                || url.startsWith("https://dl.fangbianmian.fun/v1/app/releases/"));
+    }
+
     private static String[] updateDownloadCandidates(String tag, String name, String releaseUrl) {
         ArrayList<String> urls = new ArrayList<String>();
-        if (releaseUrl != null && releaseUrl.startsWith("https://icon.fangbianmian.fun/")) {
+        if (isAllowedOtaReleaseUrl(releaseUrl)) {
             urls.add(releaseUrl);
         }
         return urls.toArray(new String[urls.size()]);
@@ -18939,6 +18970,22 @@ public final class MaintainedLauncherSettingsHost {
         });
     }
 
+    private static void syncLocalCustomIcon(Context context, String pkg, String component, byte[] fallbackPng) {
+        final Context app = context.getApplicationContext();
+        byte[] payload = fallbackPng;
+        try {
+            File original = customShareOriginal(app, pkg, component);
+            if (original.isFile() && original.length() > 0 && original.length() <= 400 * 1024) {
+                try (InputStream in = new java.io.FileInputStream(original)) {
+                    byte[] origBytes = readAllBytes(in, 400 * 1024);
+                    if (origBytes.length > 0) payload = origBytes;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        IconHubSource.setLocalCustomIcon(app, pkg, component, payload, null);
+    }
+
     private static void syncIconHub(final Context context) {
         final Context app = context.getApplicationContext();
         ICON_HUB_SYNC_PENDING.set(true);
@@ -19012,6 +19059,7 @@ public final class MaintainedLauncherSettingsHost {
         Map<String, String> packages = new java.util.LinkedHashMap<>();
         java.util.LinkedHashSet<String> installedTargets = new java.util.LinkedHashSet<>();
         Map<String, String> explicit = new java.util.LinkedHashMap<>();
+        Map<String, String> syncedCustomTargets = new java.util.LinkedHashMap<>();
         boolean improved = isImprovedIconEnabled(app);
         for (ResolveInfo info : apps) {
             ActivityInfo ai = info.activityInfo;
@@ -19020,9 +19068,16 @@ public final class MaintainedLauncherSettingsHost {
             if (improved) installedTargets.add(target);
             RedirectIconInfo stored = RedirectIconDB.getRedirectIconInfo(app, ai.packageName, ai.name);
             String mode = RedirectIconDB.modeOf(stored);
-            if (RedirectIconDB.MODE_PACK.equals(mode) || RedirectIconDB.MODE_CUSTOM.equals(mode)
-                    || RedirectIconDB.MODE_ORIGINAL.equals(mode)) {
-                // 第三方图标包、相册自定义、强制原版独立隔离，不参与在线同步
+            if (RedirectIconDB.MODE_CUSTOM.equals(mode)) {
+                String syncedLocal = IconHubSource.lastSyncedLocalChoice(app, target);
+                if (improved && !TextUtils.isEmpty(syncedLocal)) {
+                    syncedCustomTargets.put(target, syncedLocal);
+                    packages.put(target, ai.packageName);
+                }
+                continue;
+            }
+            if (RedirectIconDB.MODE_PACK.equals(mode) || RedirectIconDB.MODE_ORIGINAL.equals(mode)) {
+                // Keep icon packs and explicit original overrides isolated from online sync.
                 continue;
             }
             if (improved) {
@@ -19119,6 +19174,27 @@ public final class MaintainedLauncherSettingsHost {
             String source = matches.get(target);
             String pkg = packages.get(target);
             String component = target.substring(target.indexOf('/') + 1);
+            String syncedLocal = syncedCustomTargets.get(target);
+            if (syncedLocal != null) {
+                if (!TextUtils.equals(syncedLocal, source)) {
+                    if (IconHubSource.isLocalCustomSourceId(source) && !TextUtils.isEmpty(accepted.get(source))) {
+                        try {
+                            byte[] remotePng = IconHubSource.readOriginal(app, source);
+                            if (remotePng != null && remotePng.length > 0) {
+                                RedirectIconDB.updateCustomIcon(app, pkg, component, remotePng);
+                                IconHubSource.markSyncedLocalChoice(app, target, source);
+                                changed.add(pkg);
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                    } else {
+                        RedirectIconDB.updateAutoIcon(app, pkg, component);
+                        IconHubSource.markSyncedLocalChoice(app, target, "");
+                        changed.add(pkg);
+                    }
+                }
+                continue;
+            }
             RedirectIconInfo current = RedirectIconDB.getRedirectIconInfo(app, pkg, component);
 
             if (!TextUtils.equals(oldMatches.get(target), source) || changedSources.contains(source)
@@ -21324,6 +21400,11 @@ public final class MaintainedLauncherSettingsHost {
             info.drawableName = RedirectIconDB.MODE_ORIGINAL;
             info.iconData = null;
             RedirectIconDB.resetIconToDefault(activity, info.packageName, info.componentName);
+            String target = TextUtils.isEmpty(info.componentName)
+                    ? info.packageName : info.packageName + "/" + info.componentName;
+            if (!TextUtils.isEmpty(IconHubSource.lastSyncedLocalChoice(activity, target))) {
+                IconHubSource.setLocalCustomIcon(activity, info.packageName, info.componentName, null, null);
+            }
             forceUpdateIcon(activity, info);
             invalidateIconData();
         }
