@@ -2,11 +2,11 @@
 
 对应[分阶段方案](SETTINGS_REWRITE_PLAN.md)。采样自 2026-12-19 本地工作树，含未提交变更。行号仅用于定位。每次合入前按当前工作树重扫，对差异逐项说明。
 
-## Smali 直接调用的 62 个完整方法签名
+## Smali 直接引用的 61 个方法和 1 个字段
 
 类为 `com.smartisanos.launcher.theme.MaintainedLauncherSettingsHost`。调用点相对 launcher/smali。保留类、静态性、访问级别、参数及返回类型。另查 Java、反射、Manifest 内部类和跨应用入口。
 
-| 方法描述符 | 调用点 |
+| 成员描述符 | 调用点 |
 |---|---|
 | `appendProfileSerialToSearchUri(Landroid/content/Context;Landroid/net/Uri;I)Landroid/net/Uri;` | com/smartisanos/launcher/data/SearchProvider.smali:1481 |
 | `applyDockSlideDirectionPreference(Landroid/content/Context;)V` | com/smartisanos/launcher/data/O.smali:819 |
@@ -71,12 +71,13 @@
 | `transparentWallpaperDrawableFallback(Landroid/content/Context;)Landroid/graphics/drawable/Drawable;` | com/smartisanos/launcher/ua.1.smali:1075<br>com/smartisanos/launcher/ua.1.smali:1086 |
 | `userIdForResolveInfo(Landroid/content/pm/ResolveInfo;)I` | com/smartisanos/launcher/data/A.smali:8182<br>com/smartisanos/launcher/Aa.smali:1931 |
 
-## 19 个 show…Page 方法名
+## 20 个 show…Page 方法名
 
 按方法名去重，重载、弹窗、动态路由和复用布局需要另外检查。
 
 - showAboutPage
 - showBackgroundRuntimePage
+- showBackupPreviewPage
 - showDesktopBackupPage
 - showDesktopBlockLockInfoPage
 - showDynamicWeatherPage

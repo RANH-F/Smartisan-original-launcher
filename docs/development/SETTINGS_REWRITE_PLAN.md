@@ -1,6 +1,6 @@
 # 桌面设置分阶段重写与功能保护方案
 
-2026-12-19 设计交接稿。范围为 Launcher 设置显示层及它与现有业务之间的调用边界，另含 IconHub「我的」的独立视觉迁移。尚未实施。基线为本地 1.6.41 / 54 工作树，含未提交修改，执行前重新取样。
+2026-12-19 设计交接稿。范围为 Launcher 设置显示层及它与现有业务之间的调用边界，另含 IconHub「我的」的独立视觉迁移。P0 已启动，见[基线和验收状态](SETTINGS_P0.md)。运行代码尚未改动。基线为本地 1.6.41 / 54 工作树，含未提交修改，执行前重新取样。
 
 **决策**　保留一个可安装的桌面 APK，先用现有 Java、Android View、XML 和原版素材逐页替换。先证明功能等价，再决定是否引入 Kotlin 或 Compose。桌面正常使用不依赖 OneStep、IconHub、新安装包或网络。已有联动功能按原条件启用。
 
@@ -22,7 +22,7 @@
 ## 2　冻结范围和迁移边界
 
 1. 保留 ThemeChooserActivity 的 show、外部结果、新 Intent、配置切换和销毁路径，以及 LauncherSettingsOverlayHost.openFromDesktop。两种入口都要测。先处理更新安装、launcher_show_search、快捷桌面专用 Intent，进入普通设置分支后才选择页面版本。不要把搜索或安装请求重定向到首页。
-2. 保留 MaintainedLauncherSettingsHost 对外类名、内部类及[62 个 Smali 方法签名](SETTINGS_REWRITE_INVENTORY.md)。现有 show…Page 逐步委托到同包的展示代码。调用方、权限判定和实际写入方法保持不变。对照 clean_launcher、原版 APK 和 maintained，不能把 maintained 当作正在执行的源码。
+2. 保留 MaintainedLauncherSettingsHost 对外类名、内部类及[61 个方法和 1 个字段](SETTINGS_REWRITE_INVENTORY.md)。现有 show…Page 逐步委托到同包的展示代码。调用方、权限判定和实际写入方法保持不变。对照 clean_launcher、原版 APK 和 maintained，不能把 maintained 当作正在执行的源码。
 3. 继续由 SettingsSession、LauncherSettingsOverlayHost 和 setSettingsContentView 管理页面、返回、缓存和转场。沿用 registerSettingsBackActionPublic、restoreScroll 和既有点击保护。复用缓存须匹配 Activity、配置、密度和页面版本，返回首页重读真实状态。夜间模式沿用原有重新着色规则。宿主销毁解除视图和订阅，不跨 Activity 保留 View。
 4. 主页仅在现有 bindPage 对应位置组装行。每行按稳定 ID 读取当前值、可见条件、禁用原因、标题和摘要。初次绑定和回显期间禁止触发写入。点击行或拖动开关只提交一次，先走现有校验，成功后从原来源刷新，拒绝或取消后恢复旧值。异步结果按原请求和所属会话消费，页面离开后不更新旧 View。跨进程恢复不能重放支付、安装、恢复、删除或授权动作。
 5. 设置页不接管 HOME 的冷启和恢复任务。保留 syncIconHub、applyBadgeIfDirty、更新检查、壁纸同步、GL、Ha、文件夹和感知光影原路径。无设置页时禁止预建新页面、初始化整套新 UI 运行时或注册额外常驻监听。
@@ -67,7 +67,7 @@
 
 ## 6　验证与回退
 
-- **本次基线**　2026-12-19 settings_session/run_tests.py 的 33 项及生命周期接线通过。settings_resources/run_main_cache_probe.py 的模拟环境缺 Configuration.diff 与 ActivityInfo.CONFIG_UI_MODE，原脚本编译失败。仅临时目录补齐后 67 项通过。P0 要先修正式测试夹具，补仅夜间、语言、密度、字体和混合配置用例。不能把临时结果当作正式通过。
+- **本次基线**　2026-12-19 settings_session/run_tests.py 的 33 项及生命周期接线通过。settings_resources/run_main_cache_probe.py 的模拟环境缺 Configuration.diff 与 ActivityInfo.CONFIG_UI_MODE，原脚本编译失败。仅临时目录补齐后 67 项通过。P0 已修复正式夹具，覆盖仅夜间、语言、密度、字体和混合配置，70 项通过。
 - **构建**　逐批运行现有 settings_session、settings_resources 及受影响功能测试。运行根目录 build.bat，检查签名、16 KiB 对齐、版本、证书、组件、资源 ID 和最终 DEX 方法描述符。安装前核对设备序列号与包身份。保留数据覆盖安装，查 VerifyError、启动崩溃、ANR、资源异常、权限异常及安装结果。
 - **设备**　X200s 120 Hz 做主要性能对照，X21A 60 Hz 测低刷新率，坚果 Pro 3 原机仅采样。小米和魅族验证分身与系统确认框，另覆盖 ColorOS、One UI、AOSP 低内存环境，API 23、26、31、35、36 及实际支持的更新系统。模拟器只补兼容性。缺设备标未验，不能用模拟数据替代厂商实测。未经用户操作不自动锁屏。
 - **建议性能门槛**　同机同布局、主题、光影、刷新率和温度区间，旧新版交替至少 3 轮，每轮分别测 10 次冷开和 20 次热开，单列升级后首次复制。记录触摸到首个可交互画面、返回首个有效桌面帧、P50/P95、慢帧比例、最长帧、PSS 和包体。用 Perfetto 或系统帧时间线分析 UI，桌面另对齐 SurfaceFlinger 和实际图像位移。预先通过旧包重复测量建立波动区间。关键耗时或常驻内存恶化超过 5% 且超出基线波动，或新增稳定可复现的卡顿时暂停发布。差异落在噪声内只记无确定收益。

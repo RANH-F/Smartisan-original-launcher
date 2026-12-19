@@ -10,8 +10,15 @@ def main():
     methods='\n'.join(block(source,s) for s in ['static View takeMainRootForNewSession(',
         'static void rememberMainRoot(', 'static void clearMainRoot('])
     files={
-      'android/content/res/Configuration.java':'''package android.content.res; public class Configuration {public int revision;
- public Configuration(){}public Configuration(Configuration o){revision=o.revision;}
+      'android/content/pm/ActivityInfo.java':'''package android.content.pm; public class ActivityInfo {
+ public static final int CONFIG_UI_MODE=0x200,CONFIG_LOCALE=4,CONFIG_FONT_SCALE=0x40000000;}''',
+      'android/content/res/Configuration.java':'''package android.content.res; import android.content.pm.ActivityInfo;
+ public class Configuration {public int revision,uiMode,fontScale=100;
+ public Configuration(){}public Configuration(Configuration o){revision=o.revision;uiMode=o.uiMode;fontScale=o.fontScale;}
+ public int diff(Configuration o){
+  return (revision==o.revision?0:ActivityInfo.CONFIG_LOCALE)
+    | (uiMode==o.uiMode?0:ActivityInfo.CONFIG_UI_MODE)
+    | (fontScale==o.fontScale?0:ActivityInfo.CONFIG_FONT_SCALE);}
  public boolean equals(Object o){return o instanceof Configuration&&((Configuration)o).revision==revision;}}''',
       'android/util/DisplayMetrics.java':'''package android.util;public class DisplayMetrics {public int densityDpi=420;
  public void setTo(DisplayMetrics o){densityDpi=o.densityDpi;}
@@ -51,6 +58,12 @@ public class MainCacheProbe {
  check(root.x==0&&root.y==0&&root.alpha==1&&root.layer==0,"animation state carried over");
  check(root.cancelled==1&&root.cleared==1,"old animation retained");
  check(cachedMainRoot==null,"cache still owns reused MAIN");
+ rememberMainRoot(a,root);a.getResources().config.uiMode=0x20;
+ check(takeMainRootForNewSession(a)==root,"night-only change discarded MAIN");
+ rememberMainRoot(a,root);a.getResources().config.fontScale=120;
+ check(takeMainRootForNewSession(a)==null&&cachedMainRoot==null,"font scale change kept old root");
+ rememberMainRoot(a,root);a.getResources().config.uiMode=0x10;a.getResources().config.revision++;
+ check(takeMainRootForNewSession(a)==null&&cachedMainRoot==null,"night change masked locale change");
  rememberMainRoot(a,root);a.getResources().config.revision++;
  check(takeMainRootForNewSession(a)==null&&cachedMainRoot==null,"configuration change kept old root");
  rememberMainRoot(a,root);a.getResources().metrics.densityDpi++;
