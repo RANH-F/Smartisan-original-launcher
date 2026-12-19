@@ -3,6 +3,7 @@ package com.smartisanos.launcher.theme;
 import android.content.*;
 import android.graphics.*;
 import android.os.Looper;
+import com.smartisanos.home.settings.icons.IconPreviewRepository;
 import java.io.*;
 import java.lang.reflect.*;
 import java.util.Arrays;
@@ -50,6 +51,29 @@ public final class ProjectionCacheProbe {
         }
         check(published.size() == 24 && !published.containsKey(file("handoff_0", 1).getAbsolutePath()),
                 "published store evicts oldest bundle at 6 MiB");
+        String hot = file("handoff_3", 1).getAbsolutePath();
+        IconPreviewRepository.queued = null;
+        IconIlluminationCompat.prepareFolderLayers(new String[]{hot});
+        check(IconPreviewRepository.queued == null, "published layer avoids folder file read");
+        String first = file("handoff_0", 1).getAbsolutePath();
+        String second = file("handoff_0", 2).getAbsolutePath();
+        IconIlluminationCompat.prepareFolderLayers(new String[]{first, second, first});
+        Runnable queued = IconPreviewRepository.queued;
+        IconIlluminationCompat.decodeMaterialFile(first).recycle();
+        queued.run();
+        Field cache = IconIlluminationCompat.class.getDeclaredField("PREPARED_FOLDER_LAYERS");
+        cache.setAccessible(true);
+        java.util.Map<?,?> prepared = (java.util.Map<?,?>)cache.get(null);
+        check(!prepared.containsKey(first) && prepared.size() == 1 && prepared.containsKey(second),
+                "GL miss cancels late prefetch without dropping the next layer");
+        Bitmap ready = (Bitmap)prepared.get(second);
+        check(IconIlluminationCompat.decodeMaterialFile(second) == ready, "prepared bitmap transfers once");
+        ready.recycle();
+        IconIlluminationCompat.prepareFolderLayers(new String[]{first});
+        Runnable obsolete = IconPreviewRepository.queued;
+        IconIlluminationCompat.prepareFolderLayers(new String[]{second});
+        obsolete.run();
+        check(prepared.isEmpty(), "switching folders cancels the old batch");
         for (int i = 1; i <= 8; i++) {
             String path = file("handoff_3", i).getAbsolutePath();
             Bitmap expected = BitmapFactory.decodeFile(path);
@@ -138,6 +162,18 @@ public final class ProjectionCacheProbe {
         check(ref.get(entry) instanceof java.lang.ref.WeakReference,"source reference is weak");
         Context old=context;context=new ProbeContext(old,new File(root,"other-root"));
         check(IconIlluminationCompat.write("failure",a,false)&&file("failure",8).isFile(),"different output root cannot reuse old cache");context=old;a.recycle();
+        Bitmap icon = Bitmap.createBitmap(317, 269, Bitmap.Config.ARGB_8888);
+        int[] colors = new int[317 * 269];
+        for (int i = 0; i < colors.length; i++) colors[i] = i * 0x91937f05;
+        icon.setPixels(colors, 0, 317, 0, 0, 317, 269);
+        byte[] encoded = ProjectionPng.encodeActiveIcon(icon);
+        Bitmap decoded = BitmapFactory.decodeByteArray(encoded, 0, encoded.length);
+        check(decoded != null && icon.sameAs(decoded), "active icon RGBA round trip");
+        decoded.recycle();
+        icon.recycle();
+        Bitmap large = Bitmap.createBitmap(513, 1, Bitmap.Config.ARGB_8888);
+        check(ProjectionPng.encodeActiveIcon(large) == null, "oversized icon uses original encoder");
+        large.recycle();
         System.out.println("PASS PROJECTION_CACHE_CHECKS="+checks);
     }
     public static void main(String[] args)throws Exception{

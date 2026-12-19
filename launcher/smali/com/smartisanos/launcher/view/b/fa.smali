@@ -4141,6 +4141,30 @@
     return-void
 .end method
 
+# GL thread: the finger can own scrolling before the animation starts.
+.method public final isPagingOrDragging()Z
+    .locals 3
+    invoke-static {}, Lcom/smartisanos/launcher/view/Ha;->getInstance()Lcom/smartisanos/launcher/view/Ha;
+    move-result-object v1
+    const/4 v2, 0x2
+    invoke-virtual {v1, v2}, Lcom/smartisanos/launcher/view/Ha;->Mb(I)Z
+    move-result v1
+    if-nez v1, :result
+    invoke-virtual {p0}, Lcom/smartisanos/launcher/view/b/fa;->Dl()I
+    move-result v1
+    invoke-static {v1}, Lcom/smartisanos/launcher/data/Constants;->isMultiPageMode(I)Z
+    move-result v1
+    if-eqz v1, :single
+    invoke-virtual {p0}, Lcom/smartisanos/launcher/view/b/fa;->Hr()Z
+    move-result v1
+    goto :result
+    :single
+    invoke-virtual {p0}, Lcom/smartisanos/launcher/view/b/fa;->hasPositivePageScrollProgress()Z
+    move-result v1
+    :result
+    return v1
+.end method
+
 .method public hasPositivePageScrollProgress()Z
     .locals 2
 
@@ -14618,6 +14642,13 @@
 .end method
 
 .method public y(Ljava/util/List;)V
+    .locals 1
+    const/4 v0, 0x0
+    invoke-virtual {p0, p1, v0}, Lcom/smartisanos/launcher/view/b/fa;->updateCellBatch(Ljava/util/List;Z)V
+    return-void
+.end method
+
+.method final updateCellBatch(Ljava/util/List;Z)V
     .locals 9
 
     if-nez p1, :cond_0
@@ -14667,6 +14698,18 @@
 
     const/4 v3, 0x0
 
+    # Reuse the original next-frame continuation during page motion. One
+    # cold cell can already consume the GL budget on a 120 Hz display.
+    invoke-virtual {p0}, Lcom/smartisanos/launcher/view/b/fa;->isPagingOrDragging()Z
+    move-result v4
+    if-eqz v4, :cell_batch_ready
+    # Several independent data callbacks can run in one GL tick.
+    sget-boolean v4, Lcom/smartisanos/smengine/Ra;->pagingCellUpdated:Z
+    move v1, v3
+    if-nez v4, :cell_batch_ready
+    sput-boolean v2, Lcom/smartisanos/smengine/Ra;->pagingCellUpdated:Z
+    move v1, v2
+    :cell_batch_ready
     if-le v0, v1, :cond_3
 
     move v0, v2
@@ -14688,7 +14731,14 @@
     add-int/lit8 v4, v4, 0x1
 
     .line 5
-    invoke-interface {p1, v3}, Ljava/util/List;->remove(I)Ljava/lang/Object;
+    # Only the continuation owns a reversed snapshot. Pop from its tail in O(1).
+    move v5, v3
+    if-eqz p2, :cell_remove
+    invoke-interface {p1}, Ljava/util/List;->size()I
+    move-result v5
+    add-int/lit8 v5, v5, -0x1
+    :cell_remove
+    invoke-interface {p1, v5}, Ljava/util/List;->remove(I)Ljava/lang/Object;
 
     move-result-object v5
 
@@ -14735,12 +14785,12 @@
     if-eqz v0, :cond_7
 
     .line 8
+    move-object v0, p1
+    if-nez p2, :queue_cell_batch
     new-instance v0, Ljava/util/ArrayList;
-
-    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
-
-    .line 9
-    invoke-interface {v0, p1}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
+    invoke-direct {v0, p1}, Ljava/util/ArrayList;-><init>(Ljava/util/Collection;)V
+    invoke-static {v0}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    :queue_cell_batch
 
     .line 10
     new-instance p1, Lcom/smartisanos/launcher/view/b/ba;

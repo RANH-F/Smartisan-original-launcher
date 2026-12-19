@@ -26,14 +26,15 @@
 
 # virtual methods
 .method public run()V
-    .locals 1
+    .locals 2
 
     .line 1
     iget-object v0, p0, Lcom/smartisanos/launcher/view/b/ba;->this$0:Lcom/smartisanos/launcher/view/b/fa;
 
     iget-object p0, p0, Lcom/smartisanos/launcher/view/b/ba;->val$list:Ljava/util/List;
 
-    invoke-virtual {v0, p0}, Lcom/smartisanos/launcher/view/b/fa;->y(Ljava/util/List;)V
+    const/4 v1, 0x1
+    invoke-virtual {v0, p0, v1}, Lcom/smartisanos/launcher/view/b/fa;->updateCellBatch(Ljava/util/List;Z)V
 
     return-void
 .end method

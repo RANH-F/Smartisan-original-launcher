@@ -11,6 +11,8 @@
 
 
 # instance fields
+.field private final dragSampler:Lcom/smartisanos/launcher/gesture/PageDragSampler;
+
 .field private Bd:[F
 
 .field private Cd:[F
@@ -109,6 +111,10 @@
 
     .line 2
     invoke-direct {p0, p1}, Lcom/smartisanos/smengine/SceneNode;-><init>(Ljava/lang/String;)V
+
+    new-instance v0, Lcom/smartisanos/launcher/gesture/PageDragSampler;
+    invoke-direct {v0}, Lcom/smartisanos/launcher/gesture/PageDragSampler;-><init>()V
+    iput-object v0, p0, Lcom/smartisanos/launcher/view/Ha;->dragSampler:Lcom/smartisanos/launcher/gesture/PageDragSampler;
 
     const/4 p1, 0x0
 
@@ -5632,6 +5638,19 @@
     return p0
 .end method
 
+.method private sampleDrag(Lcom/smartisanos/smengine/va;F)F
+    .locals 8
+    iget-object v2, p0, Lcom/smartisanos/launcher/view/Ha;->dragSampler:Lcom/smartisanos/launcher/gesture/PageDragSampler;
+    move v3, p2
+    invoke-virtual {p1}, Lcom/smartisanos/smengine/va;->getEventTime()J
+    move-result-wide v4
+    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
+    move-result-wide v6
+    invoke-virtual/range {v2 .. v7}, Lcom/smartisanos/launcher/gesture/PageDragSampler;->move(FJJ)F
+    move-result v0
+    return v0
+.end method
+
 .method public f(Lcom/smartisanos/smengine/va;)Z
     .locals 8
 
@@ -5639,6 +5658,22 @@
     invoke-virtual {p1}, Lcom/smartisanos/smengine/va;->getAction()I
 
     move-result v0
+
+    # Settle from the exact raw displacement. Do not carry a previous gesture into DOWN.
+    const/4 v1, 0x2
+    if-eq v0, v1, :page_input_ready
+    iget-object v1, p0, Lcom/smartisanos/launcher/view/Ha;->dragSampler:Lcom/smartisanos/launcher/gesture/PageDragSampler;
+    invoke-virtual {v1}, Lcom/smartisanos/launcher/gesture/PageDragSampler;->finish()F
+    move-result v1
+    if-eqz v0, :page_input_ready
+    const/4 v2, 0x0
+    cmpl-float v2, v1, v2
+    if-eqz v2, :page_input_ready
+    invoke-direct {p0}, Lcom/smartisanos/launcher/view/Ha;->Ny()Z
+    move-result v2
+    if-eqz v2, :page_input_ready
+    invoke-direct {p0, v1}, Lcom/smartisanos/launcher/view/Ha;->updateScroll(F)V
+    :page_input_ready
 
     const/4 v1, 0x1
 
@@ -5915,6 +5950,12 @@
 
     .line 25
     :cond_e
+    invoke-virtual {p1}, Lcom/smartisanos/smengine/va;->getPointerCount()I
+    move-result v4
+    if-ne v4, v1, :raw_page_delta
+    invoke-direct {p0, p1, v0}, Lcom/smartisanos/launcher/view/Ha;->sampleDrag(Lcom/smartisanos/smengine/va;F)F
+    move-result v0
+    :raw_page_delta
     invoke-direct {p0, v0}, Lcom/smartisanos/launcher/view/Ha;->updateScroll(F)V
 
     .line 26

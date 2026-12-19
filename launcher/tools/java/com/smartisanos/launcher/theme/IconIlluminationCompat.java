@@ -107,6 +107,8 @@ public final class IconIlluminationCompat {
             return size() > MAX_MASK_ENTRIES * SIGMAS.length;
         }
     };
+    // Only paths still wanted by the current handoff, guarded by PREPARED_LOCK.
+    private static final java.util.Set<String> pendingFolderReads = new java.util.HashSet<>();
     private static String[] preparedPaths = new String[0];
     private static long preparedRevision;
     private static final int MAX_MASK_ENTRIES = 256;
@@ -154,8 +156,10 @@ public final class IconIlluminationCompat {
                 if (seen.size() >= maxLayers) break;
                 if (path == null || seen.contains(path) || !isProjectionTexture(path)) continue;
                 seen.add(path);
-                needed.add(path);
+                if (!PUBLISHED_LAYERS.containsKey(path)) needed.add(path);
             }
+            pendingFolderReads.clear();
+            pendingFolderReads.addAll(needed);
             preparedPaths = paths;
             revision = ++preparedRevision;
         }
@@ -180,60 +184,15 @@ public final class IconIlluminationCompat {
                                 while (true) {
                                     int i = nextIndex.getAndIncrement();
                                     if (i >= needed.size()) return;
-                                    synchronized (PREPARED_LOCK) {
-                                        if (revision != preparedRevision) return;
-                                    }
-                                    String path = needed.get(i);
-                                    if (!projectionFileReadable(path)) continue;
-                                    Bitmap bitmap = BitmapFactory.decodeFile(path);
-                                    if (bitmap == null) continue;
-                                    if (bitmap.getWidth() == 256 && bitmap.getHeight() == 256) {
-                                        synchronized (PREPARED_LOCK) {
-                                            if (revision == preparedRevision
-                                                    && PREPARED_FOLDER_LAYERS.size() < maxLayers
-                                                    && !PREPARED_FOLDER_LAYERS.containsKey(path)) {
-                                                PREPARED_FOLDER_LAYERS.put(path, bitmap);
-                                            } else {
-                                                bitmap.recycle();
-                                            }
-                                        }
-                                    } else {
-                                        bitmap.recycle();
-                                    }
+                                    if (!prepareFolderLayer(needed.get(i), revision, maxLayers)) return;
                                 }
                             }
                         });
                     }
                     return;
                 }
-                Map<String, Bitmap> decoded = new HashMap<>();
                 for (String path : needed) {
-                    if (decoded.size() >= maxLayers) break;
-                    if (!projectionFileReadable(path)) continue;
-                    Bitmap bitmap = BitmapFactory.decodeFile(path);
-                    if (bitmap == null) continue;
-                    if (bitmap.getWidth() == 256 && bitmap.getHeight() == 256) {
-                        decoded.put(path, bitmap);
-                    } else {
-                        bitmap.recycle();
-                    }
-                }
-                synchronized (PREPARED_LOCK) {
-                    if (revision == preparedRevision) {
-                        for (Map.Entry<String, Bitmap> entry : decoded.entrySet()) {
-                            if (PREPARED_FOLDER_LAYERS.size() < maxLayers
-                                    && !PREPARED_FOLDER_LAYERS.containsKey(entry.getKey())) {
-                                PREPARED_FOLDER_LAYERS.put(entry.getKey(), entry.getValue());
-                            } else {
-                                entry.getValue().recycle();
-                            }
-                        }
-                        if (TRACE_STATE) {
-                            Log.d(TAG, "FOLDER_LAYERS_PREPARED count=" + PREPARED_FOLDER_LAYERS.size());
-                        }
-                    } else {
-                        for (Bitmap bitmap : decoded.values()) bitmap.recycle();
-                    }
+                    if (!prepareFolderLayer(path, revision, maxLayers)) return;
                 }
             }
         };
@@ -244,6 +203,27 @@ public final class IconIlluminationCompat {
                     .schedulePersistence(task);
         }
         schedulePreparedExpiry(revision);
+    }
+
+    private static boolean prepareFolderLayer(String path, long revision, int maxLayers) {
+        synchronized (PREPARED_LOCK) {
+            if (revision != preparedRevision) return false;
+            if (!pendingFolderReads.contains(path)) return true;
+        }
+        Bitmap bitmap = projectionFileReadable(path) ? BitmapFactory.decodeFile(path) : null;
+        synchronized (PREPARED_LOCK) {
+            boolean current = revision == preparedRevision;
+            boolean wanted = current && pendingFolderReads.remove(path);
+            if (bitmap != null) {
+                if (wanted && bitmap.getWidth() == 256 && bitmap.getHeight() == 256
+                        && PREPARED_FOLDER_LAYERS.size() < maxLayers) {
+                    PREPARED_FOLDER_LAYERS.put(path, bitmap);
+                } else {
+                    bitmap.recycle();
+                }
+            }
+            return current;
+        }
     }
 
     private static void schedulePreparedExpiry(final long revision) {
@@ -266,6 +246,8 @@ public final class IconIlluminationCompat {
         boolean published;
         Object revision;
         synchronized (PREPARED_LOCK) {
+            // Never wait for a worker on GL. A late result must not be cached again.
+            pendingFolderReads.remove(path);
             revision = PUBLISHED_REVISIONS.get(bundlePrefix);
             bitmap = PUBLISHED_LAYERS.remove(path);
             published = bitmap != null;
@@ -303,6 +285,9 @@ public final class IconIlluminationCompat {
             if (layers == null) return;
             for (int i = 0; i < layers.length; i++) {
                 String path = prefix + (i + 1) + ".png";
+                pendingFolderReads.remove(path);
+                Bitmap prepared = PREPARED_FOLDER_LAYERS.remove(path);
+                if (prepared != null) prepared.recycle();
                 Bitmap old = PUBLISHED_LAYERS.put(path, layers[i]);
                 if (old != null) old.recycle();
             }
@@ -325,6 +310,7 @@ public final class IconIlluminationCompat {
         synchronized (PREPARED_LOCK) {
             for (Bitmap bitmap : PREPARED_FOLDER_LAYERS.values()) bitmap.recycle();
             PREPARED_FOLDER_LAYERS.clear();
+            pendingFolderReads.clear();
             preparedPaths = new String[0];
             return ++preparedRevision;
         }
@@ -457,11 +443,9 @@ public final class IconIlluminationCompat {
                             }
                         }
                         if (replaced || redraw) {
-                            Object scene = worldClass.getMethod("jt").invoke(world);
-                            Object root = scene.getClass().getMethod("getRootNode").invoke(scene);
-                            root.getClass().getMethod("forceUpdateNeedDisplay").invoke(root);
-                            worldClass.getMethod("wt").invoke(world);
-                            Log.i(TAG, "PROJECTION_TEXTURE_REFRESH key=" + key);
+                            // Keep per-layer eviction immediate. Share the scene walk at frame end.
+                            worldClass.getMethod("requestProjectionRedraw").invoke(world);
+                            if (TRACE_STATE) Log.i(TAG, "PROJECTION_TEXTURE_REFRESH key=" + key);
                         }
                     } catch (ReflectiveOperationException error) {
                         Log.w(TAG, "PROJECTION_TEXTURE_REFRESH_FAILED key=" + key, error);
@@ -598,7 +582,12 @@ public final class IconIlluminationCompat {
         if (!enabled() || item == null) return false;
         try {
             String key = (String) item.getClass().getMethod("Pe").invoke(item);
+            // Keep the first live mask synchronous. Later weather updates can
+            // retain the bound texture while a snapshot replaces all eight layers.
             if (background) return queueArtwork(key, artwork);
+            if (Thread.currentThread() == rendererThread
+                    && (READY_MASKS.containsKey(key) || projectionBeingWritten(key))
+                    && queueArtwork(key, artwork)) return true;
             return write(key, artwork, false);
         } catch (Exception error) {
             Log.e(TAG, "PROJECTION_ITEM_KEY_FAILED", error);

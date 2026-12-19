@@ -142,6 +142,18 @@
 
     .line 8
     :cond_2
+    # Consume a cancelled target without posting another interpolation frame.
+    iget v0, p0, Lcom/smartisanos/smengine/Oa;->mU:F
+    iget v1, p0, Lcom/smartisanos/smengine/Oa;->nU:F
+    cmpl-float v0, v0, v1
+    if-eqz v0, :finish_transition
+    invoke-static {}, Lcom/smartisanos/smengine/Qa;->deferWhilePaging()Z
+    move-result v0
+    if-eqz v0, :advance
+    iput-boolean v0, p0, Lcom/smartisanos/smengine/Oa;->suspended:Z
+    return-void
+
+    :advance
     const/4 v0, 0x0
     iput-boolean v0, p0, Lcom/smartisanos/smengine/Oa;->suspended:Z
     iget v0, p0, Lcom/smartisanos/smengine/Oa;->start:I
@@ -158,7 +170,9 @@
 
     if-le v1, v2, :cond_3
 
+    :finish_transition
     const/4 v0, 0x0
+    iput-boolean v0, p0, Lcom/smartisanos/smengine/Oa;->suspended:Z
     iput v0, p0, Lcom/smartisanos/smengine/Oa;->start:I
     iput-boolean v0, p0, Lcom/smartisanos/smengine/Oa;->running:Z
     return-void

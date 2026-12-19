@@ -31,17 +31,7 @@ def main():
     }.items():
         file=out/'src'/P/(name+'.java');file.parent.mkdir(parents=True,exist_ok=True)
         file.write_text('package com.smartisanos.launcher.theme;public class '+name+'{'+source+'}',encoding='utf-8');files.append(file)
-    repository=out/'src/com/smartisanos/home/settings/icons/IconPreviewRepository.java'
-    repository.parent.mkdir(parents=True,exist_ok=True)
-    repository.write_text('''package com.smartisanos.home.settings.icons;
-public final class IconPreviewRepository {
-    public static IconPreviewRepository get(android.content.Context context) {
-        throw new AssertionError("Cache probe does not enqueue production repository work");
-    }
-    public boolean scheduleProjectionRecovery(Runnable work) { return false; }
-    public void schedulePersistence(Runnable work) {}
-}''',encoding='utf-8')
-    files.append(repository)
+    files.append(Path(__file__).with_name('IconPreviewRepository.java'))
     owner=ROOT/'launcher/tools/java'/P/'IconIlluminationCompat.java'
     if args.baseline:
         owner=out/'src'/P/'IconIlluminationCompat.java'

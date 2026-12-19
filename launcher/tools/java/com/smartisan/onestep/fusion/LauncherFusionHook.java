@@ -43,6 +43,7 @@ public final class LauncherFusionHook {
     private static volatile Method mConsumeHomeIntent;
     private static volatile Method mOpenDesktopApp;
     private static volatile Method mDesktopLabel;
+    private static volatile Method mOnQuickDesktopWillShow;
 
     public static String desktopLabel(String pkg, String component, String title) {
         Method m = mDesktopLabel;
@@ -98,6 +99,17 @@ public final class LauncherFusionHook {
         } catch (Throwable t) {
             Log.w(TAG, "openDesktopApp failed", t);
             return false;
+        }
+    }
+
+    public static void onQuickDesktopWillShow(android.widget.PopupWindow popup) {
+        Method m = mOnQuickDesktopWillShow;
+        if (m == null || popup == null)
+            return;
+        try {
+            m.invoke(null, popup);
+        } catch (Throwable t) {
+            Log.w(TAG, "onQuickDesktopWillShow failed", t);
         }
     }
 
@@ -161,6 +173,18 @@ public final class LauncherFusionHook {
             mConsumeHomeIntent = runtime.getMethod("consumeHomeIntent", Intent.class);
             mOpenDesktopApp = runtime.getMethod("openDesktopApp", Intent.class, int.class, int.class, int.class);
             mDesktopLabel = runtime.getMethod("desktopLabel", String.class, String.class, String.class);
+            try {
+                mOnQuickDesktopWillShow = runtime.getMethod("onQuickDesktopWillShow", android.widget.PopupWindow.class);
+            } catch (NoSuchMethodException ignored) {
+                mOnQuickDesktopWillShow = null;
+            }
+            try {
+                Method setApkPath = runtime.getMethod("setCompanionApkPath", String.class);
+                setApkPath.invoke(null, snapshotPath);
+            } catch (NoSuchMethodException ignored) {
+            } catch (Throwable t) {
+                Log.w(TAG, "setCompanionApkPath failed", t);
+            }
             loadedSourceDir = appInfo.sourceDir;
             loadedSnapshotPath = snapshotPath;
             loadedUpdateTime = pkgInfo.lastUpdateTime;
@@ -229,6 +253,7 @@ public final class LauncherFusionHook {
         mConsumeHomeIntent = null;
         mOpenDesktopApp = null;
         mDesktopLabel = null;
+        mOnQuickDesktopWillShow = null;
         loadedSourceDir = null;
         loadedUpdateTime = -1L;
         if (uninstall != null) {

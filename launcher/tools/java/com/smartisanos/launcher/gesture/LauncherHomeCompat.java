@@ -463,10 +463,18 @@ public final class LauncherHomeCompat {
         surfaceEvent(surface, "WINDOW_VISIBLE value=" + visibility);
     }
     public static void onSurfaceCreated(GLSurfaceView surface) {
+        // The scene consumes input on its GL thread. Request pointer delivery
+        // before DOWN, since the window may hold DOWN until the first MOVE.
+        if (Build.VERSION.SDK_INT >= 30) {
+            surface.requestUnbufferedDispatch(android.view.InputDevice.SOURCE_CLASS_POINTER);
+        }
         surfaceGeneration++;
         surfaceEvent(surface, "SURFACE_CREATE");
     }
     public static void onSurfaceDestroyed(GLSurfaceView surface) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            surface.requestUnbufferedDispatch(android.view.InputDevice.SOURCE_CLASS_NONE);
+        }
         cancelGesture("surface_destroyed");
         surfaceEvent(surface, "SURFACE_DESTROY");
     }

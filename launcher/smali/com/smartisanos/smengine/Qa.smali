@@ -120,8 +120,6 @@
     .line 8
     :cond_2
     iget-object v0, p0, Lcom/smartisanos/smengine/Qa;->this$0:Lcom/smartisanos/smengine/Ra;
-    invoke-virtual {v0}, Lcom/smartisanos/smengine/Ra;->resumeShadowTransition()V
-    iget-object v0, p0, Lcom/smartisanos/smengine/Qa;->this$0:Lcom/smartisanos/smengine/Ra;
 
     invoke-static {v0}, Lcom/smartisanos/smengine/Ra;->c(Lcom/smartisanos/smengine/Ra;)Lcom/smartisanos/smengine/a/c;
 
@@ -173,36 +171,9 @@
     invoke-virtual {v0, v1, p0}, Lcom/smartisanos/smengine/a/d;->c(Lcom/smartisanos/smengine/a/j;Lcom/smartisanos/smengine/a/j;)V
 
     .line 10
-    # Avoid forcing full-page 8-layer shadow FBO rebakes mid-swipe while PageScrollAnimation is active.
-    invoke-static {}, Lcom/smartisanos/launcher/view/Eb;->getInstance()Lcom/smartisanos/launcher/view/Eb;
-
-    move-result-object v0
-
-    if-eqz v0, :cond_force_shadow_redraw
-
-    invoke-virtual {v0}, Lcom/smartisanos/launcher/view/Eb;->Ih()Lcom/smartisanos/launcher/view/b/fa;
-
-    move-result-object v0
-
-    if-eqz v0, :cond_force_shadow_redraw
-
-    invoke-static {v0}, Lcom/smartisanos/smengine/Qa;->overviewMoving(Lcom/smartisanos/launcher/view/b/fa;)Z
-    move-result v1
-    if-eqz v1, :check_page_animation
-
-    # Keep the latest sensor direction and invalidate once after the last slide.
-    invoke-static {}, Lcom/smartisanos/smengine/Ra;->getInstance()Lcom/smartisanos/smengine/Ra;
-    move-result-object v0
-    iput-boolean v1, v0, Lcom/smartisanos/smengine/Ra;->overviewShadowPending:Z
-    return-void
-
-    :check_page_animation
-    invoke-virtual {v0}, Lcom/smartisanos/launcher/view/b/fa;->hasPositivePageScrollProgress()Z
-
+    invoke-static {}, Lcom/smartisanos/smengine/Qa;->deferWhilePaging()Z
     move-result v0
-
     if-eqz v0, :cond_force_shadow_redraw
-
     return-void
 
     :cond_force_shadow_redraw
@@ -210,8 +181,9 @@
 
     move-result-object p0
 
+    invoke-virtual {p0}, Lcom/smartisanos/smengine/Ra;->resumeShadowTransition()V
     const/4 v0, 0x0
-    iput-boolean v0, p0, Lcom/smartisanos/smengine/Ra;->overviewShadowPending:Z
+    iput-boolean v0, p0, Lcom/smartisanos/smengine/Ra;->pagingShadowPending:Z
     invoke-virtual {p0}, Lcom/smartisanos/smengine/Ra;->jt()Lcom/smartisanos/smengine/Q;
 
     move-result-object p0
@@ -240,27 +212,23 @@
     throw v3
 .end method
 
-# Overview uses PageView.updateScroll and its slide tween, not PageScrollAnimation.IQ.
-.method static overviewMoving(Lcom/smartisanos/launcher/view/b/fa;)Z
-    .locals 2
-
-    if-eqz p0, :idle
-    invoke-virtual {p0}, Lcom/smartisanos/launcher/view/b/fa;->Dl()I
-    move-result v0
-    invoke-static {v0}, Lcom/smartisanos/launcher/data/Constants;->isMultiPageMode(I)Z
-    move-result v0
-    if-eqz v0, :idle
-
-    invoke-virtual {p0}, Lcom/smartisanos/launcher/view/b/fa;->Hr()Z
-    move-result v0
-    if-nez v0, :done
-    invoke-static {}, Lcom/smartisanos/launcher/view/Ha;->getInstance()Lcom/smartisanos/launcher/view/Ha;
+# Both sensor paths run on the GL thread. Retain one invalidation until gestures
+# and the corresponding page animation have finished.
+.method static deferWhilePaging()Z
+    .locals 3
+    invoke-static {}, Lcom/smartisanos/launcher/view/Eb;->getInstance()Lcom/smartisanos/launcher/view/Eb;
     move-result-object v0
-    const/4 v1, 0x2
-    invoke-virtual {v0, v1}, Lcom/smartisanos/launcher/view/Ha;->Mb(I)Z
-    move-result v0
-    :done
-    return v0
+    if-eqz v0, :idle
+    invoke-virtual {v0}, Lcom/smartisanos/launcher/view/Eb;->Ih()Lcom/smartisanos/launcher/view/b/fa;
+    move-result-object v0
+    if-eqz v0, :idle
+    invoke-virtual {v0}, Lcom/smartisanos/launcher/view/b/fa;->isPagingOrDragging()Z
+    move-result v1
+    if-eqz v1, :idle
+    invoke-static {}, Lcom/smartisanos/smengine/Ra;->getInstance()Lcom/smartisanos/smengine/Ra;
+    move-result-object v0
+    iput-boolean v1, v0, Lcom/smartisanos/smengine/Ra;->pagingShadowPending:Z
+    return v1
 
     :idle
     const/4 v0, 0x0

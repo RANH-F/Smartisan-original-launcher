@@ -589,6 +589,7 @@ public final class QuickDesktopController {
             hostWindow.setTouchable(touchable);
             hostWindowTouchable = touchable;
             try {
+                notifyOneStepWillShow(hostWindow);
                 hostWindow.showAtLocation(root, Gravity.TOP | Gravity.START, 0, 0);
                 Log.i(TAG, "QD_HOST_WINDOW_SHOW touchable=" + touchable);
             } catch (RuntimeException error) {
@@ -601,6 +602,23 @@ public final class QuickDesktopController {
             hostWindow.update();
             Log.i(TAG, "QD_HOST_WINDOW_TOUCHABLE touchable=" + touchable);
         }
+    }
+
+    private static java.lang.reflect.Method sOneStepQuickDesktopHook;
+    private static boolean sOneStepQuickDesktopHookChecked;
+
+    private static void notifyOneStepWillShow(PopupWindow window) {
+        if (window == null) return;
+        try {
+            if (!sOneStepQuickDesktopHookChecked) {
+                sOneStepQuickDesktopHookChecked = true;
+                sOneStepQuickDesktopHook = Class.forName("com.smartisan.onestep.fusion.LauncherFusionHook")
+                        .getMethod("onQuickDesktopWillShow", PopupWindow.class);
+            }
+            if (sOneStepQuickDesktopHook != null) {
+                sOneStepQuickDesktopHook.invoke(null, window);
+            }
+        } catch (Throwable ignored) {}
     }
 
     private static void dismissHostWindow() {

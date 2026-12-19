@@ -44,10 +44,13 @@ public final class SmartisanBadgeListenerService extends NotificationListenerSer
     @Override
     public void onListenerDisconnected() {
         super.onListenerDisconnected();
+        BadgeBridge.reconnect(this);
+    }
+
+    @Override
+    public void onDestroy() {
         BadgeBridge.markServiceDisconnected();
-        if (Build.VERSION.SDK_INT >= 24) {
-            requestRebind(new android.content.ComponentName(this, SmartisanBadgeListenerService.class));
-        }
+        super.onDestroy();
     }
 
     private void rebuild() {
@@ -197,7 +200,18 @@ public final class SmartisanBadgeListenerService extends NotificationListenerSer
                 continue;
             }
             android.util.Log.d("SmartisanBadge", "BADGE_COUNT_ACCEPTED pkg=" + pkg + " key=" + token);
-            count += n.number > 0 ? n.number : 1;
+            int value = Math.max(1, Math.min(999, n.number));
+            if (n.extras != null && ("com.tencent.mm".equals(pkg) || "com.tencent.mobileqq".equals(pkg))) {
+                try {
+                    value = MessageBadgeCount.resolve(value,
+                            n.extras.getCharSequence(Notification.EXTRA_TITLE),
+                            n.extras.getCharSequence(Notification.EXTRA_TEXT),
+                            n.extras.getCharSequence(Notification.EXTRA_SUB_TEXT));
+                } catch (android.os.BadParcelableException malformed) {
+                    // Keep the platform count if vendor extras cannot be unpacked.
+                }
+            }
+            count += value;
             if (count >= 999) {
                 count = 999;
                 break;

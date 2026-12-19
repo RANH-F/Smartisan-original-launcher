@@ -57,16 +57,23 @@ public final class BadgeBridge {
         }
     }
 
-    /** Replays persisted counts after the dynamically registered original receiver is alive. */
-    public static void replay(Context context) {
-        if (Build.VERSION.SDK_INT >= 24 && hasNotificationAccess(context)) {
-            try {
-                final ComponentName listener = new ComponentName(
-                        context, SmartisanBadgeListenerService.class);
-                NotificationListenerService.requestRebind(listener);
-            } catch (Throwable ignored) {
-            }
+    private static void requestConnection(Context context) {
+        if (Build.VERSION.SDK_INT < 24 || sServiceSynchronized) return;
+        try {
+            NotificationListenerService.requestRebind(
+                    new ComponentName(context, SmartisanBadgeListenerService.class));
+        } catch (RuntimeException failure) {
+            android.util.Log.w("SmartisanBadge", "Listener rebind failed", failure);
         }
+    }
+
+    /** Replays persisted counts after the dynamically registered original receiver is alive. */
+    public static synchronized void replay(Context context) {
+        if (hasNotificationAccess(context)) requestConnection(context);
+        replayCounts(context);
+    }
+
+    private static void replayCounts(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         Set<String> rows = prefs.getStringSet(COUNTS, null);
         if (rows == null) {
@@ -110,6 +117,8 @@ public final class BadgeBridge {
             sServiceSynchronized = false;
             return;
         }
+        // An unchanged snapshot says nothing about a failed or lost system binding.
+        requestConnection(context);
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         Set<String> rows = prefs.getStringSet(COUNTS, null);
         int hash = rows == null ? 0 : new HashSet<String>(rows).hashCode();
@@ -119,7 +128,7 @@ public final class BadgeBridge {
         }
         sLastReplayAccess = access;
         sLastReplayHash = hash;
-        replay(context);
+        replayCounts(context);
     }
 
     static synchronized void markServiceSynchronized(Set<String> rows) {
@@ -132,59 +141,60 @@ public final class BadgeBridge {
         sServiceSynchronized = false;
     }
 
+    static synchronized void reconnect(Context context) {
+        markServiceDisconnected();
+        if (hasNotificationAccess(context)) requestConnection(context);
+    }
+
     /** Called by the original sweep animation after its local badge database is cleared. */
+    @SuppressWarnings("unchecked")
     public static void suppressPackages(Context context, Collection packages) {
         if (packages == null || packages.isEmpty()) {
             return;
         }
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        SharedPreferences.Editor editor = prefs.edit();
         Map<String, ?> all = prefs.getAll();
-        Set<String> oldRows = prefs.getStringSet(COUNTS, null);
-        Set<String> newRows = oldRows == null
-                ? new HashSet<String>() : new HashSet<String>(oldRows);
+        if (all.isEmpty()) return;
+        Set<String> targets = new HashSet<>();
         for (Object value : packages) {
-            if (!(value instanceof String)) {
-                continue;
-            }
-            String pkg = (String) value;
-            for (String key : all.keySet()) {
-                if (key.startsWith(ACTIVE_PREFIX + pkg + "|")) {
-                    Set<String> active = prefs.getStringSet(key, null);
-                    String badgeId = key.substring(ACTIVE_PREFIX.length());
-                    if (active != null) {
-                        editor.putStringSet(SUPPRESSED_PREFIX + badgeId,
-                                new HashSet<String>(active));
-                    }
-                    replaceCount(newRows, badgeId, 0);
-                    int pipe = badgeId.lastIndexOf('|');
-                    if (pipe > 0) {
-                        try {
-                            dispatch(context, pkg,
-                                    Integer.parseInt(badgeId.substring(pipe + 1)), 0);
-                        } catch (NumberFormatException ignored) {
-                        }
-                    }
-                }
-            }
-            if (oldRows != null) {
-                for (String row : new HashSet<String>(oldRows)) {
-                    int equals = row == null ? -1 : row.lastIndexOf('=');
-                    String badgeId = equals > 0 ? row.substring(0, equals) : "";
-                    int pipe = badgeId.lastIndexOf('|');
-                    if (pipe <= 0 || !pkg.equals(badgeId.substring(0, pipe))) {
-                        continue;
-                    }
-                    replaceCount(newRows, badgeId, 0);
-                    try {
-                        dispatch(context, pkg,
-                                Integer.parseInt(badgeId.substring(pipe + 1)), 0);
-                    } catch (NumberFormatException ignored) {
-                    }
+            if (value instanceof String) targets.add((String) value);
+        }
+        // Active notifications and persisted counts usually describe the same UID.
+        // Use one snapshot and broadcast each clear only once, including count-only rows.
+        Set<String> clears = new HashSet<>();
+        for (String key : all.keySet()) {
+            if (!key.startsWith(ACTIVE_PREFIX)) continue;
+            String id = key.substring(ACTIVE_PREFIX.length());
+            int pipe = id.lastIndexOf('|');
+            if (pipe > 0 && targets.contains(id.substring(0, pipe))) clears.add(id);
+        }
+        Set<String> oldRows = (Set<String>) all.get(COUNTS);
+        if (oldRows != null) {
+            for (String row : oldRows) {
+                int equals = row == null ? -1 : row.lastIndexOf('=');
+                int pipe = equals > 0 ? row.lastIndexOf('|', equals) : -1;
+                if (pipe > 0 && targets.contains(row.substring(0, pipe))) {
+                    clears.add(row.substring(0, equals));
                 }
             }
         }
-        editor.putStringSet(COUNTS, newRows).apply();
+        if (clears.isEmpty()) return;
+        SharedPreferences.Editor editor = prefs.edit();
+        Set<String> newRows = oldRows == null ? new HashSet<String>() : new HashSet<>(oldRows);
+        for (String id : clears) {
+            Set<String> active = (Set<String>) all.get(ACTIVE_PREFIX + id);
+            if (active != null && !active.equals(all.get(SUPPRESSED_PREFIX + id))) {
+                editor.putStringSet(SUPPRESSED_PREFIX + id, new HashSet<>(active));
+            }
+            replaceCount(newRows, id, 0);
+            int pipe = id.lastIndexOf('|');
+            try {
+                dispatch(context, id.substring(0, pipe), Integer.parseInt(id.substring(pipe + 1)), 0);
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        if (!newRows.equals(oldRows)) editor.putStringSet(COUNTS, newRows);
+        editor.apply();
     }
 
     public static void onPackageLaunched(Context context, String packageName) {

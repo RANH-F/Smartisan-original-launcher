@@ -218,7 +218,14 @@ $bt = Get-ChildItem D:\sdk\build-tools -Directory |
 & "$($bt.FullName)\apksigner.bat" verify --verbose build\launcher-signed.apk
 ```
 
-安装到模拟器 / 设备：
+已设移植版为默认桌面的 X200s 做同版本覆盖测试时，先退出桌面到系统设置，换包期间不要连续请求 HOME。以下脚本要求已解锁、已安装单 APK 移植版且系统设置包为 com.android.settings。它在安装前核对包名，使用流式安装，等新路径及在机文件哈希核验通过后再回桌面。它不能阻止 ROM 在换包期间自行启动旧进程。
+
+```powershell
+$serial = Read-Host "ADB 设备序列号"
+python tools/install_launcher.py $serial build/launcher-signed.apk --adb D:\sdk\platform-tools\adb.exe --aapt2 "$($bt.FullName)\aapt2.exe"
+```
+
+首次安装到模拟器 / 设备：
 
 ```powershell
 D:\sdk\platform-tools\adb.exe install -r build\launcher-signed.apk

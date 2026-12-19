@@ -11956,10 +11956,18 @@
 
     const/4 v2, 0x0
 
+    invoke-static {v0}, Lcom/smartisanos/launcher/theme/ProjectionPng;->encodeActiveIcon(Landroid/graphics/Bitmap;)[B
+    move-result-object v3
+    if-eqz v3, :active_png_fallback
+    move-object v2, v3
+    goto :active_png_ready
+
+    :active_png_fallback
     invoke-static {v0, v2}, Lcom/smartisanos/launcher/e/s;->b(Landroid/graphics/Bitmap;Z)[B
 
     move-result-object v2
 
+    :active_png_ready
     invoke-virtual {v1, v2}, Lcom/smartisanos/launcher/data/ItemInfo;->a([B)V
 
     .line 8

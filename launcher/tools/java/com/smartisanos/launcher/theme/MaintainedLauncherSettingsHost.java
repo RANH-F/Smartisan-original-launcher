@@ -8092,6 +8092,11 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
+    private static boolean prefersActivityLaunch(String vendor) {
+        return "Meizu".equalsIgnoreCase(vendor) || "Xiaomi".equalsIgnoreCase(vendor)
+                || "Redmi".equalsIgnoreCase(vendor) || "Poco".equalsIgnoreCase(vendor);
+    }
+
     public static void startActivityForUser(Context context, Intent intent, android.os.Bundle options,
                                              int userId) throws Exception {
         if (context == null || intent == null) {
@@ -8139,18 +8144,22 @@ public final class MaintainedLauncherSettingsHost {
                 LauncherBelowKeyguardCompat.onExternalApplicationLaunched(context);
                 return;
             }
-            if (component != null && Process.myUserHandle().equals(targetUser)
-                    && Log.isLoggable("LauncherPrimaryRoute", Log.DEBUG)) {
+            boolean plainEntry = component != null && intent.getData() == null
+                    && intent.getType() == null && intent.getSelector() == null;
+            boolean useActivityRoute = plainEntry && (prefersActivityLaunch(Build.MANUFACTURER)
+                    || prefersActivityLaunch(Build.BRAND));
+            if (plainEntry && Process.myUserHandle().equals(targetUser)
+                    && (useActivityRoute || Log.isLoggable("LauncherPrimaryRoute", Log.DEBUG))) {
                 Intent primary = new Intent(Intent.ACTION_MAIN)
                         .addCategory(Intent.CATEGORY_LAUNCHER)
                         .setComponent(component)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                 primary.setSourceBounds(intent.getSourceBounds());
-                Log.i("LauncherAppLaunch", "current_user_probe pkg=" + targetPackage + " user=" + userId);
+                Log.i("LauncherAppLaunch", "current_user_direct pkg=" + targetPackage + " user=" + userId);
                 try {
                     context.startActivity(primary, options);
                 } catch (android.content.ActivityNotFoundException | SecurityException error) {
-                    Log.w("LauncherAppLaunch", "current_user_probe_failed pkg=" + targetPackage, error);
+                    Log.w("LauncherAppLaunch", "current_user_direct_failed pkg=" + targetPackage, error);
                     primary = null;
                 }
                 if (primary != null) {
@@ -8158,8 +8167,12 @@ public final class MaintainedLauncherSettingsHost {
                     return;
                 }
             }
+            // Match maintained's profile call without forwarding the owner's animation options.
+            boolean plainProfile = useActivityRoute && userId > 0
+                    && !Process.myUserHandle().equals(targetUser);
             ComponentName launched = launchMainActivity(launcherApps, targetUser, component,
-                    targetPackage, intent.getSourceBounds(), options, userId);
+                    targetPackage, plainProfile ? null : intent.getSourceBounds(),
+                    plainProfile ? null : options, userId);
             if (launched != null) {
                 LauncherBelowKeyguardCompat.onExternalApplicationLaunched(context);
                 if (userId <= 0 && component != null && !component.equals(launched)) {

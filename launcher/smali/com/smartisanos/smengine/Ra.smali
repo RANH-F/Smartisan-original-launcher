@@ -4,6 +4,9 @@
 
 
 # static fields
+# GL thread only. All model callbacks drained by p.update share this tick.
+.field public static pagingCellUpdated:Z
+
 .field private static _U:J
 
 .field private static aV:Ljava/lang/Object;
@@ -28,7 +31,7 @@
 
 
 # instance fields
-.field overviewShadowPending:Z
+.field pagingShadowPending:Z
 
 .field private AU:Lcom/smartisanos/smengine/m;
 
@@ -1378,6 +1381,8 @@
     .line 2
     :cond_0
     # Snapshot before input callbacks can create a Folder in this engine tick.
+    const/4 v0, 0x0
+    sput-boolean v0, Lcom/smartisanos/smengine/Ra;->pagingCellUpdated:Z
     invoke-static {}, Lcom/smartisanos/launcher/view/Eb;->getInstance()Lcom/smartisanos/launcher/view/Eb;
     move-result-object v2
     if-eqz v2, :folder_creation_snapshot_done
@@ -1442,21 +1447,21 @@
     invoke-virtual {v0, v1}, Lcom/smartisanos/smengine/b/i;->ea(F)V
 
     # Resolve after input and tween updates, including cancellation and rapid reversals.
-    iget-boolean v0, p0, Lcom/smartisanos/smengine/Ra;->overviewShadowPending:Z
-    if-eqz v0, :overview_shadow_done
-    if-eqz v3, :overview_shadow_done
-    invoke-virtual {v3}, Lcom/smartisanos/launcher/view/Eb;->Gh()Lcom/smartisanos/launcher/view/b/fa;
-    move-result-object v0
-    invoke-static {v0}, Lcom/smartisanos/smengine/Qa;->overviewMoving(Lcom/smartisanos/launcher/view/b/fa;)Z
+    iget-boolean v0, p0, Lcom/smartisanos/smengine/Ra;->pagingShadowPending:Z
+    if-eqz v0, :paging_shadow_done
+    if-eqz v3, :paging_shadow_done
+    invoke-static {}, Lcom/smartisanos/smengine/Qa;->deferWhilePaging()Z
     move-result v0
-    if-nez v0, :overview_shadow_done
-    iput-boolean v0, p0, Lcom/smartisanos/smengine/Ra;->overviewShadowPending:Z
+    if-nez v0, :paging_shadow_done
     iget-object v0, p0, Lcom/smartisanos/smengine/Ra;->vU:Lcom/smartisanos/smengine/Q;
     invoke-virtual {v0}, Lcom/smartisanos/smengine/Q;->getRootNode()Lcom/smartisanos/smengine/SceneNode;
     move-result-object v0
-    if-eqz v0, :overview_shadow_done
+    if-eqz v0, :paging_shadow_done
+    const/4 v1, 0x0
+    iput-boolean v1, p0, Lcom/smartisanos/smengine/Ra;->pagingShadowPending:Z
+    invoke-virtual {p0}, Lcom/smartisanos/smengine/Ra;->resumeShadowTransition()V
     invoke-virtual {v0}, Lcom/smartisanos/smengine/SceneNode;->forceUpdateNeedDisplay()V
-    :overview_shadow_done
+    :paging_shadow_done
 
     .line 9
     iget-object v0, p0, Lcom/smartisanos/smengine/Ra;->vU:Lcom/smartisanos/smengine/Q;
@@ -2593,6 +2598,18 @@
     return p0
 .end method
 
+# GL queue only. Texture publication can finish for many icons in one frame.
+.method public requestProjectionRedraw()V
+    .locals 1
+    iget-boolean v0, p0, Lcom/smartisanos/smengine/Ra;->pagingShadowPending:Z
+    if-nez v0, :done
+    const/4 v0, 0x1
+    iput-boolean v0, p0, Lcom/smartisanos/smengine/Ra;->pagingShadowPending:Z
+    invoke-virtual {p0}, Lcom/smartisanos/smengine/Ra;->wt()V
+    :done
+    return-void
+.end method
+
 .method public wt()V
     .locals 0
 
@@ -2671,6 +2688,12 @@
     move-result v1
     return v1
     :steady_light_restore
+    # A new registration supersedes any stale target even inside the dead band.
+    iget-boolean v2, v0, Lcom/smartisanos/smengine/Oa;->running:Z
+    if-eqz v2, :steady_light_ready
+    iput v1, v0, Lcom/smartisanos/smengine/Oa;->nU:F
+    iput v1, v0, Lcom/smartisanos/smengine/Oa;->mU:F
+    :steady_light_ready
     const/4 v3, 0x0
     :restore_known_light
     invoke-virtual {p0}, Lcom/smartisanos/smengine/Ra;->tt()Z

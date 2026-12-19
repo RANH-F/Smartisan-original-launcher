@@ -13,6 +13,9 @@
 
 ## 当前状态与开发
 
+- [桌面设置与 Smartisan Icon「我的」统一方案](development/PRO3_SETTINGS_PLAN.md)，含坚果 Pro 3 原机素材、OneStep 转场参考、两端实施顺序与验收要求。
+- [桌面设置分阶段重写与功能保护](development/SETTINGS_REWRITE_PLAN.md)及[现有调用和布局清单](development/SETTINGS_REWRITE_INVENTORY.md)，用于逐页迁移、回归与回退。
+
 - [开发与修复日志](development/DEVELOPMENT_LOG.md)：唯一修复流水入口；顶部看当前状态，下方每个日期一节、倒序查根因、修改、验证和风险。
 - [启动与性能专项计划](development/LAUNCHER_FIX_AND_OPTIMIZATION_PLAN.md)：只维护当前剩余事项、执行顺序和验收边界，不复制开发流水。
 - [备份、壁纸与源码体积](development/BACKUP_WALLPAPER_AND_SOURCE_SIZE.md)：真机备份归因、壁纸恢复、旧档兼容和测试边界。

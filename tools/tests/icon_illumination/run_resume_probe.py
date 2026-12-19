@@ -27,6 +27,9 @@ def main():
         return r.stdout
     fixtures={
         S+'n.java': 'package com.smartisanos.smengine;public class n {public static java.util.ArrayDeque<Runnable> events=new java.util.ArrayDeque<>();Runnable r;public static n obtain(){return new n();}public void j(Runnable v){r=v;}public void q(float f){events.add(r);}}',
+        S+'Qa.java': 'package com.smartisanos.smengine;public class Qa {public static boolean deferWhilePaging(){return false;}}',
+        L+'view/Ha.java': 'package com.smartisanos.launcher.view;public class Ha {public static boolean drag;public static Ha getInstance(){return new Ha();}public boolean Mb(int flag){return flag==2 && drag;}}',
+        L+'data/Constants.java': 'package com.smartisanos.launcher.data;public class Constants {public static boolean isMultiPageMode(int mode){return mode==2;}}',
         S+'Oa.java': 'package com.smartisanos.smengine;public class Oa implements Runnable {public int start,duration=300;public float mU,nU,currentLux;public boolean running,suspended,hasSample;public void run(){}}',
         S+'Na.java': 'package com.smartisanos.smengine;public class Na {public float[] iU=new float[16];public int[] jU=new int[8];public float shadowRadius,kU,lU=.5f,x,y,scale;}',
         S+'Ka.java': 'package com.smartisanos.smengine;public class Ka extends n {public Ka(Ra r,int i){}}',
@@ -34,12 +37,13 @@ def main():
         S+'SceneNode.java': 'package com.smartisanos.smengine;public class SceneNode {public static int invalidations;public void forceUpdateNeedDisplay(){invalidations++;}}',
         S+'Q.java': 'package com.smartisanos.smengine;public class Q {public SceneNode getRootNode(){return new SceneNode();}}',
         S+'Ra.java': '''package com.smartisanos.smengine;public class Ra {
+public boolean pagingShadowPending;public int wakes;public void requestProjectionRedraw(){}
 public static Na[] bV={new Na()};public static Ra instance=new Ra();public static Oa gV=new Oa();public static boolean dV;public static float eV=5000,fV=0;
 public static boolean sunny=true;public static float opacity;public int VU=2000;public static Ea textures=new Ea();
 private final com.smartisanos.smengine.a.k SU=new com.smartisanos.smengine.a.k();
 public static Ra getInstance(){return instance;}public boolean w(float a,float b){return false;}
 public static Oa resumeShadowOwner(){return gV;}public void resumeShadowTransition(){}public boolean restoreShadowLux(float f){return true;}public void applyShadowLux(float a,float b){}
-public int lt(){return VU;}public Q jt(){return new Q();}public void wt(){}public boolean tt(){return sunny;}public void V(float f){opacity=f;SU.z=f;}
+public int lt(){return VU;}public Q jt(){return new Q();}public void wt(){wakes++;}public boolean tt(){return sunny;}public void V(float f){opacity=f;SU.z=f;}
 public static Ma ae(){return new Ma();}public static float S(float f){return qa(f);}private static float qa(float f){return f;}
 public void q(int i,boolean b){}public void c(int i,float a,float b,float c,float d){}public void c(int[] i){}public void W(float f){}public void U(float f){}
 public Ea rt(){return textures;}public static com.smartisanos.launcher.va access$200(){return new com.smartisanos.launcher.va();}}''',
@@ -50,13 +54,14 @@ public Ea rt(){return textures;}public static com.smartisanos.launcher.va access
         L+'view/Eb.java': 'package com.smartisanos.launcher.view;public class Eb {public static Eb getInstance(){return new Eb();}public com.smartisanos.launcher.view.b.fa Ih(){return new com.smartisanos.launcher.view.b.fa();}public com.smartisanos.launcher.view.b.fa Gh(){return Ih();}}',
         S+'F.java': 'package com.smartisanos.smengine;public class F {}',
         L+'view/b/t.java': 'package com.smartisanos.launcher.view.b;public class t {public static com.smartisanos.smengine.F Ur(){return null;}}',
-        L+'view/b/fa.java': 'package com.smartisanos.launcher.view.b;public class fa {public static boolean editing;public boolean vm(){return editing;}public int getSinglePageMode(){return 9;}}',
+        L+'view/b/fa.java': 'package com.smartisanos.launcher.view.b;public class fa {public static boolean editing,slide,single;public static int mode;public int Dl(){return mode;}public boolean Hr(){return slide;}public boolean hasPositivePageScrollProgress(){return single;}public final boolean isPagingOrDragging(){return false;}public boolean vm(){return editing;}public int getSinglePageMode(){return 9;}}',
         L+'ub.java': 'package com.smartisanos.launcher;public class ub {public static ub getInstance(){return new ub();}public boolean Rc(){return true;}public boolean S(int v){return true;}public void Sc(){}}',
         L+'theme/IconIlluminationCompat.java': '''package com.smartisanos.launcher.theme;public class IconIlluminationCompat {
 public static long epoch=1000;public static long sensorEpoch(android.hardware.SensorEventListener l){return active?epoch:0;}
 public static boolean active=true;public static boolean sensorActive(android.hardware.SensorEventListener l){return active;}
 public static boolean acceptsSensorEvent(android.hardware.SensorEventListener l,long t){return active&&t>=1000;}
 public static void traceLightFrame(float a,float b,int c){}public static void traceProjectionBinding(String s,boolean b){}
+public static android.graphics.Bitmap decodeMaterialFile(String s){return android.graphics.BitmapFactory.decodeFile(s);}
 public static boolean projectionFileReadable(String s){return true;}public static void projectionReadFailed(String s){}
 public static boolean isProjectionTexture(String s){return s!=null&&s.contains("/shadow/");}
 public static boolean allProjectionLayersBound(boolean[] b){for(boolean v:b)if(!v)return false;return true;}}''',
@@ -68,7 +73,7 @@ public static boolean allProjectionLayersBound(boolean[] b){for(boolean v:b)if(!
         S+'Da.java': '''package com.smartisanos.smengine;public class Da {android.graphics.Bitmap bitmap;public Da(int a,int b,int c,int d,android.graphics.Bitmap p){bitmap=p;}
 public void Ub(boolean b){}public void Tb(boolean b){}public void e(int a,int b,int c,int d){}public boolean Sb(boolean b){return bitmap!=null;}
 public static boolean _a(String s){return false;}public static String Ya(String s){return s;}public static boolean g(String[] s){return false;}public static int Za(String s){return -1;}}''',
-        S+'P.java': 'package com.smartisanos.smengine;public class P {public static void glActiveTexture(int i){}}',
+        S+'P.java': 'package com.smartisanos.smengine;public class P {public static void glBindTexture(int target,int id){}public static void glActiveTexture(int i){}}',
         S+'y.java': 'package com.smartisanos.smengine;public class y {}',
         S+'mymaterial/f.java': '''package com.smartisanos.smengine.mymaterial;import com.smartisanos.smengine.*;public class f {
 private static com.smartisanos.launcher.va log=new com.smartisanos.launcher.va();private String[] XV=new String[8];private Ca[] YV=new Ca[8];private boolean[] ZV=new boolean[8],jW=new boolean[8];public static String fallback;public static int draws;
@@ -92,6 +97,21 @@ reset();com.smartisanos.launcher.J j=new com.smartisanos.launcher.J();com.smarti
 reset();sensor.onSensorChanged(event(3000,2000));IconIlluminationCompat.epoch++;drain();check(!Ra.gV.running,"older GL delivery survived re-registration epoch");sensor.onSensorChanged(event(2500,2000));drain();check(j.zg==2500,"current epoch reading lost");
 reset();com.smartisanos.launcher.J first=new com.smartisanos.launcher.J();first.zg=20;com.smartisanos.launcher.r initial=new com.smartisanos.launcher.r(first);initial.onSensorChanged(event(20,2000));drain();check(Ra.gV.hasSample&&Ra.gV.currentLux==20&&!Ra.gV.running,"first reading matching legacy default was ignored");check(Math.abs(Ra.opacity-expected(20,Ra.sunny?.5f:.7f))<.00001f,"first sample used fake default brightness");
 w.V(.7f);w.restoreShadowLux(20);check(Math.abs(Ra.opacity-expected(20,Ra.sunny?.5f:.7f))<.00001f,"unchanged resume left overwritten profile intensity");int invalidations=SceneNode.invalidations;check(w.restoreShadowLux(20)&&SceneNode.invalidations==invalidations,"unchanged opacity invalidated the scene");w.applyShadowLux(20,.5f);check(Math.abs(Ra.opacity-expected(20,.5f))<.00001f,"weather preset coefficient changed");Ra.opacity=.7f;w.q(0,false);check(Math.abs(Ra.opacity-expected(20,.5f))<.00001f,"weather refresh erased known lux");reset();w.q(0,false);check(Ra.opacity==.5f,"sensor-unavailable weather fallback changed");
+reset();w.restoreShadowLux(20);w.w(20,900);n.events.remove().run();float restored=Ra.gV.currentLux;
+w.restoreShadowLux(restored);drain();check(Math.abs(Ra.gV.currentLux-restored)<.001f,"stale light target after resume");
+w.wakes=0;w.pagingShadowPending=false;
+for(int i=0;i<95;i++)w.requestProjectionRedraw();
+check(w.wakes==1&&w.pagingShadowPending,"projection burst queued multiple redraws");
+for(int mode:new int[]{1,2}){
+    reset();fa.mode=mode;w.pagingShadowPending=false;com.smartisanos.launcher.view.Ha.drag=true;
+    int before=SceneNode.invalidations;w.w(20,900);n.events.remove().run();
+    check(w.pagingShadowPending&&Ra.gV.suspended&&n.events.isEmpty(),"light did not pause during drag");
+    com.smartisanos.launcher.view.Ha.drag=false;fa.slide=mode==2;fa.single=mode==1;
+    check(Qa.deferWhilePaging()&&SceneNode.invalidations==before,"redraw during slide");
+    w.w(900,650);fa.slide=fa.single=false;check(!Qa.deferWhilePaging(),"still deferred at rest");
+    w.resumeShadowTransition();w.resumeShadowTransition();check(n.events.size()==1,"duplicate settle");drain();
+    check(Math.abs(Ra.gV.currentLux-650)<.001f,"latest target lost after paging");
+}
 File dir=new File(args[0],"shadow");dir.mkdirs();f material=new f();String missing=new File(dir,"app_1.png").toString();check(material.read(missing)==null,"missing projection borrowed settings contour");check(!material.bind(missing)&&Ra.textures.bb(missing)==null,"missing projection poisoned texture cache");Bitmap originalFallback=material.read(args[0]+"/ordinary.png");check(originalFallback!=null,"ordinary fallback changed");String[] names=new String[8];for(int i=0;i<8;i++){names[i]=new File(dir,"test_"+(i+1)+".png").toString();if(i==7)continue;try(FileOutputStream o=new FileOutputStream(names[i])){Bitmap.createBitmap(2,2,Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG,100,o);}}
 h multi=new h();multi.names(names);f.draws=0;multi.a(new SceneNode(),new y(),false);check(f.draws==0,"partial eight-layer bundle entered draw");try(FileOutputStream o=new FileOutputStream(names[7])){Bitmap.createBitmap(2,2,Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG,100,o);}multi.a(new SceneNode(),new y(),false);check(f.draws==1,"correct late layer failed to recover without node recreation");Ra.textures.tT.put(missing,new Da(1,1,0,0,null));check(!material.bind(missing)&&Ra.textures.bb(missing)==null,"failed resident projection was never evicted");Ra.textures.tT.put("Textures/body.png",new Da(1,1,0,0,null));Ra.textures.resetProjectionBindings();check(Ra.textures.tT.size()==1&&Ra.textures.tT.containsKey("Textures/body.png"),"context reset altered ordinary texture descriptors");multi.a(new SceneNode(),new y(),false);check(f.draws==2,"new context failed to rebind eight layers without node reconstruction");System.out.println("PASS RESUME_AND_BIND_CHECKS="+checks);}}
 ''',
@@ -125,6 +145,10 @@ h multi=new h();multi.names(names);f.draws=0;multi.a(new SceneNode(),new y(),fal
     base=ROOT/('build/illumination-resume-20261009/before-src/launcher/smali' if a.baseline else 'launcher/smali')
     substitutions={S+'Ra.smali': ['.method public lt()I','.method public w(FF)Z','.method private static qa(F)F','.method static synthetic S(F)F'],S+'Oa.smali':['.method public run()V'],S+'mymaterial/f.smali':['.method protected hb(','.method protected a(Ljava/lang/String;Lcom/smartisanos/smengine/Ca;I)Z','.method protected Ht()V'],S+'mymaterial/h.smali':['.method public a(Lcom/smartisanos/smengine/SceneNode;Lcom/smartisanos/smengine/y;Z)V']}
     if not a.baseline:substitutions[S+'Ra.smali']+=['.method public static resumeShadowOwner()', '.method public resumeShadowTransition()', '.method public restoreShadowLux(F)Z', '.method public applyShadowLux(FF)V', '.method public q(IZ)V'];substitutions[L+'r.smali']=['.method public onSensorChanged(','.method public run()V'];substitutions[S+'mymaterial/f.smali']+=['.method protected projectionTexturesReady()Z'];substitutions[S+'Ea.smali']=['.method public resetProjectionBindings()V']
+    if not a.baseline:
+        substitutions[S+'Ra.smali'].append('.method public requestProjectionRedraw()V')
+        substitutions[S+'Qa.smali']=['.method static deferWhilePaging()Z']
+        substitutions[L+'view/b/fa.smali']=['.method public final isPagingOrDragging()Z']
     for destination,sigs in substitutions.items():
         source=destination.replace('/mymaterial/f.smali','/mymaterial/f.1.smali').replace('/mymaterial/h.smali','/mymaterial/h.1.smali')
         actual=(base/source).read_text('utf8');p=decoded/destination;text=p.read_text('utf8')

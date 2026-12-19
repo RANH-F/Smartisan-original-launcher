@@ -64,6 +64,8 @@ public class ja { public static ja getInstance(){return new ja();}
     selected = out / 'src' / P / 'IconIlluminationCompat.java'
     selected.write_text(owner.read_text(encoding='utf-8'), encoding='utf-8')
     paths += [selected, ROOT / 'launcher/tools/java' / P / 'IconProjectionBlur.java',
+              ROOT / 'launcher/tools/java' / P / 'ProjectionPng.java',
+              Path(__file__).with_name('IconPreviewRepository.java'),
               Path(__file__).with_name('ProjectionCacheProbe.java'),
               Path(__file__).with_name('ProjectionLifecycleProbe.java')]
     classes, dex = out / 'classes', out / 'dex'
