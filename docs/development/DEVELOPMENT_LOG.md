@@ -29,21 +29,6 @@
 - **验证**：`build.bat` 全量编译与正式签名通过，`aapt2 dump badging` 确认 `versionCode='54' versionName='1.6.41'`，产物 `build/launcher-signed.apk`（`58,256,366 B`，SHA-256 `FBC899FC23F3345488BF9C784863B8B7172ACD2B03425F8E82548B7983AEFFDE`）。
 - **剩余**：需在真机同时安装本包与 Smartisan Icon `v1.2.14+` 实测双端点击原图标切换、恢复与专属图标包跳过打包闭环。
 
-#### 与 Smartisan Icon 打通「使用原图标」双向同步（`capabilities >= 7`）
-- **修改**：
-  - `launcher/tools/java/com/smartisanos/home/settings/icons/IconHubSource.java`：新增 `ORIGINAL_ICON_SOURCE_ID = "__original__"`、`isOriginalIconSourceId()`、`isSyncedOriginalChoice()`、`markSyncedOriginalChoice()` 与后台推送方法 `setOriginalIcon()`（`capabilities >= 7` 时向 IconHub 推送 `__original__`，旧版 v6 回退清除已同步的本机自定义图标；切回图库或相册图标时自动清理 `synced_original.` 标记）。
-  - `launcher/tools/java/com/smartisanos/launcher/theme/MaintainedLauncherSettingsHost.java`：在应用图标页点击左侧原图标（`selectOriginal`）时自动调用 `IconHubSource.setOriginalIcon()` 反向同步至 Smartisan Icon；`updateIconHubMatches()` 在收到对端 `__original__` 时自动切换为 `MODE_ORIGINAL`，对端取消原图标后自动切回 `MODE_AUTO` 或相册自定义图；未关联同步的离线 `MODE_ORIGINAL` 与第三方图标包保持独立隔离。
-- **验证**：`build.bat` 全量编译与正式签名通过，`aapt2 dump badging` 确认 `versionCode='54' versionName='1.6.41'`，产物 `build/launcher-signed.apk`（`58,256,366 B`，SHA-256 `FBC899FC23F3345488BF9C784863B8B7172ACD2B03425F8E82548B7983AEFFDE`）。
-- **剩余**：需在真机同时安装本包与 Smartisan Icon `v1.2.14+` 实测双端点击原图标切换、恢复与专属图标包跳过打包闭环。
-
-#### 与 Smartisan Icon 打通「使用原图标」双向同步（`capabilities >= 7`）
-
-- **修改**：
-  - `launcher/tools/java/com/smartisanos/home/settings/icons/IconHubSource.java`：新增 `ORIGINAL_ICON_SOURCE_ID = "__original__"`、`isOriginalIconSourceId()`、`isSyncedOriginalChoice()`、`markSyncedOriginalChoice()` 与后台推送方法 `setOriginalIcon()`（`capabilities >= 7` 时向 IconHub 推送 `__original__`，旧版 v6 回退清除已同步的本机自定义图标；切回图库或相册图标时自动清理 `synced_original.` 标记）。
-  - `launcher/tools/java/com/smartisanos/launcher/theme/MaintainedLauncherSettingsHost.java`：在应用图标页点击左侧原图标（`selectOriginal`）时自动调用 `IconHubSource.setOriginalIcon()` 反向同步至 Smartisan Icon；`updateIconHubMatches()` 在收到对端 `__original__` 时自动切换为 `MODE_ORIGINAL`，对端取消原图标后自动切回 `MODE_AUTO` 或相册自定义图；未关联同步的离线 `MODE_ORIGINAL` 与第三方图标包保持独立隔离。
-- **验证**：`build.bat` 全量编译与正式签名通过，`aapt2 dump badging` 确认 `versionCode='54' versionName='1.6.41'`，产物 `build/launcher-signed.apk`（`58,256,366 B`，SHA-256 `FBC899FC23F3345488BF9C784863B8B7172ACD2B03425F8E82548B7983AEFFDE`）。
-- **剩余**：需在真机同时安装本包与 Smartisan Icon `v1.2.14+` 实测双端点击原图标切换、恢复与专属图标包跳过打包闭环。
-
 #### ColorOS 17 从应用返回时误回首页
 
 - PKX110 日志中两次上滑各触发间隔 50 / 43 ms 的两次 HOME。桌面停止后重新启动，第二次投递早于窗口首次获焦，标准 HOME 分支却允许触发回首页动画。
