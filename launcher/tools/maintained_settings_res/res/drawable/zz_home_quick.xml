@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Pro 3 #C6C6C8 optical 18.5dp quick desktop lightning -->
+    <path android:fillColor="#C6C6C8"
+        android:pathData="M13.8,3.0L5.6,12.9H11.3L10.3,21.0L18.6,10.9H12.9Z"/>
+</vector>

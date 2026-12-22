@@ -88,6 +88,21 @@ public class SettingItemSwitch extends RelativeLayout {
         return toggle;
     }
 
+    /** Only the home page supplies a leading icon. */
+    public void setHomeIcon(int drawableId) {
+        if (title == null || drawableId == 0) return;
+        android.graphics.drawable.Drawable icon = getResources().getDrawable(drawableId);
+        if (icon != null) {
+            int size = dp(24);
+            icon.setBounds(0, 0, size, size);
+            title.setCompoundDrawables(icon, null, null, null);
+        } else {
+            title.setCompoundDrawablesWithIntrinsicBounds(drawableId, 0, 0, 0);
+        }
+        title.setCompoundDrawablePadding(dp(18));
+        HomeRowIcon.fit(title);
+    }
+
     public void setTitle(CharSequence value) {
         if (title != null) {
             title.setText(value);
@@ -158,8 +173,8 @@ public class SettingItemSwitch extends RelativeLayout {
         addView(titleLayout, titleLayoutLp);
 
         title = new TextView(context);
-        title.setTextSize(18);
-        title.setTextColor(0xff333333);
+        title.setTextSize(17);
+        title.setTextColor(0xcc000000);
         title.setSingleLine(true);
         title.setGravity(Gravity.CENTER_VERTICAL);
         title.setIncludeFontPadding(true);

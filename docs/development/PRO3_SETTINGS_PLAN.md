@@ -1,6 +1,6 @@
 # 桌面设置与 Smartisan Icon「我的」统一方案
 
-状态为设计交接，尚未改界面。两端静态界面唯一基准是坚果 Pro 3 原版系统设置。直接提取原机素材。Smartisan-OneStep 只参考页面过渡动画。优先保证桌面和「我的」同类行、卡片、开关看起来一致。所有路径相对于 E:\FANG\smartisan 下各自项目。先独立验收翻页，再分批实施界面，避免性能回归难以定位。
+Launcher 首页已实施，二级与更深页面按[重构方案](SETTINGS_REWRITE_PLAN.md#下一次从这里继续)继续。B7.1 与 B8 全部验收前暂停 IconHub。两端静态界面唯一基准是坚果 Pro 3 原版系统设置。直接提取原机素材。转场也以 Pro 3 原机为准，Smartisan-OneStep 仅辅助核对实现。优先保证桌面和「我的」同类行、卡片、开关看起来一致。所有路径相对于 E:\FANG\smartisan 下各自项目。先独立验收翻页，再分批实施界面，避免性能回归难以定位。
 
 ## 复核基准
 
@@ -23,7 +23,28 @@
 | 桌面设置首页 | 普通功能行带同风格灰色图标 | 保留宫格预览、主题预览及现有分组顺序。详情显示值和箭头，开关行只放开关 |
 | IconHub「我的」首页 | 普通功能行带灰色图标，用户头像不再叠图标 | 保留登录、账号状态、会员信息与现有操作。标题、说明、右值、红点和箭头随内容显示 |
 | 两端二级及更深设置页 | 普通行不带前导图标，释放图标列 | 标题和说明左对齐，单选勾、状态、开关保持尾部对齐。返回按钮、用户头像、应用图稿、作品预览属实际内容，照常保留 |
-| 弹窗及选择面板 | 沿用原有语义图像 | 保留取消、确认、加载、失败重试和危险操作区别，不把弹窗改成首页列表 |
+| 普通选择、编辑与多步流程 | 优先使用原版独立页面 | 保留取消、确认、加载、失败重试。仅系统接管、必要危险确认或有原机依据的短提示保留弹窗 |
+
+## 首页左侧图标实测
+
+用户 2026-12-21 对照图，图一为坚果 Pro 3 系统设置 1080×2340，图二为桌面设置 1260×2800。以白底上 RGB 平均值低于 242 的可见像素取外框，分隔线中心间距为行高。比较同款素材，排除字、卡片边缘和阴影。
+
+| 样本 | Pro 3 | 桌面设置 | 结论 |
+|---|---|---|---|
+| 更新、齿轮、关于 | 50×50 px，行高约 150 px | 67×67 px，行高约 197 px | 占行高约 33.3% 与 34.0%，折合 60 dp 行约 20 和 20.4 dp |
+| 云形 | 53×38 px | 70×51 px | 宽占行高约 35.3% 与 35.5%，不要强制拉成方形 |
+| 圆形图标占屏宽 | 4.63% | 5.32% | 相对屏宽大约 15%。两图行高占屏宽也不同，不能据此把全部图标缩小 15% |
+
+**B5 核对方式。** UI 画布 24 dp 与可见图案约 20 dp 分开量。先用同密度、同字体和显示缩放重测同款素材，记录正常、按下与深色。核对 PNG 透明边界、vector viewport、ImageView 与 compound drawable 是否额外缩放。按原机同款图标与行高比例校准，圆形样本在 197 px 行约 66 px；阈值改为 220 时图二约 65 px，边缘约 1 px 不能单独作为调整依据。保留 72 dp 文字参考线和整行触控区。自绘天气、快速启动等分别核对视觉重量，不能直接套用圆形宽度或统一缩放卡片。
+
+## 原版选图与勾选
+
+以本机 `build/pro3-reference/` 下 DT1902A 解包资料为线索，先核实原机同一业务的运行页面和资源引用，记录包名、资源名、密度、状态、尺寸和使用位置。缺文件需从原机或已归档参考包补证据。不要把 maintained 的同名资源自动认定为原版。
+
+- **应用图标列表** 先看 `stock-decoded/res/layout/app_icon_settings_layout.xml`、`app_icon_settings_item_layout.xml` 的官方图标、改进图标、作者、选中状态及进入详情动作。保留应用真实图稿及用户标识。
+- **选择或替换图标** 先核对 `stock-decoded/res/layout/common_icon_picker_layout.xml`、`common_icon_picker_adapter_item.xml`。已核实这套通用布局有标题、列表、分类及一行三格，底框与选中层引用 `stock-decoded/res/drawable-xxhdpi/common_icon_frame_bg.png` 和 `common_icon_frame_selected.png`。应用替换页与通用选择器是否同一路径仍需原机确认，同业务原版优先。复用原框、留白、选中层、间距和点击反馈，不另画勾或用系统通用选择框。宿主 addChoiceCell 目前传入 preview_picture_selected，需对照原图标选择场景，禁止全局替换其他预览控件。加载失败、重试、已选、未选和滚动复用分别验。
+- **普通单选行** 参考 `framework-decoded/res/layout/setting_item_check_layout.xml` 的尾部 item_check，`drawable/selector_check_icon.xml` 普通态为 selected，按下及聚焦为 selected_highlight。核实应用自身 selector 覆盖、暗色及禁用态。单选勾、预览角标、图标选中框、开关和导航箭头各用对应原件。
+- **导入和验证** 只导入使用到的资源及其依赖，保留密度、透明通道、状态和 NinePatch 拉伸边界，在维护资源包中做独立命名。复核最终包实际加载的资源、Git 跟踪情况及两种宿主截图。找不到原件时保留现有路径并标待验，不宣称原版完成。
 
 ## 原机素材与落地
 
@@ -33,7 +54,7 @@
 - 首页优先查找 setting_item_icon_launcher、display、wallpaper、update、about 等普通竖屏资源。focus 和 land 变体单列。组背景核对 group_list_item_bg_single、top、mid、bottom 选择器与 group_list_single、group_list_single_pressed。整组阴影核对 list_content_item_single_shadow，避免行间叠影。开关核对 switch_ex_bottom、mask、frame、pressed、unpressed 及 dark 变体。顶栏核对 title_bar_bg、title_bar_shadow 与 standard_icon_back_selector。框架有同名素材也必须验证实际引用和截图。
 - 追加原机二级页、开关按下、长标题、深色和大字体截图，标注测量值与推定值。按两端逐项列出原始文件、密度、用途、状态、许可和目标资源名。两端分别随包提供已确认资源，不依赖对方或系统私有框架。无对应图标的项目保留现有图形并单列缺口。
 
-## OneStep 只用于页面转场
+## 原机转场与 OneStep 实现对照
 
 1. 核对实际使用的 OneStep 构建与入口。以设置首页进入边栏设置、顶栏设置并返回作为样例，追踪 ShizukuFusionActivity、EdgeBarSettingsActivity、TopBarSettingsActivity 的启动、主题与 finish。排除多任务、侧栏拉出及 OneStepStageActivity 的无动画路径。不要拿 stage-pro3-motion.py 的最近任务动效替代设置转场。
 2. 同机同系统动画倍率录制进入、返回、手势中断、快速连点。以首个可见变化为零点，逐帧记录总时长、旧页和新页位移比例、透明度、顶栏和阴影是否独立运动、结束帧与触摸恢复。未实测前不指定时长或曲线。
@@ -49,6 +70,8 @@
 5. 第一阶段保留内置 `assets/settings_maintained/maintained-settings-res.apk`、现有语言配置和缓存。现有包只含资源。是否迁移资源另立任务，先清点动态资源名、布局变体、ID、主题与回退，在等价性验证通过之前保留旧载入路径。保持设置与翻页修复各自可独立回退。
 
 ## IconHub 实施顺序
+
+仅在 Launcher B7.1 及 B8.1–B8.6 全部签收后执行。
 
 1. 从 Smartisan-IconHub 的 `android/app/src/main/java/com/smartisan/iconhub/ui/` 开始。先读该仓库 AGENTS、smartisan-icon-ui 技能和生态总规范，对照 `screens/MineScreens.kt` 的 MineScreen 按当前身份导出入口和截图。覆盖未登录、未激活、普通用户、会员、审核和管理员。每种身份只展示现有权限允许的项目。
 2. 第一批保留头像选择、登录、激活、会员与状态区的点击和反馈。第二批依次处理共创组的作品、投稿、批量导入、需求，审核组的审核、举报与下架、用户和邀请码，以及图标包、主题、语言、检查更新、清理缓存、诊断、关于。保留原顺序和显示条件，隐藏行后不残留分隔线或空卡片。

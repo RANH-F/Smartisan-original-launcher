@@ -68,7 +68,27 @@ public class IconManager {
 
     public Drawable getOfficialIcon(RedirectIconInfo info) {
         ResolveInfo resolveInfo = info == null ? null : resolveInfoMap.get(info.getPrimaryId());
-        return resolveInfo == null ? null : resolveInfo.loadIcon(mContext.getPackageManager());
+        return resolveInfo == null ? null : loadApkIcon(mContext.getPackageManager(), resolveInfo);
+    }
+
+    private static Drawable loadApkIcon(PackageManager pm, ResolveInfo info) {
+        if (info == null || pm == null) return null;
+        if (info.activityInfo != null && info.activityInfo.applicationInfo != null) {
+            int icon = info.getIconResource();
+            if (icon != 0) {
+                try {
+                    android.content.res.Resources apk = android.text.TextUtils.isEmpty(info.resolvePackageName)
+                            ? pm.getResourcesForApplication(info.activityInfo.applicationInfo)
+                            : pm.getResourcesForApplication(info.resolvePackageName);
+                    Drawable raw = apk.getDrawableForDensity(icon, android.util.DisplayMetrics.DENSITY_XXXHIGH);
+                    if (raw != null) return raw;
+                } catch (PackageManager.NameNotFoundException | android.content.res.Resources.NotFoundException
+                        | SecurityException unavailable) {
+                    // Retain component fallback when raw APK resources are unavailable.
+                }
+            }
+        }
+        return info.loadIcon(pm);
     }
 
     /** Read-only bridge used by the settings list; loading stays in IconPreviewRepository. */

@@ -5,17 +5,22 @@ import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 public class PreviewSettingItemView extends RelativeLayout {
+    private FrameLayout iconContainer;
     private ImageView previewImage;
     private ImageView checkedImage;
     private TextView previewTitle;
     private Drawable normalDrawable;
     private Drawable focusedDrawable;
+    private boolean pro3OptionMode;
 
     public PreviewSettingItemView(Context context) {
         this(context, null);
@@ -48,8 +53,67 @@ public class PreviewSettingItemView extends RelativeLayout {
         setChecked(false);
     }
 
+    /** Switch this option cell to Nut Pro 3 PreviewOptionItemView proportions and centered red check overlay. */
+    public void configurePro3Option(int iconWidthDp, int iconHeightDp, int overlayResId, float textSizeSp) {
+        pro3OptionMode = true;
+        removeAllViews();
+
+        LinearLayout stack = new LinearLayout(getContext());
+        stack.setOrientation(LinearLayout.VERTICAL);
+        stack.setGravity(Gravity.CENTER_HORIZONTAL);
+        LayoutParams stackLp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        stackLp.addRule(CENTER_IN_PARENT);
+        addView(stack, stackLp);
+
+        iconContainer = new FrameLayout(getContext());
+        int w = dp(iconWidthDp);
+        int h = dp(iconHeightDp);
+        stack.addView(iconContainer, new LinearLayout.LayoutParams(w, h));
+
+        Drawable prevDrawable = previewImage != null ? previewImage.getDrawable() : normalDrawable;
+        boolean wasChecked = checkedImage != null && checkedImage.getVisibility() == VISIBLE;
+        CharSequence titleText = previewTitle != null ? previewTitle.getText() : "";
+        int titleVis = previewTitle != null ? previewTitle.getVisibility() : VISIBLE;
+
+        previewImage = new ImageView(getContext());
+        previewImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        previewImage.setDuplicateParentStateEnabled(true);
+        if (prevDrawable != null) {
+            previewImage.setImageDrawable(prevDrawable);
+        }
+        iconContainer.addView(previewImage, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER));
+
+        checkedImage = new ImageView(getContext());
+        checkedImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        checkedImage.setDuplicateParentStateEnabled(true);
+        if (overlayResId != 0) {
+            checkedImage.setImageResource(overlayResId);
+        }
+        checkedImage.setVisibility(wasChecked ? VISIBLE : GONE);
+        iconContainer.addView(checkedImage, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER));
+
+        previewTitle = new TextView(getContext());
+        previewTitle.setTextSize(textSizeSp);
+        previewTitle.setTextColor(0x80000000);
+        previewTitle.setGravity(Gravity.CENTER);
+        previewTitle.setSingleLine(true);
+        previewTitle.setText(titleText);
+        previewTitle.setVisibility(titleVis);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        titleLp.topMargin = dp(2);
+        stack.addView(previewTitle, titleLp);
+    }
+
     public void setChecked(boolean checked) {
-        if (previewImage != null && normalDrawable != null && focusedDrawable != null) {
+        if (!pro3OptionMode && previewImage != null && normalDrawable != null && focusedDrawable != null) {
             previewImage.setImageDrawable(checked ? focusedDrawable : normalDrawable);
         }
         if (checkedImage != null) {
@@ -99,7 +163,8 @@ public class PreviewSettingItemView extends RelativeLayout {
         }
         boolean isChecked = checkedImage != null && checkedImage.getVisibility() == VISIBLE;
         if (previewImage != null) {
-            Drawable target = isChecked ? focusedDrawable : normalDrawable;
+            Drawable target = (!pro3OptionMode && isChecked && focusedDrawable != null)
+                    ? focusedDrawable : normalDrawable;
             if (target != null) {
                 previewImage.setImageDrawable(target);
             }
@@ -131,7 +196,7 @@ public class PreviewSettingItemView extends RelativeLayout {
         previewTitle = new TextView(context);
         previewTitle.setTextSize(15);
         previewTitle.setTextColor(0xff4f5360);
-        previewTitle.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        previewTitle.setGravity(Gravity.CENTER_HORIZONTAL);
         previewTitle.setSingleLine(true);
         LayoutParams titleLp = new LayoutParams(-2, -2);
         titleLp.topMargin = dp(9);

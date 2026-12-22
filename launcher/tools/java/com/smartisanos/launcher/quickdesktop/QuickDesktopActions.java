@@ -18,6 +18,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.smartisanos.launcher.theme.MaintainedLauncherSettingsHost;
+import com.smartisanos.launcher.theme.SmartisanToast;
 
 import java.util.List;
 import java.util.Locale;
@@ -90,10 +91,10 @@ final class QuickDesktopActions {
         String shortcutId = paymentCode
                 ? "launch_type_offline_wallet" : "launch_type_scan_qrcode";
         if (startWeChatShortcut(context, shortcutId)) return true;
-        Toast.makeText(context, paymentCode
+        SmartisanToast.showCrossApp(context, paymentCode
                 ? "当前微信版本未提供收付款快捷入口，已打开微信"
                 : "当前微信版本未提供扫一扫快捷入口，已打开微信",
-                Toast.LENGTH_SHORT).show();
+                Toast.LENGTH_SHORT);
         return requireHandled(context, launchPackage(context, "com.tencent.mm"), "微信");
     }
 
@@ -293,7 +294,7 @@ final class QuickDesktopActions {
     }
 
     private static boolean unavailable(Context context, String appName) {
-        Toast.makeText(context, "未安装" + appName, Toast.LENGTH_SHORT).show();
+        SmartisanToast.show(context, "未安装" + appName, Toast.LENGTH_SHORT);
         return false;
     }
 }

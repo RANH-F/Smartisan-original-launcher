@@ -88,10 +88,8 @@ public class SettingItemTextVertical extends RelativeLayout {
         LayoutParams arrowLp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         arrowLp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
         arrowLp.addRule(RelativeLayout.CENTER_VERTICAL);
-        // The drawable lives inside this wrap-content view. A 30dp right
-        // padding pushed the visible arrow too far left; the settings layout's
-        // standard right guide is 12dp.
-        arrow.setPadding(0, 0, dp(12), 0);
+        // Pro 3 right guide: 12dp card edge + 6dp right container margin = 18dp.
+        arrow.setPadding(0, 0, dp(18), 0);
         addView(arrow, arrowLp);
 
         LinearLayout texts = new LinearLayout(context);
@@ -99,28 +97,30 @@ public class SettingItemTextVertical extends RelativeLayout {
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setGravity(Gravity.CENTER_VERTICAL);
         LayoutParams textLp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        textLp.rightMargin = dp(30);
+        textLp.rightMargin = dp(8);
         textLp.addRule(RelativeLayout.LEFT_OF, arrow.getId());
         textLp.addRule(RelativeLayout.RIGHT_OF, frameLayout.getId());
         textLp.addRule(RelativeLayout.CENTER_VERTICAL);
-        texts.setPadding(0, 0, 0, 0);
+        texts.setPadding(0, dp(10), 0, dp(10));
         TextView title = new TextView(context);
-        title.setTextSize(18);
-        title.setTextColor(0xff454a5c);
+        title.setTextSize(17);
+        title.setTextColor(0xcc000000);
         title.setSingleLine(true);
         int titleRes = attrRes(attrs, "setting_item_text_vertical_title");
         if (titleRes != 0) title.setText(getResources().getText(titleRes));
         texts.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
         TextView sub = new TextView(context);
-        sub.setTextSize(13.5f);
-        sub.setTextColor(0xff888888);
+        sub.setTextSize(12.5f);
+        sub.setTextColor(0x80000000);
         sub.setMaxLines(2);
         sub.setEllipsize(TextUtils.TruncateAt.END);
         int subRes = attrRes(attrs, "setting_item_text_vertical_subTitle");
         if (subRes != 0) sub.setText(getResources().getText(subRes));
         subTitle = sub;
-        texts.addView(sub, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-1, -2);
+        subLp.topMargin = dp(2);
+        texts.addView(sub, subLp);
         addView(texts, textLp);
     }
 
@@ -168,13 +168,14 @@ public class SettingItemTextVertical extends RelativeLayout {
             settingsFrame = true;
             iconFrame.setVisibility(GONE);
             LayoutParams frameParams = (LayoutParams) frameLayout.getLayoutParams();
-            frameParams.width = dp(56);
+            frameParams.width = dp(60);
             frameParams.height = dp(56);
-            frameParams.leftMargin = dp(26);
-            frameParams.rightMargin = dp(14);
+            frameParams.leftMargin = dp(12);
+            frameParams.rightMargin = 0;
             frameLayout.setLayoutParams(frameParams);
+            int size = HomeRowIcon.size(getResources().getDisplayMetrics());
             FrameLayout.LayoutParams iconParams =
-                    new FrameLayout.LayoutParams(dp(42), dp(46), Gravity.CENTER);
+                    new FrameLayout.LayoutParams(size, size, Gravity.CENTER);
             icon.setLayoutParams(iconParams);
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             icon.setScaleX(settingsIconScale);

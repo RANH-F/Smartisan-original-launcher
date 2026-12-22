@@ -50,7 +50,7 @@ def main():
     atomic=sources['android/util/AtomicFile.java']
     atomic=atomic.replace('public static boolean failStart', 'public static String silentState="",readFailureState="",mismatchState="";public static boolean failCleanup;public static boolean failStart')
     atomic=atomic.replace('public void finishWrite(FileOutputStream s){try{s.close();if(!silentFinish)Files.move(new File(base+".new").toPath(),base.toPath(),StandardCopyOption.REPLACE_EXISTING);}', 'public void finishWrite(FileOutputStream s){try{s.close();File candidate=new File(base+".new");String state=new JSONObject(new String(Files.readAllBytes(candidate.toPath()),java.nio.charset.StandardCharsets.UTF_8)).getString("state");if(!silentFinish&&!state.equals(silentState))Files.move(candidate.toPath(),base.toPath(),StandardCopyOption.REPLACE_EXISTING);if(state.equals(mismatchState))Files.write(base.toPath(),new byte[]{32},StandardOpenOption.APPEND);if(state.equals(readFailureState))failRead=true;}')
-    atomic=atomic.replace('public void failWrite(FileOutputStream s){', 'public void failWrite(FileOutputStream s){if(failCleanup)throw new IllegalStateException("injected cleanup");')
+    atomic=atomic.replace('public void failWrite(FileOutputStream s){', 'public static FileOutputStream failedStream;public void failWrite(FileOutputStream s){if(failCleanup){failedStream=s;throw new IllegalStateException("injected cleanup");}')
     sources['android/util/AtomicFile.java']=atomic
     sources['android/util/Log.java']=sources['android/util/Log.java'].replace('public class Log {','public class Log {public static int w(String t,String s){return 0;}')
     sources['android/database/Cursor.java']='''package android.database;public interface Cursor{boolean moveToNext();String getString(int i);void close();}'''
@@ -216,6 +216,7 @@ public final class DesktopBackupController{
     if(mode.equals("fail-cleanup")){AtomicFile.failState="COPYING_TO_DESTINATION";AtomicFile.failCleanup=true;}
     check(!j.write(e2,BackupOperationJournal.State.COPYING_TO_DESTINATION,null),"failed checkpoint verification or rollback reports false");
     check(e2.state==BackupOperationJournal.State.PREVIEW_READY&&e2.updatedAt==before,"post-finish failure leaves live entry unchanged");
+    if(mode.equals("fail-cleanup"))check(AtomicFile.failedStream!=null&&!AtomicFile.failedStream.getChannel().isOpen(),"rollback exception releases journal stream");
     AtomicFile.failRead=false;AtomicFile.readFailureState="";AtomicFile.mismatchState="";AtomicFile.failState="";AtomicFile.failCleanup=false;
     check(j.write(e2,BackupOperationJournal.State.COPYING_TO_DESTINATION,null)&&j.read().state==BackupOperationJournal.State.COPYING_TO_DESTINATION,"readback or rollback failure permits later confirmed retry");
    }
@@ -370,12 +371,17 @@ public final class DesktopBackupController{
  }
 }'''.replace('\n METHODS\n','\n'+methods+'\n')
     host=(ROOT/'launcher/tools/java/com/smartisanos/launcher/theme/MaintainedLauncherSettingsHost.java').read_text(encoding='utf-8')
-    ui_probe='private static void showBackupFailureDialog(' in host
+    preview_page=(ROOT/'launcher/tools/java/com/smartisanos/launcher/theme/BackupPreviewPage.java').read_text(encoding='utf-8')
+    moved_failure='static void showFailureDialog(' in preview_page
+    ui_probe=moved_failure or 'private static void showBackupFailureDialog(' in host
     if ui_probe:
         sources['android/app/Activity.java']='package android.app;public class Activity{}'
         sources['android/content/res/Resources.java']='package android.content.res;public class Resources{}'
         sources['android/view/View.java']='package android.view;public class View{public interface OnClickListener{void onClick(View v);}}'
-        ui_methods=block(host,'private static void showBackupFailureDialog(')+'\n'+block(host,'private static String backupResultMessage(')
+        failure_block=(block(preview_page,'static void showFailureDialog(').replace('showFailureDialog(','showBackupFailureDialog(',1)
+            if moved_failure else block(host,'private static void showBackupFailureDialog('))
+        result_marker='static String backupResultMessage(' if '    static String backupResultMessage(' in host else 'private static String backupResultMessage('
+        ui_methods=failure_block+'\n'+block(host,result_marker)
         sources[B+'BackupPermissionUiProbe.java']='''package com.smartisanos.launcher.backup;
 import android.app.Activity;import android.content.res.Resources;import android.view.View;
 public final class BackupPermissionUiProbe{

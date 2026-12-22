@@ -45,6 +45,7 @@ public class SwitchEx extends CompoundButton {
     private Bitmap frame;
     private Bitmap mask;
     private Bitmap knob;
+    private Bitmap[] stock;
     private boolean bitmapsLoaded;
     private float checkedProgress;
     private ValueAnimator animator;
@@ -88,6 +89,13 @@ public class SwitchEx extends CompoundButton {
     }
 
     private void drawSmartisanSwitch(Canvas canvas) {
+        boolean useStock = stock != null;
+        int offset = settingsDark ? 6 : 0;
+        boolean down = isEnabled() && isPressed();
+        Bitmap track = useStock ? stock[offset] : bottom;
+        Bitmap border = useStock ? stock[offset + (down ? 4 : 1)] : frame;
+        Bitmap stencil = useStock ? stock[offset + 2] : mask;
+        Bitmap thumb = useStock ? stock[offset + (down ? 5 : 3)] : knob;
         int contentW = mask.getWidth();
         int contentH = mask.getHeight();
         float scale = Math.min(getWidth() / (float) contentW, getHeight() / (float) (contentH + dp(4)));
@@ -101,20 +109,32 @@ public class SwitchEx extends CompoundButton {
         float slideX = minX + (0.0f - minX) * checkedProgress;
         paint.setAlpha(isEnabled() ? 255 : 191);
         int layer = canvas.saveLayer(0, 0, contentW, contentH, null, Canvas.ALL_SAVE_FLAG);
-        paint.setColorFilter(settingsDark ? DARK_TRACK : null);
-        canvas.drawBitmap(bottom, slideX, 0, paint);
+        paint.setColorFilter(!useStock && settingsDark ? DARK_TRACK : null);
+        canvas.drawBitmap(track, slideX, 0, paint);
         paint.setColorFilter(null);
         paint.setXfermode(maskMode);
-        canvas.drawBitmap(mask, 0, 0, paint);
+        canvas.drawBitmap(stencil, 0, 0, paint);
         paint.setXfermode(null);
         canvas.restoreToCount(layer);
-        paint.setColorFilter(settingsDark ? DARK_TRACK : null);
-        canvas.drawBitmap(frame, 0, 0, paint);
-        paint.setColorFilter(settingsDark ? DARK_KNOB : null);
-        canvas.drawBitmap(knob, slideX, 0, paint);
+        paint.setColorFilter(!useStock && settingsDark ? DARK_TRACK : null);
+        canvas.drawBitmap(border, 0, 0, paint);
+        paint.setColorFilter(!useStock && settingsDark ? DARK_KNOB : null);
+        canvas.drawBitmap(thumb, slideX, 0, paint);
         paint.setColorFilter(null);
         paint.setAlpha(255);
         canvas.restore();
+    }
+
+    // Some rows consume the gesture in an OnTouchListener to check permissions first.
+    // Track only the visual state here; dispatch still owns the single toggle.
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (isEnabled() && action == MotionEvent.ACTION_DOWN) setPressed(true);
+        boolean handled = super.dispatchTouchEvent(event);
+        if (!handled || action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP) {
+            setPressed(false);
+        }
+        return handled;
     }
 
     public boolean onTouchEvent(MotionEvent event) {
@@ -179,8 +199,11 @@ public class SwitchEx extends CompoundButton {
         synchronized (BITMAPS) {
             SwitchBitmaps cached = BITMAPS.get(res);
             if (cached == null || !cached.matches(res)) {
-                Bitmap[] images = {bitmap(res, "switch_ex_bottom"), bitmap(res, "switch_ex_frame"),
-                        bitmap(res, "switch_ex_mask"), bitmap(res, "switch_ex_unpressed")};
+                Bitmap[] images = stockBitmaps(res);
+                if (images == null) {
+                    images = new Bitmap[]{bitmap(res, "switch_ex_bottom"), bitmap(res, "switch_ex_frame"),
+                            bitmap(res, "switch_ex_mask"), bitmap(res, "switch_ex_unpressed")};
+                }
                 if (images[0] != null && images[1] != null && images[2] != null && images[3] != null) {
                     cached = new SwitchBitmaps(res, images);
                     BITMAPS.put(res, cached);
@@ -191,11 +214,22 @@ public class SwitchEx extends CompoundButton {
             }
             if (cached != null) {
                 // Shared images are read-only; drawing and animation change only each View's Paint.
+                stock = cached.images.length == 12 ? cached.images : null;
                 bottom = cached.images[0]; frame = cached.images[1];
                 mask = cached.images[2]; knob = cached.images[3];
             }
         }
         bitmapsLoaded = bottom != null && frame != null && mask != null && knob != null;
+    }
+
+    private Bitmap[] stockBitmaps(Resources res) {
+        String[] parts = {"bottom", "frame", "mask", "unpressed", "frame_pressed", "pressed"};
+        Bitmap[] images = new Bitmap[12];
+        for (int i = 0; i < images.length; i++) {
+            images[i] = bitmap(res, "zz_pro3_switch_ex_" + parts[i % 6] + (i >= 6 ? "_dark" : ""));
+            if (images[i] == null) return null;
+        }
+        return images;
     }
 
     private Bitmap bitmap(Resources res, String name) {

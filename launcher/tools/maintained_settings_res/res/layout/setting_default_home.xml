@@ -9,11 +9,13 @@
     <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
         android:layout_below="@id/view_title" android:overScrollMode="always">
         <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:paddingTop="@dimen/setting_item_top">
+            android:layout_height="wrap_content" android:clipChildren="false" android:clipToPadding="false"
+            android:paddingTop="@dimen/settings_item_top_bottom_margin" android:paddingBottom="24dp">
             <RelativeLayout android:id="@+id/default_home_primary"
-                android:layout_width="match_parent" android:layout_height="72dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp"
                 android:background="@drawable/selector_setting_sub_item_bg_single" android:tag="settings_card:SINGLE">
                 <TextView style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
                     android:layout_toLeftOf="@id/default_home_status" android:singleLine="true"
                     android:ellipsize="end" android:text="@string/default_home_row_title" />
                 <TextView android:id="@+id/default_home_status" style="@style/SmartisanSettingsRowValue"
@@ -22,10 +24,11 @@
                 <ImageView android:id="@+id/default_home_arrow" style="@style/SmartisanSettingsRowArrow" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/default_home_recheck"
-                android:layout_width="match_parent" android:layout_height="72dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp"
                 android:background="@drawable/setting_item_down" android:tag="settings_card:BOTTOM" android:visibility="gone">
                 <TextView android:id="@+id/default_home_recheck_title"
                     style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
                     android:layout_toLeftOf="@id/default_home_recheck_arrow"
                     android:singleLine="true" android:ellipsize="end"
                     android:text="@string/default_home_recheck_title" />
@@ -39,4 +42,6 @@
                 style="@style/SettingItemTipsStyle" />
         </LinearLayout>
     </ScrollView>
+    <include android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_below="@id/view_title" layout="@layout/title_bar_shadow" />
 </RelativeLayout>

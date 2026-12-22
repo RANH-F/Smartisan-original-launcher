@@ -48,6 +48,8 @@ public SharedPreferences.Editor edit(){return this;}public SharedPreferences.Edi
 } """,
 "android/widget/Toast.java": """package android.widget; public class Toast {public static final int LENGTH_SHORT=0;android.content.Context context;
 public static Toast makeText(android.content.Context c,String s,int n){Toast t=new Toast();t.context=c;return t;}public void show(){context.errors++;}}""",
+"com/smartisanos/launcher/theme/SmartisanToast.java": """package com.smartisanos.launcher.theme; public class SmartisanToast {
+public static void show(android.content.Context c,CharSequence s,int n){c.errors++;}}""",
 "android/app/WallpaperManager.java": """package android.app; public class WallpaperManager {
 public static final int FLAG_SYSTEM=1,FLAG_LOCK=2;public int id=1,writes,legacyWrites,lastFlags,width,height;public String source;
 public boolean supported=true,allowed=true,fail;public Runnable duringWrite;

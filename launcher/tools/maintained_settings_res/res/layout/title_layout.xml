@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:background="@drawable/launcher_title_bar_bg" android:layout_width="match_parent" android:layout_height="wrap_content"
+<RelativeLayout android:background="@drawable/launcher_title_bar_bg" android:layout_width="match_parent" android:layout_height="48.0dp" android:minHeight="48.0dp"
   xmlns:android="http://schemas.android.com/apk/res/android">
     <TextView android:textSize="@dimen/settings_item_sub_title_size" android:textColor="@color/launcher_title_bar_button_text_colorlist" android:gravity="left|center" android:id="@id/btn_back" android:background="@drawable/selector_title_button_back" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/title_button_margin_left" android:maxWidth="@dimen/title_back_btn_max_width" android:text="@string/title_button_text_back" android:singleLine="true" android:layout_alignParentLeft="true" android:layout_centerVertical="true" />
     <TextView android:textSize="@dimen/settings_item_sub_title_size" android:textColor="@color/launcher_title_bar_button_text_colorlist" android:gravity="left|center" android:id="@id/about_info" android:background="@drawable/about_button_bg" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/title_button_margin_left" android:maxWidth="@dimen/title_back_btn_max_width" android:singleLine="true" android:layout_alignParentLeft="true" android:layout_centerVertical="true" />
@@ -9,5 +9,5 @@
         <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" />
         <ProgressBar android:layout_gravity="center" android:id="@id/btn_downloading_x" android:layout_width="wrap_content" android:layout_height="20.0dp" />
     </FrameLayout>
-    <TextView android:textSize="@dimen/settings_title_size" android:textColor="@color/title_text_color" android:gravity="center" android:id="@id/tv_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/launcher_setting_name" android:singleLine="true" android:layout_toLeftOf="@id/place_holder" android:layout_toRightOf="@id/btn_back" android:layout_centerInParent="true" />
+    <TextView android:textSize="@dimen/settings_title_size" android:textStyle="bold" android:textColor="@color/title_text_color" android:gravity="center" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="240.0dp" android:ellipsize="end" android:text="@string/launcher_setting_name" android:singleLine="true" android:layout_centerInParent="true" />
 </RelativeLayout>

@@ -18,6 +18,10 @@ final class StatusBarSettingsHost {
     private StatusBarSettingsHost() {}
 
     static void show(final Activity activity) {
+        show(activity, true);
+    }
+
+    private static void show(final Activity activity, boolean forward) {
         try {
             final MaintainedLauncherSettingsHost.SettingsResourceContext context =
                     MaintainedLauncherSettingsHost.createSettingsContext(activity);
@@ -55,15 +59,24 @@ final class StatusBarSettingsHost {
                         labels[i] = adjustmentLabel(resources, EXTRA_VALUES[i]);
                         if (EXTRA_VALUES[i] == draft.extraDp) selected = i;
                     }
-                    MaintainedLauncherSettingsHost.showSmartisanConfirmedSingleChoiceDialog(activity,
+                    final Runnable backToStatusBar = new Runnable() {
+                        @Override public void run() { show(activity, false); }
+                    };
+                    SettingsSubpageBuilder.showSingleChoicePage(activity,
                             string(resources, "status_bar_extra_title", "状态栏高度调整"),
-                            labels, selected, string(resources, "status_bar_cancel", "取消"),
-                            string(resources, "status_bar_confirm", "确定"),
+                            "STATUS_BAR_EXTRA_CHOICE", labels, selected,
+                            string(resources, "status_bar_auto_summary", ""),
+                            backToStatusBar,
                             new MaintainedLauncherSettingsHost.SingleChoiceListener() {
                                 @Override public void onSelected(int which) {
                                     if (which < 0 || which >= EXTRA_VALUES.length) return;
-                                    draft.extraDp = EXTRA_VALUES[which];
-                                    updatePreview(activity, resources, draft, extraValue, current);
+                                    int nextValue = EXTRA_VALUES[which];
+                                    if (nextValue == StatusBarHeightCompat.getExtraDp(activity)
+                                            && draft.autoEnabled == StatusBarHeightCompat.isAutoEnabled(activity)) {
+                                        show(activity, false);
+                                        return;
+                                    }
+                                    draft.extraDp = nextValue;
                                     applyAndReload(activity, resources, draft);
                                 }
                             });
@@ -83,24 +96,31 @@ final class StatusBarSettingsHost {
                         labels[i] = adjustmentLabel(resources, EXTRA_VALUES[i]);
                         if (EXTRA_VALUES[i] == oldValue) selected = i;
                     }
-                    MaintainedLauncherSettingsHost.showSmartisanConfirmedSingleChoiceDialog(activity,
-                            string(resources, "dock_extra_title", "DOCK栏高度调整"), labels, selected,
-                            string(resources, "status_bar_cancel", "取消"),
-                            string(resources, "status_bar_confirm", "确定"),
+                    final Runnable backToStatusBar = new Runnable() {
+                        @Override public void run() { show(activity, false); }
+                    };
+                    SettingsSubpageBuilder.showSingleChoicePage(activity,
+                            string(resources, "dock_extra_title", "DOCK栏高度调整"),
+                            "DOCK_EXTRA_CHOICE", labels, selected,
+                            null, backToStatusBar,
                             new MaintainedLauncherSettingsHost.SingleChoiceListener() {
                         @Override public void onSelected(int which) {
                             if (which < 0 || which >= EXTRA_VALUES.length) return;
                             int value = EXTRA_VALUES[which];
-                            if (value == StatusBarHeightCompat.getDockExtraDp(activity)) return;
-                            if (!StatusBarHeightCompat.saveDockExtraDp(activity, value)) {
-                                Toast.makeText(activity, string(resources, "status_bar_save_failed",
-                                        "设置保存失败"), Toast.LENGTH_SHORT).show();
+                            if (value == StatusBarHeightCompat.getDockExtraDp(activity)) {
+                                show(activity, false);
                                 return;
                             }
-                            dockValue.setText(adjustmentLabel(resources, value));
+                            if (!StatusBarHeightCompat.saveDockExtraDp(activity, value)) {
+                                SmartisanToast.show(activity, string(resources, "status_bar_save_failed",
+                                        "设置保存失败"), Toast.LENGTH_SHORT);
+                                return;
+                            }
                             if (LauncherColdReloadCoordinator.beginStatusBarCompatReload(activity)) {
                                 activity.finish();
                                 activity.overridePendingTransition(0, 0);
+                            } else {
+                                show(activity, false);
                             }
                         }
                     });
@@ -108,7 +128,7 @@ final class StatusBarSettingsHost {
             });
             MaintainedLauncherSettingsHost.tuneScrollBars(root);
             MaintainedLauncherSettingsHost.setSettingsContentView(
-                    activity, context, resources, root, true);
+                    activity, context, resources, root, forward);
         } catch (Throwable error) {
             MaintainedLauncherSettingsHost.showInfoDialog(
                     activity, "状态栏设置", "无法打开状态栏设置");
@@ -120,13 +140,13 @@ final class StatusBarSettingsHost {
                 && draft.extraDp == StatusBarHeightCompat.getExtraDp(activity);
         if (unchanged) return;
         if (!StatusBarHeightCompat.saveSettings(activity, draft.autoEnabled, draft.extraDp)) {
-            Toast.makeText(activity, string(resources, "status_bar_save_failed",
-                    "状态栏设置保存失败"), Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, string(resources, "status_bar_save_failed",
+                    "状态栏设置保存失败"), Toast.LENGTH_SHORT);
             return;
         }
         if (!LauncherColdReloadCoordinator.beginStatusBarCompatReload(activity)) {
-            Toast.makeText(activity, string(resources, "status_bar_reload_failed",
-                    "桌面重新加载失败，请返回桌面后重试"), Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, string(resources, "status_bar_reload_failed",
+                    "桌面重新加载失败，请返回桌面后重试"), Toast.LENGTH_SHORT);
             return;
         }
         activity.finish();

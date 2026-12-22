@@ -122,7 +122,28 @@ public class AppIconProbe {
         static IconLibraryCatalog peek(){return new IconLibraryCatalog();}
         static IconLibraryCatalog load(Context context){check(Thread.currentThread()!=MAIN,"catalog initialization off MAIN");return peek();}
     }
-    static boolean hasLocalChoiceSource(Context context,Resources res,String source){return libraryIcons.containsKey(source);}
+    static final String SMARTISAN_ICON_CACHE_DIR = "online_icon_cache_v4";
+    static volatile boolean sIconHubProjectionLoaded = true;
+    static volatile Map<String, String> sIconHubMatches = Collections.emptyMap();
+    static volatile Map<String, String> sIconHubDigests = Collections.emptyMap();
+    static final LruCache<String, Bitmap> sSmartisanIconCache = new LruCache<>(64);
+    static final Set<String> localChoiceSources = new HashSet<>();
+    static int sAppIconFilter;
+    static void loadStoredIconHubProjection(Context context){sIconHubProjectionLoaded=true;}
+    static boolean isUsableIconBitmap(Bitmap bitmap){return bitmap!=null;}
+    static boolean isImprovedIconEnabled(Context context){return IconSourceManager.get(context).type==IconSourceManager.Type.IMPROVED;}
+    static boolean isBuiltInResource(Context context,Resources res,String sourceId){return false;}
+    static class IconHubSource {
+        static boolean available;
+        static final Set<String> unavailable=new HashSet<>();
+        static List<String> candidates(Context c,String pkg,String cmp){return null;}
+        static boolean isAvailable(Context c){return available;}
+        static boolean isUnavailable(String s){return s!=null&&unavailable.contains(s);}
+        static boolean hasPendingChoice(Context c,String target){return false;}
+        static boolean isValidSourceId(String s){return s!=null&&!s.isEmpty();}
+        static Map<String,String> resolve(Context c,List<String> ids,boolean b,String[] meta,List<String> rev){return null;}
+    }
+    static boolean hasLocalChoiceSource(Context context,Resources res,String source){return localChoiceSources.contains(source)||libraryIcons.containsKey(source);}
     static class IconPreviewRepository {
         interface DrawableLoader {Drawable load() throws Exception;}
         final Context app;final Handler main=new Handler();final AtomicLong sequence=new AtomicLong();
@@ -142,6 +163,7 @@ public class AppIconProbe {
         Bitmap drawableToBitmap(Drawable d,int size){check(Thread.currentThread()!=MAIN,"candidate raster off MAIN");return d==null?null:new Bitmap(d.id);}
         void cancel(RequestSession s){s.cancelled=true;synchronized(candidateRefresh){candidateRefresh.remove(s);candidateRequests.remove(s);}}
         static void logPerf(String t,String p,String c,long u,String st,int px,long ms){}
+        Bitmap readVerifiedIconHubRaster(String digest){return null;}
         boolean checkCandidateExists(String source){return !source.equals("missing");}
         CANDIDATE_PRODUCTION
     }
@@ -181,24 +203,26 @@ public class AppIconProbe {
     static Drawable loadChoiceLibraryIcon(Context c,Resources r,String id,boolean cached){return libraryIcons.get(id);}
     CHOICE_SOURCE_PRODUCTION
     static String getString(Resources r,String k,String f){return f;}
+    static String getString(Context c,String k,String f){return f;}
     static long packageVersionStamp(Context context,String pkg){return context.getPackageManager().getPackageInfo(pkg,0).lastUpdateTime;}
     static String shortError(RuntimeException e){return e.toString();}
     static void logOperation(Context c,String a,String m){}
     static class Grouping {
-        final Context activity;final IconManager iconManager;final Resources resources;final Handler reply=new Handler();
-        List<RedirectIconInfo> apps=new ArrayList<>();List<Object> rows=new ArrayList<>(),normalRows=new ArrayList<>();
+        final Context activity,context;final IconManager iconManager;final Resources resources;final Handler reply=new Handler();
+        List<RedirectIconInfo> apps=new ArrayList<>(),normalRows=new ArrayList<>();List<Object> rows=new ArrayList<>();
+        HashSet<String> redrawnRows=new HashSet<>();
         Map<String,Long> rowVersions=new HashMap<>();Map<String,String> rowLabels=new HashMap<>();
         Set<String> managedRows=new HashSet<>();AppIconSearchIndex<RedirectIconInfo> searchIndex;String searchQuery="";
         long iconDataGeneration;long publishedIconDataGeneration=-1L;int groupingGeneration;int changes;Runnable rowsReadyAction,rowsFailedAction;
         IconPreviewRepository.RequestSession requestSession=new IconPreviewRepository.RequestSession();
-        Grouping(Context c){activity=c;iconManager=new IconManager(c);resources=c.getResources();}
+        Grouping(Context c){activity=c;context=c;iconManager=new IconManager(c);resources=c.getResources();}
         boolean isActivityInvalid(){return false;}void notifyDataSetChanged(){changes++;}
         GROUPING_PRODUCTION
     }
     static String xml(String pkg,String component,String drawable){return "<resources><item component=\"ComponentInfo{"+pkg+"/"+component+"}\" drawable=\""+drawable+"\"/></resources>";}
     static Context context;
     static IconPreviewRepository repo;
-    static void reset(){context=new Context();repo=new IconPreviewRepository(context);IconPreviewRepository.instance=repo;IconPackManager.resetCache();RedirectIconDB.db.clear();IconSourceManager.global=new IconSourceManager.Selection(IconSourceManager.Type.IMPROVED,"");}
+    static void reset(){context=new Context();repo=new IconPreviewRepository(context);IconPreviewRepository.instance=repo;IconPackManager.resetCache();RedirectIconDB.db.clear();IconSourceManager.global=new IconSourceManager.Selection(IconSourceManager.Type.IMPROVED,"");sAppIconFilter=0;sIconHubProjectionLoaded=true;sIconHubMatches=Collections.emptyMap();sIconHubDigests=Collections.emptyMap();sSmartisanIconCache.evictAll();IconHubSource.available=false;IconHubSource.unavailable.clear();localChoiceSources.clear();}
     static void addPack(String p,String app,String component,boolean asset){Resources r=new Resources(p,xml(app,component,"edge_icon"));r.assetOnly=asset;context.pm.packs.put(p,r);IconPackManager.invalidateIconPackList();}
     static List<AppIconCandidate> discover(String pkg,String selected,String...names)throws Exception{
         List<List<AppIconCandidate>> result=new ArrayList<>();IconPreviewRepository.RequestSession session=new IconPreviewRepository.RequestSession();
@@ -281,22 +305,25 @@ public class AppIconProbe {
         grouping.setSearchQuery("  eDgE ");grouping.rebuildRows();repo.work();
         // Production Handler is controlled below via global queue.
         drainReplies();
-        check(grouping.rows.size()==2&&((RedirectIconInfo)grouping.rows.get(1)).packageName.equals("app.edge"),"search typed before grouping finishes filters latest snapshot");
-        int scanCount=scans;grouping.setSearchQuery("QQ");check(grouping.rows.size()==3,"QQ and QQ music match labels");
-        grouping.setSearchQuery("APP.EDGE");check(grouping.rows.size()==2,"package name case insensitive");
-        grouping.setSearchQuery("qqmusic.Main");check(grouping.rows.size()==2,"component substring");
-        grouping.setSearchQuery("no-such-app");check(grouping.rows.size()==2&&((IconSection)grouping.rows.get(1)).title.equals("未找到相关应用"),"empty result");
-        grouping.setSearchQuery("   ");check(grouping.rows.size()==5&&((IconSection)grouping.rows.get(0)).title.equals("已重绘"),"clearing restores exact redraw groups");
+        check(grouping.rows.size()==1&&((RedirectIconInfo)grouping.rows.get(0)).packageName.equals("app.edge"),"search typed before grouping finishes filters latest snapshot");
+        int scanCount=scans;grouping.setSearchQuery("QQ");check(grouping.rows.size()==2,"QQ and QQ music match labels");
+        grouping.setSearchQuery("APP.EDGE");check(grouping.rows.size()==1,"package name case insensitive");
+        grouping.setSearchQuery("qqmusic.Main");check(grouping.rows.size()==1,"component substring");
+        grouping.setSearchQuery("no-such-app");check(grouping.rows.size()==1&&((IconSection)grouping.rows.get(0)).title.equals("没有符合条件的应用"),"empty result");
+        grouping.setSearchQuery("   ");check(grouping.rows.size()==3&&((RedirectIconInfo)grouping.rows.get(0)).packageName.equals("app.edge"),"clearing restores exact redraw order");
+        sAppIconFilter=1;grouping.refreshIconFilter();check(grouping.rows.size()==1&&((RedirectIconInfo)grouping.rows.get(0)).packageName.equals("app.edge"),"redrawn filter shows only redrawn apps");
+        sAppIconFilter=2;grouping.refreshIconFilter();check(grouping.rows.size()==2,"unredrawn filter shows only unredrawn apps");
+        sAppIconFilter=0;grouping.refreshIconFilter();check(grouping.rows.size()==3,"all filter restores full list");
         check(scans==scanCount,"typing does not rescan packages");
-        grouping.setSearchQuery("Edge");grouping.invalidateIconData(true);repo.work();drainReplies();check(grouping.rows.size()==2,"selection refresh preserves active filter");
+        grouping.setSearchQuery("Edge");grouping.invalidateIconData(true);repo.work();drainReplies();check(grouping.rows.size()==1,"selection refresh preserves active filter");
         check(grouping.rowVersions.size()==3&&grouping.rowLabels.size()==3,"worker publishes version and label snapshots for binding");
         RedirectIconDB.db.get("app.edge/app.edge.Main").displayName="Renamed";
         grouping.invalidateIconData(true);repo.work();drainReplies();grouping.setSearchQuery("Renamed");
-        check(grouping.rows.size()==2&&((RedirectIconInfo)grouping.rows.get(1)).packageName.equals("app.edge"),"selection refresh rebuilds renamed application search terms");
+        check(grouping.rows.size()==1&&((RedirectIconInfo)grouping.rows.get(0)).packageName.equals("app.edge"),"selection refresh rebuilds renamed application search terms");
         Grouping returning = new Grouping(context); returning.apps.addAll(grouping.apps);
         check(returning.seedKnownRows(grouping), "same page restores published row metadata before worker");
         returning.setSearchQuery(grouping.searchQuery);
-        check(returning.rows.size()==grouping.rows.size() && returning.rows.get(1)==grouping.rows.get(1), "return preserves active filtered rows immediately");
+        check(returning.rows.size()==grouping.rows.size() && returning.rows.get(0)==grouping.rows.get(0), "return preserves active filtered rows immediately");
         check(returning.rowVersions.equals(grouping.rowVersions) && returning.managedRows.equals(grouping.managedRows), "return uses matching version and source snapshots");
         Grouping secondReturn = new Grouping(context); secondReturn.apps.addAll(grouping.apps);
         check(secondReturn.seedKnownRows(returning), "published metadata remains reusable across successive returns");
@@ -317,11 +344,12 @@ public class AppIconProbe {
         check(index.filter("shezhi").equals(List.of("chinese")),"installed label full pinyin searchable");
         check(index.filter("sz").equals(List.of("chinese")),"installed label pinyin initials searchable");
         reset();repo.primary="component.main";repo.primaryExists=true;repo.variantIds=List.of("variant_a","variant_b");localVariants=List.of("variant_a.png","variant_c.png");
+        localChoiceSources.addAll(List.of("component.main","system.alias","app.system","variant_a","variant_b","variant_c","explicit"));
         RedirectIconInfo sourceApp=new RedirectIconInfo();sourceApp.packageName="app.system";sourceApp.componentName="app.system.Main";sourceApp.drawableName="auto";
         RedirectIconDB.db.put("app.system/app.system.Main",sourceApp);
         worker(()->{
             List<String> names=choiceLibrarySourceIds(context,context.getResources(),new IconManager(context),sourceApp);
-            check(names.equals(List.of("component.main","system.alias","app.system","variant_a","variant_b","variant_c")),"production source IDs retain component, system alias, base and both variant sources");
+            check(names.equals(List.of("component.main","system.alias","variant_a","variant_b","variant_c")),"production source IDs retain component, system alias and both variant sources without duplicating system base");
             libraryIcons.put("system.alias",new Drawable("alias"));
             ResolveInfo resolved = new ResolveInfo("app.system","app.system.Main");
             check(selectedChoiceKey(context,context.getResources(),resolved,sourceApp).equals("IMPROVED:system.alias"),"current selection resolves the real cached alias if primary unavailable");

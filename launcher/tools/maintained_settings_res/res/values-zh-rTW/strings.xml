@@ -136,7 +136,7 @@
     <string name="launcher_theme_sub_text">設定桌面的背景主題</string>
     <string name="launcher_theme_text">桌面主題</string>
     <string name="launcher_unlock_anim">解鎖時桌面的動畫效果</string>
-    <string name="launcher_wallpaper_setting_sub_text">僅對毛玻璃主題生效</string>
+    <string name="launcher_wallpaper_setting_sub_text">僅對毛玻璃和透明主題生效</string>
     <string name="launcher_wallpaper_setting_text">桌面壁紙</string>
     <string name="launcher_wallpaper_pick_failed_text">當前無法設定桌面壁紙</string>
     <string name="launcher_wallpaper_pick_text">選擇圖片</string>
@@ -238,7 +238,7 @@
     <string name="selected_app_prefix">已選擇[</string>
     <string name="selected_app_tail">]個應用程序</string>
     <string name="selected_back">拖放至這里放回原處</string>
-    <string name="setting_about_us">關于我們</string>
+    <string name="setting_about_us">關於我們</string>
     <string name="setting_engine_set">預設搜尋引擎</string>
     <string name="setting_feedback_txt">問題反饋</string>
     <string name="setting_follow_title">關注我們</string>
@@ -824,7 +824,7 @@
     <string name="backup_excluded_system_panels">下滑打開系統面板</string>
     <string name="sponsor_title">Power by</string>
     <string name="sponsor_names">@夏爾美、@星辰、@幸福的街角、@287266982、@CH、@我沒叫啊</string>
-    <string name="sponsor_thanks">感謝以上錘友贊助支援，排名不分先后</string>
+    <string name="sponsor_thanks">感謝以上錘友贊助支援，排名不分先後</string>
     <string name="launcher_network_title">桌面聯網</string>
     <string name="launcher_network_required">請在強迫癥選項中開啟桌面聯網</string>
     <string name="icon_filter_all">全部應用</string>
@@ -832,4 +832,17 @@
     <string name="launcher_network_disable_title">關閉桌面聯網？</string>
     <string name="launcher_network_disable_message">關閉后，桌面無法檢查或下載更新、下載在線主題及刷新動態天氣，正在進行的桌面下載也會取消。Smartisan Icon 使用自己的聯網設定。</string>
     <string name="launcher_network_disable_action">關閉</string>
+    <string name="material_theme">材質主題</string>
+    <string name="one_hand_mode">單手操作優化</string>
+    <string name="one_hand_mode_options">左右手選項</string>
+    <string name="prefer_left_hand">我習慣用左手單手操作</string>
+    <string name="prefer_right_hand">我習慣用右手單手操作</string>
+    <string name="hand_switch_tips">系統會根據您的選擇調整按鍵與功能，您可以對下列每一項進行調整</string>
+    <string name="launcher_flip_orientation_title">單板塊視圖切換至多板塊視圖</string>
+    <string name="one_hand_mode_flip_to_right">螢幕下方從左向右滑</string>
+    <string name="one_hand_mode_flip_to_left">螢幕下方從右向左滑</string>
+    <string name="theme_switch_to_transparent_title">切換為透明主題</string>
+    <string name="theme_switch_to_transparent_message">透明主題將使用桌面桌布作為背景，並僅保留預設翻頁動畫。更改此項設定需要重新載入桌面。</string>
+    <string name="theme_switch_to_material_title">切換為材質主題</string>
+    <string name="theme_switch_to_material_message">切換回材質主題將恢復此前使用的桌面主題。更改此項設定需要重新載入桌面。</string>
 </resources>

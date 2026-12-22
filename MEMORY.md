@@ -904,3 +904,20 @@ docs/architecture/APK_STRUCTURE.md
 5. **禁止恢复的旧倍率**：不得恢复固定 `73.32%`、`94%`、`166/192`、`0.831325`、`160/192`，也不得新增按包名或图标形状硬编码的尺寸补丁。应先定位 FIRST BAD ICON LAYER，再做最小修复。
 
 6. **100% 与 Golden 基准**：设置页的持久化/显示/cache identity 必须保持真实 100，不能伪装成 120；但不得因此把用户已确认的原版 Golden artwork 基准整体缩小。100% 到 Golden logical artwork/texture 的统一换算只能由 `IconVisualMetrics` 持有，LayoutProperty、STATIC Composer 与 ActiveIcon 共同消费，其他模块不得再拥有倍率。
+
+---
+
+## 设置内嵌资源包长期决策（P5 / C1）
+
+- **保留 `assets/settings_maintained/maintained-settings-res.apk`，禁止并入主包 `resources.arsc`**：
+  - 主包 `apktool b` 直接复用原版 `launcher/resources.arsc`（2,523 ID），支撑 132 个 Smali 文件中的 14,347 处 `0x7f......` 硬编码引用与二进制 Manifest 的 6 处 `@0x7f` 引用；内嵌设置包（`com.smartisanos.home`，4,657 ID）与主包存在 2,010 个数字 ID 重叠及 1,577 个同名同类型冲突。
+  - 主包 `arsc`/`png`/`jpg` 强制不压缩，合并反而增大主 APK 体积并让 HOME 进程在未打开设置时也永久 `mmap` 约 1.88 MB 额外资源表，且会破坏设置内独立语言切换（`sSettingsResources`）与桌面主进程 `Resources` 的隔离。
+  - 该内嵌资源包同时服务于非设置热路径（桌面改进版图标解析、天气离线城市表、冷重载进度框背景、恢复结果 Toast、搜索 T9 键底图），不得删除。
+
+---
+
+## 设置页 Pro 3 卡片外阴影与滚动视口裁剪红线
+
+- **严禁在页面根 `RelativeLayout`（`fitsSystemWindows=true`）、`ScrollView`、`ListView` 或包裹滚动列表的直接父容器上设置 `clipChildren="false"`**：Android 会据此把子滚动视口的 `RenderNode` 裁剪置为关闭，导致滚动时列表/内容直接溢出覆盖顶部 `Title` 栏或固定搜索栏。
+- **正确层级**：仅在滚动视口**内部**的非滚动卡片容器（如 `ScrollView` 内层 `LinearLayout`、`searchHost`、`headerContent`）开启 `clipChildren="false" / clipToPadding="false"`，并用该容器自身的 `padding` 容纳 `zz_pro3_about_shadow.9.png`（可见上影 `0.7dp`、下影 `8.3dp`，如搜索框宿主顶 `14dp`/底 `12dp`、内层内容底 `14–24dp`）。
+- **卡片资源透传**：`SettingsAppearance.setCard` 必须优先使用显式传入的内嵌设置 `Resources`（缺省时由 `MaintainedLauncherSettingsHost.settingsResources(Context)` 兜底），不得仅依赖 `view.getResources()`，避免由 `OriginalQuickSearchResources` 或 `Activity` 构造的卡片（如搜索框、替换图标页卡片）静默回退旧版 `CardSurface` 硬灰底影。

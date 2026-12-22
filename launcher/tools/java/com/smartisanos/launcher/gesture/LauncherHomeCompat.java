@@ -45,6 +45,8 @@ public final class LauncherHomeCompat {
     private static final AtomicInteger REDRAW_IDS = new AtomicInteger();
     private static WeakReference<GLSurfaceView> surfaceRef;
     private static WeakReference<Activity> activityRef;
+    // Main-thread only. Recents can take focus for a gesture that began on HOME.
+    private static boolean focusedSinceStop;
     private static boolean originalWallpaper;
     private static boolean wallpaperCaptured;
     private static boolean wallpaperAdjusted;
@@ -130,6 +132,7 @@ public final class LauncherHomeCompat {
 
     public static void onLauncherCreated(Activity activity) {
         activityRef = new WeakReference<Activity>(activity);
+        focusedSinceStop = false;
         homeResumed = false;
         wallpaperCaptured = false;
         wallpaperAdjusted = false;
@@ -226,6 +229,7 @@ public final class LauncherHomeCompat {
         window(activity, "PAUSE");
     }
     public static void onLauncherStopped(Activity activity) {
+        if (activityRef != null && activityRef.get() == activity) focusedSinceStop = false;
         cancelGestureFor(activity, "stop");
         window(activity, "STOP");
         // A retained Surface must not keep scheduling engine updates
@@ -239,8 +243,17 @@ public final class LauncherHomeCompat {
         }
     }
     public static void onLauncherFocusChanged(Activity activity, boolean focused) {
+        if (focused && activityRef != null && activityRef.get() == activity) focusedSinceStop = true;
         window(activity, "FOCUS value=" + focused);
     }
+
+    // ColorOS may deliver HOME twice while resuming, before the first window focus.
+    // Gate only the first-page animation, not HOME dispatch or transient focus loss.
+    public static boolean allowHomePageReset() {
+        if (!focusedSinceStop) logHomeGateEvent("HOME_KEEP_PAGE_AWAITING_FOCUS");
+        return focusedSinceStop;
+    }
+
     public static void onHomeIntent(Activity activity, Intent intent) {
         if (!isStandardAndroidHome(intent)) cancelGestureFor(activity, "non_home_intent");
         acceptGestureContract(activity, intent, "NEW_INTENT");
@@ -443,6 +456,7 @@ public final class LauncherHomeCompat {
         window(activity, "ACTIVITY_DESTROY");
         Activity current = activityRef == null ? null : activityRef.get();
         if (current == activity) {
+            focusedSinceStop = false;
             homeResumed = false;
             GESTURES.clear();
             if (gestureHandler != null && gestureExpiry != null)

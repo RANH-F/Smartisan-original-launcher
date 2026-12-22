@@ -76,7 +76,9 @@ STUBS = {
 'android/view/Display.java': 'package android.view; public class Display {public int rotation;public int getRotation(){return rotation;}}',
 'android/view/Surface.java': 'package android.view; public class Surface {public boolean valid=true;public boolean isValid(){return valid;}}',
 'android/view/SurfaceHolder.java': 'package android.view; public class SurfaceHolder {public Surface surface=new Surface();public Surface getSurface(){return surface;}}',
+'android/view/InputDevice.java': 'package android.view; public class InputDevice {public static final int SOURCE_CLASS_NONE=0,SOURCE_CLASS_POINTER=2;}',
 'android/view/View.java': '''package android.view; public class View {public int width=1080,height=2400; public boolean attached=true;public Display display=new Display();
+ public void requestUnbufferedDispatch(int sources){}
  public void getLocationOnScreen(int[] p){p[0]=0;p[1]=0;}public Object getParent(){return null;}public float getRotationX(){return 0f;}public float getRotationY(){return 0f;}public float getTranslationX(){return 0f;}public float getTranslationY(){return 0f;}public float getScaleX(){return 1f;}public float getScaleY(){return 1f;}public float getRotation(){return 0f;}public int getWidth(){return width;}public int getHeight(){return height;}public boolean isAttachedToWindow(){return attached;}
  public int getVisibility(){return 0;}public int getWindowVisibility(){return 0;}public Display getDisplay(){return display;}}''',
 'android/view/SurfaceView.java': '''package android.view; public class SurfaceView extends View {public static final int SURFACE_LIFECYCLE_FOLLOWS_ATTACHMENT=2,SURFACE_LIFECYCLE_DEFAULT=0;
@@ -117,8 +119,11 @@ def main():
     parser.add_argument('--output', default=str(ROOT/'build/gesture-nav-s1-20261104/tests'))
     parser.add_argument('--experimental-build', action='store_true', help='Enable the paused compile-time gate only in generated JVM test copies')
     parser.add_argument('--negative-control', choices=['consume', 'deadline'])
+    parser.add_argument('--home-return', action='store_true', help='Test production HOME focus handling')
     args = parser.parse_args()
-    if not args.experimental_build:
+    if args.home_return and (args.experimental_build or args.negative_control):
+        parser.error('HOME return tests use the unmodified product source')
+    if not args.experimental_build and not args.home_return:
         parser.error('Experiment paused: use --experimental-build for the preserved 193-check experimental suite; product source remains disabled')
     out = Path(args.output)
     source, classes = out/'src', out/'classes'
@@ -137,7 +142,7 @@ def main():
                 body = body.replace(b'intent.removeExtra(EXTRA);', b'/* negative: leave extra intact */')
             else:
                 body = body.replace(b'return now < received || now - received >= DEADLINE_MS;', b'return false;')
-        if name == 'LauncherHomeCompat':
+        if name == 'LauncherHomeCompat' and args.experimental_build:
             gate = b'HOME_ICON_EXPERIMENT_AVAILABLE = false;'
             assert body.count(gate) == 1, 'Expected paused product gate'
             body = body.replace(gate, b'HOME_ICON_EXPERIMENT_AVAILABLE = true;')
@@ -152,6 +157,15 @@ def main():
          '-d', str(classes), *map(str, source.rglob('*.java'))],
         [str(Path(args.jdk)/'bin/java.exe'), '-cp', str(classes),
          'com.smartisanos.launcher.gesture.GestureProbe']]
+    if args.home_return:
+        commands[1].append('--home-return')
+        smali = (ROOT/'launcher/smali/com/smartisanos/launcher/J.smali').read_text(encoding='utf-8')
+        gate = smali.split('if-nez v1, :cond_home_debounced', 1)[1].split('->jg:J', 1)[0]
+        instructions = ' '.join(gate.split())
+        assert ('if-eqz v7, :cond_home_original_focus invoke-static {}, '
+                'Lcom/smartisanos/launcher/gesture/LauncherHomeCompat;->allowHomePageReset()Z '
+                'move-result v3 if-nez v3, :cond_a goto :goto_1 '
+                ':cond_home_original_focus if-nez v0, :cond_a') in instructions
     logs = []
     for index, command in enumerate(commands):
         result = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', errors='replace')

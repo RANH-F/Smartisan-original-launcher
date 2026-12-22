@@ -45,4 +45,6 @@ recovered_log.json
 .idea/workspace.xml
 build/*.apk
 build/*.idsig
+__pycache__/
 
+!launcher/tools/maintained_settings_res/res/drawable-xxhdpi-v4/zz_pro3_*.png

@@ -115,16 +115,17 @@ final class QuickDesktopSettingsHost {
         if (item == null) return;
         item.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
-                MaintainedLauncherSettingsHost.showSingleInputDialog(activity,
-                        string(resources, "quick_desktop_custom_text_dialog_title", "个性签名"),
-                        QuickDesktopController.getCustomHeaderText(activity),
-                        new MaintainedLauncherSettingsHost.SingleInputListener() {
+                String title = string(resources, "quick_desktop_custom_text_dialog_title", "个性签名");
+                SettingsSubpageBuilder.showTextInputPage(activity, title, "QUICK_DESKTOP_SIGNATURE",
+                        QuickDesktopController.getCustomHeaderText(activity), title,
+                        string(resources, "activity_title_confirm", "确定"), null,
+                        new Runnable() {
+                            public void run() { show(activity, false); }
+                        },
+                        new SettingsSubpageBuilder.InputCallback() {
                             public boolean onConfirm(EditText input, String value) {
                                 QuickDesktopController.setCustomHeaderText(activity, value);
-                                if (valueView != null) {
-                                    valueView.setText(QuickDesktopController
-                                            .getCustomHeaderText(activity));
-                                }
+                                show(activity, false);
                                 return true;
                             }
                         });
@@ -133,6 +134,10 @@ final class QuickDesktopSettingsHost {
     }
 
     private static void showMedia(final Activity activity) {
+        showMedia(activity, true);
+    }
+
+    private static void showMedia(final Activity activity, boolean forward) {
         try {
             final MaintainedLauncherSettingsHost.SettingsResourceContext context =
                     MaintainedLauncherSettingsHost.createSettingsContext(activity);
@@ -151,7 +156,7 @@ final class QuickDesktopSettingsHost {
             bindMusicAccess(activity, resources, root);
             MaintainedLauncherSettingsHost.tuneScrollBars(root);
             MaintainedLauncherSettingsHost.setSettingsContentView(
-                    activity, context, resources, root, true);
+                    activity, context, resources, root, forward);
         } catch (Throwable error) {
             Log.e(TAG, "Unable to open quick desktop media settings", error);
             MaintainedLauncherSettingsHost.showInfoDialog(
@@ -263,13 +268,17 @@ final class QuickDesktopSettingsHost {
         for (int i = 0; i < packages.length; i++) {
             if (packages[i].equals(selected)) checked = i;
         }
-        MaintainedLauncherSettingsHost.showSmartisanSingleChoiceDialog(activity,
+        SettingsSubpageBuilder.showSingleChoicePage(activity,
                 string(resources, "quick_desktop_music_app_dialog_title", "选择音乐应用"),
-                labels, checked, new MaintainedLauncherSettingsHost.SingleChoiceListener() {
+                "QUICK_DESKTOP_MUSIC_APP", labels, checked, null,
+                new Runnable() {
+                    public void run() { showMedia(activity, false); }
+                },
+                new MaintainedLauncherSettingsHost.SingleChoiceListener() {
                     public void onSelected(int which) {
                         if (which < 0 || which >= packages.length) return;
                         QuickDesktopController.setSelectedMusicPackage(activity, packages[which]);
-                        updateMusicAppValue(activity, resources, valueView);
+                        showMedia(activity, false);
                     }
                 });
     }
@@ -327,14 +336,17 @@ final class QuickDesktopSettingsHost {
                 string(resources, "quick_desktop_payment_wechat", "微信")};
         int checked = QuickDesktopController.PAYMENT_WECHAT.equals(
                 QuickDesktopController.getPaymentProvider(activity)) ? 1 : 0;
-        MaintainedLauncherSettingsHost.showSmartisanSingleChoiceDialog(activity,
-                string(resources, "quick_desktop_payment_provider_dialog_title",
-                        "选择快捷支付应用"), labels, checked,
+        SettingsSubpageBuilder.showSingleChoicePage(activity,
+                string(resources, "quick_desktop_payment_provider_dialog_title", "选择快捷支付应用"),
+                "QUICK_DESKTOP_PAYMENT", labels, checked, null,
+                new Runnable() {
+                    public void run() { showMedia(activity, false); }
+                },
                 new MaintainedLauncherSettingsHost.SingleChoiceListener() {
                     public void onSelected(int which) {
                         if (which < 0 || which >= providers.length) return;
                         QuickDesktopController.setPaymentProvider(activity, providers[which]);
-                        updatePaymentValue(activity, resources, valueView);
+                        showMedia(activity, false);
                     }
                 });
     }

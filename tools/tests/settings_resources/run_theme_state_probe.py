@@ -14,15 +14,15 @@ def main():
     args=parser.parse_args();out=pathlib.Path(args.output);src=out/'src';classes=out/'classes'
     src.mkdir(parents=True,exist_ok=True);classes.mkdir(exist_ok=True)
     source=SOURCE.read_text('utf-8')
-    methods=[block(source,s) for s in ['private static final class ThemeListState',
+    methods=[block(source,s) for s in ['static final class ThemeListState',
         'private static ThemeListState loadThemeListState(',
-        'private static List<ThemeEntry> themeEntriesFor(',
-        'private static void stopThemePagePolling()', 'private static void pauseThemePagePolling()']]
-    adapter_source=source[source.index('private static final class ThemePreviewAdapter'): ]
+        'static List<ThemeEntry> themeEntriesFor(',
+        'static void stopThemePagePolling()', 'private static void pauseThemePagePolling()']]
+    adapter_source=SOURCE.with_name('ThemePreviewAdapter.java').read_text('utf-8')
     adapter_methods='\n'.join(block(adapter_source, sig) for sig in (
         'public int getCount()', 'ThemeEntry entryAt(int position)'))
     start=source.index('    private static void startThemePagePolling(')
-    end=source.index('    private static void stopThemePagePolling()',start)
+    end=source.index('    static void stopThemePagePolling()',start)
     methods.append(source[start:end])
     fixtures={
         'android/content/Context.java':'''package android.content; public class Context {

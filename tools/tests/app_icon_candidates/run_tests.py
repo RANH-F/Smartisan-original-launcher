@@ -37,13 +37,19 @@ def main():
     db = (base / 'com/smartisanos/launcher/data/redirectIcon/RedirectIconDB.java').read_text('utf-8')
     db = re.sub(r'^(package|import) .*;\s*$', '', db, flags=re.M).replace('RedirectIconDB', 'PersistentRedirectDB').replace('public final class PersistentRedirectDB', 'static final class PersistentRedirectDB')
     host = (base / 'com/smartisanos/launcher/theme/MaintainedLauncherSettingsHost.java').read_text('utf-8')
-    fallback = '\n'.join(method(host, sig) for sig in ['    private static final class ManagedIconSource', '    private static Drawable resolveManagedIcon(', '    private static ManagedIconSource resolveManagedIconSource(', '    private static ManagedIconSource resolveImprovedIconSource(']).replace('android.graphics.drawable.BitmapDrawable', 'BitmapDrawable')
+    fallback = '\n'.join(method(host, sig) for sig in [
+        '    static final class ManagedIconSource',
+        '    private static Drawable resolveManagedIcon(',
+        '    private static ManagedIconSource resolveManagedIconSource(Context context, ResolveInfo info, Resources resources,\n                                                              IconSourceManager.Selection temporaryGlobal)',
+        '    private static ManagedIconSource resolveManagedIconSource(Context context, ResolveInfo info, Resources resources,\n            IconSourceManager.Selection temporaryGlobal, RedirectIconInfo redirect)',
+        '    private static boolean shouldFollowIconHub(',
+        '    private static ManagedIconSource resolveImprovedIconSource(']).replace('android.graphics.drawable.BitmapDrawable', 'BitmapDrawable')
     choice_sources = '\n'.join(method(host, sig) for sig in ['    private static List<String> choiceLibrarySourceIds(', '    private static String selectedChoiceKey(', '    private static String stripPng('])
     grouping = '\n'.join(method(host, sig) for sig in [
         '        private String rowIdentity(', '        private boolean seedKnownRows(',
         '        private boolean sameChoiceCandidates(', '        private void rebuildRows() {',
         '        private void rebuildRows(final boolean rebuildSections)',
-        '        void setSearchQuery(', '        private void filterSearchRows()',
+        '        void setSearchQuery(', '        void refreshIconFilter()', '        private void filterSearchRows()',
         '        void invalidateIconData(boolean rebuildSections)'])
     grouping = grouping.replace('AppIconAdapter previous', 'Grouping previous')
     grouping = grouping.replace('synchronized (MaintainedLauncherSettingsHost.class) {\n                sIconPageDataCacheUptime = 0L;\n            }', '')
@@ -66,21 +72,25 @@ def main():
         subprocess.run([str(args.jdk / 'bin/javac.exe'), '-encoding', 'UTF-8', '-d', str(folder), *sources], check=True)
         subprocess.run([str(args.jdk / 'bin/java.exe'), '-Djava.io.tmpdir=' + str(folder), '-cp', str(folder), 'AppIconProbe'], check=True)
     # Check the production lifecycle/resource wiring that the fixture cannot execute.
+    renderer = (base / 'com/smartisanos/launcher/theme/AppIconRowRenderer.java').read_text('utf-8')
+    icon_page = (base / 'com/smartisanos/launcher/theme/IconSettingsPage.java').read_text('utf-8')
+    choice_page = (base / 'com/smartisanos/launcher/theme/IconChoicePage.java').read_text('utf-8')
     checks = [
-        ('original bar reused', 'new OriginalSearchBarCompat(' in host and 'OriginalQuickSearchResources.create(activity)' in host),
+        ('original bar reused', 'new OriginalSearchBarCompat(' in icon_page and 'OriginalQuickSearchResources.create(activity)' in icon_page),
         ('search fields indexed', 'index.add(effective, label, info.packageName, info.componentName);' in host),
         ('selection invalidates app snapshot freshness', 'sIconPageDataCacheUptime = 0L;' in method(host, '        void invalidateIconData(boolean rebuildSections)')),
-        ('row binding has no DB or PM lookup', all(x not in method(host, '        public View getView(int position, View convertView, android.view.ViewGroup parent) {') for x in ['getRedirectIconInfo(', 'packageVersionStamp(', 'getLableForPackage('])),
-        ('header uses current effective source', 'effectiveIconDrawable(activity.getApplicationContext(), resolveInfo, resources, null)' in method(host, '        private View createChoiceAppCard(')),
-        ('existing row layout retained', '"app_icon_settings_item_layout"' in host),
-        ('no timed chooser rebuild', 'refreshChoiceGridLater' not in host and 'retryBindChoiceIcon' not in host),
-        ('choice render has session', 'request(session, renderKey' in host),
-        ('warm render keys do not depend on navigation session', 'requestSession.id' not in method(host, '        private IconPreviewRepository.IconRenderKey managedRowKey(') and 'session.id' not in method(host, '        private View createChoiceAppCard(')),
+        ('row binding has no DB or PM lookup', all(x not in method(host, '        public View getView(int position, View convertView, android.view.ViewGroup parent) {') and x not in method(renderer, '    View bindAppRow(') for x in ['getRedirectIconInfo(', 'packageVersionStamp(', 'getLableForPackage('])),
+        ('header uses current effective source', 'effectiveIconDrawable(activity.getApplicationContext(), resolveInfo, resources, null)' in method(choice_page, '    static View createChoiceAppCard(')),
+        ('existing row layout retained', '"app_icon_settings_item_layout"' in renderer),
+        ('row renderer preserves session and generation guards', 'sCurrentIconPageSession' not in renderer and 'previews.isSessionActive(requestSession)' in renderer and 'bindGeneration != holder.bindGeneration' in renderer),
+        ('no timed chooser rebuild', 'refreshChoiceGridLater' not in host and 'retryBindChoiceIcon' not in host and 'refreshChoiceGridLater' not in choice_page and 'retryBindChoiceIcon' not in choice_page),
+        ('choice render has session', 'request(session, renderKey' in choice_page),
+        ('warm render keys do not depend on navigation session', 'requestSession.id' not in method(host, '        private IconPreviewRepository.IconRenderKey managedRowKey(') and 'session.id' not in method(choice_page, '    static View createChoiceAppCard(')),
         ('source changes invalidate reusable preview revision', 'invalidateCandidates()' in method(host, '        void invalidateIconData(boolean rebuildSections)')),
-        ('existing selection marker', '"preview_picture_selected"' in host),
+        ('Pro 3 original selection marker and frame', '"zz_pro3_common_icon_frame_selected"' in choice_page and '"zz_pro3_common_icon_frame_bg"' in choice_page),
         ('single app DB and hot dispatch', 'RedirectIconDB.updatePackIcon(activity' in host and 'forceUpdateIcon(activity, info);' in host),
-        ('default action stays in app row; album stays in chooser', '"还原默认图标"' not in method(host, '        private void showIconChoicePage(final View row, final RedirectIconInfo info, final int returnScrollY,') and '"从相册选择"' in host),
-        ('recommended grid excludes default and album', 'choice.type != AppIconCandidate.TYPE_LIBRARY && choice.type != AppIconCandidate.TYPE_PACKED' in method(host, '        private View createChoiceGridCard(')),
+        ('default action stays in app row; album stays in chooser', '"还原默认图标"' not in method(choice_page, '    static void showChoicePage(') and '"从相册选择"' in choice_page),
+        ('recommended grid excludes default and album', 'choice.type != AppIconCandidate.TYPE_LIBRARY && choice.type != AppIconCandidate.TYPE_PACKED' in method(choice_page, '    static View createChoiceGridCard(')),
         ('candidate metadata separated from bitmap decoding', 'scheduleMetadata(session,' in method(repo, '    public void discoverCandidates(')),
         ('cancel releases discovery ownership', 'candidateRefresh.remove(session)' in repo and 'candidateRequests.remove(session)' in repo),
         ('uninstall event invalidates', '.onIconPackOverridesChanged(context, packageName)' in (base / 'com/smartisanos/launcher/install/SmartisanInstallManager.java').read_text('utf-8')),

@@ -9,7 +9,7 @@
     <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
         android:layout_below="@id/view_title" android:overScrollMode="always">
         <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content" android:clipChildren="false" android:clipToPadding="false">
             <TextView android:layout_marginTop="@dimen/settings_item_top_bottom_margin"
                 android:text="@string/quick_desktop_original_cards_title"
                 style="@style/SettingItemTitleStyle" />
@@ -40,76 +40,63 @@
                 style="@style/SettingItemTitleStyle" />
             <RelativeLayout android:id="@+id/item_id_quick_desktop_custom_text"
                 android:background="@drawable/selector_setting_sub_item_bg_single" android:tag="settings_card:SINGLE"
-                android:layout_width="match_parent" android:layout_height="72.0dp">
-                <TextView android:textSize="@dimen/setting_item_text_size"
-                    android:textColor="@drawable/more_item_color_bg"
-                    android:paddingLeft="@dimen/setting_item_text_left"
-                    android:layout_width="wrap_content" android:layout_height="match_parent"
-                    android:text="@string/quick_desktop_custom_text_title"
-                    android:gravity="center_vertical" />
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp">
+                <TextView style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@id/quick_desktop_custom_text_value"
+                    android:singleLine="true" android:ellipsize="end"
+                    android:text="@string/quick_desktop_custom_text_title" />
                 <TextView android:id="@+id/quick_desktop_custom_text_value"
-                    android:textSize="15.0sp" android:textColor="#888888"
-                    android:paddingRight="48.0dp" android:singleLine="true"
-                    android:layout_alignParentRight="true" android:gravity="center_vertical"
-                    android:layout_width="wrap_content" android:layout_height="match_parent" />
-                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:src="@drawable/setting_next" android:layout_alignParentRight="true"
-                    android:layout_centerVertical="true" />
+                    style="@style/SmartisanSettingsRowValue"
+                    android:layout_width="wrap_content" android:maxWidth="180.0dp" android:singleLine="true"
+                    android:layout_toLeftOf="@id/quick_desktop_custom_text_arrow" />
+                <ImageView android:id="@+id/quick_desktop_custom_text_arrow"
+                    style="@style/SmartisanSettingsRowArrow" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/item_id_quick_desktop_music_app"
                 android:background="@drawable/selector_setting_sub_item_bg_middle" android:tag="settings_card:MIDDLE"
-                android:layout_width="match_parent" android:layout_height="72.0dp">
-                <TextView android:textSize="@dimen/setting_item_text_size"
-                    android:textColor="@drawable/more_item_color_bg"
-                    android:paddingLeft="@dimen/setting_item_text_left"
-                    android:layout_width="wrap_content" android:layout_height="match_parent"
-                    android:text="@string/quick_desktop_music_app_title"
-                    android:gravity="center_vertical" />
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp">
+                <TextView style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@id/quick_desktop_music_app_value"
+                    android:singleLine="true" android:ellipsize="end"
+                    android:text="@string/quick_desktop_music_app_title" />
                 <TextView android:id="@+id/quick_desktop_music_app_value"
-                    android:textSize="15.0sp" android:textColor="#888888"
-                    android:paddingRight="48.0dp" android:singleLine="true"
-                    android:ellipsize="end" android:maxWidth="180.0dp"
-                    android:layout_alignParentRight="true" android:gravity="center_vertical"
-                    android:layout_width="wrap_content" android:layout_height="match_parent" />
-                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:src="@drawable/setting_next" android:layout_alignParentRight="true"
-                    android:layout_centerVertical="true" />
+                    style="@style/SmartisanSettingsRowValue"
+                    android:layout_width="wrap_content" android:maxWidth="180.0dp" android:singleLine="true"
+                    android:layout_toLeftOf="@id/quick_desktop_music_app_arrow" />
+                <ImageView android:id="@+id/quick_desktop_music_app_arrow"
+                    style="@style/SmartisanSettingsRowArrow" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/item_id_quick_desktop_payment_provider"
                 android:background="@drawable/selector_setting_sub_item_bg_middle" android:tag="settings_card:MIDDLE"
-                android:layout_width="match_parent" android:layout_height="72.0dp">
-                <TextView android:textSize="@dimen/setting_item_text_size"
-                    android:textColor="@drawable/more_item_color_bg"
-                    android:paddingLeft="@dimen/setting_item_text_left"
-                    android:layout_width="wrap_content" android:layout_height="match_parent"
-                    android:text="@string/quick_desktop_payment_provider_title"
-                    android:gravity="center_vertical" />
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp">
+                <TextView style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@id/quick_desktop_payment_provider_value"
+                    android:singleLine="true" android:ellipsize="end"
+                    android:text="@string/quick_desktop_payment_provider_title" />
                 <TextView android:id="@+id/quick_desktop_payment_provider_value"
-                    android:textSize="15.0sp" android:textColor="#888888"
-                    android:paddingRight="48.0dp" android:singleLine="true"
-                    android:layout_alignParentRight="true" android:gravity="center_vertical"
-                    android:layout_width="wrap_content" android:layout_height="match_parent" />
-                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:src="@drawable/setting_next" android:layout_alignParentRight="true"
-                    android:layout_centerVertical="true" />
+                    style="@style/SmartisanSettingsRowValue"
+                    android:layout_width="wrap_content" android:singleLine="true"
+                    android:layout_toLeftOf="@id/quick_desktop_payment_provider_arrow" />
+                <ImageView android:id="@+id/quick_desktop_payment_provider_arrow"
+                    style="@style/SmartisanSettingsRowArrow" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/item_id_quick_desktop_music_access"
                 android:background="@drawable/selector_setting_sub_item_bg_bottom" android:tag="settings_card:BOTTOM"
-                android:layout_width="match_parent" android:layout_height="72.0dp">
-                <TextView android:textSize="@dimen/setting_item_text_size"
-                    android:textColor="@drawable/more_item_color_bg"
-                    android:paddingLeft="@dimen/setting_item_text_left"
-                    android:layout_width="wrap_content" android:layout_height="match_parent"
-                    android:text="@string/quick_desktop_music_access_title"
-                    android:gravity="center_vertical" />
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp">
+                <TextView style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@id/quick_desktop_music_access_value"
+                    android:singleLine="true" android:ellipsize="end"
+                    android:text="@string/quick_desktop_music_access_title" />
                 <TextView android:id="@+id/quick_desktop_music_access_value"
-                    android:textSize="15.0sp" android:textColor="#888888"
-                    android:paddingRight="48.0dp" android:singleLine="true"
-                    android:layout_alignParentRight="true" android:gravity="center_vertical"
-                    android:layout_width="wrap_content" android:layout_height="match_parent" />
-                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:src="@drawable/setting_next" android:layout_alignParentRight="true"
-                    android:layout_centerVertical="true" />
+                    style="@style/SmartisanSettingsRowValue"
+                    android:layout_width="wrap_content" android:singleLine="true"
+                    android:layout_toLeftOf="@id/quick_desktop_music_access_arrow" />
+                <ImageView android:id="@+id/quick_desktop_music_access_arrow"
+                    style="@style/SmartisanSettingsRowArrow" />
             </RelativeLayout>
             <com.smartisanos.home.widget.sys.TipsView
                 android:id="@+id/quick_desktop_music_access_tips"
@@ -122,16 +109,14 @@
                 style="@style/SettingItemTitleStyle" />
             <RelativeLayout android:id="@+id/item_id_quick_desktop_other_widgets"
                 android:background="@drawable/selector_setting_sub_item_bg_single" android:tag="settings_card:SINGLE"
-                android:layout_width="match_parent" android:layout_height="72.0dp">
-                <TextView android:textSize="@dimen/setting_item_text_size"
-                    android:textColor="@drawable/more_item_color_bg"
-                    android:paddingLeft="@dimen/setting_item_text_left"
-                    android:layout_width="wrap_content" android:layout_height="match_parent"
-                    android:text="@string/quick_desktop_manage_widgets_title"
-                    android:gravity="center_vertical" />
-                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:src="@drawable/setting_next" android:layout_alignParentRight="true"
-                    android:layout_centerVertical="true" />
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp">
+                <TextView style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@id/quick_desktop_other_widgets_arrow"
+                    android:singleLine="true" android:ellipsize="end"
+                    android:text="@string/quick_desktop_manage_widgets_title" />
+                <ImageView android:id="@+id/quick_desktop_other_widgets_arrow"
+                    style="@style/SmartisanSettingsRowArrow" />
             </RelativeLayout>
             <com.smartisanos.home.widget.sys.TipsView
                 android:id="@+id/quick_desktop_other_widgets_section_tips"

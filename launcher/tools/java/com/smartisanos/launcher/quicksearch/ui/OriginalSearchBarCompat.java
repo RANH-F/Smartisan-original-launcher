@@ -45,8 +45,12 @@ public final class OriginalSearchBarCompat extends RelativeLayout {
     public android.widget.FrameLayout createSettingsHost(Context context) {
         float density = context.getResources().getDisplayMetrics().density;
         android.widget.FrameLayout host = new android.widget.FrameLayout(context);
-        host.setLayoutParams(new android.view.ViewGroup.LayoutParams(-1, Math.round(64 * density)));
-        android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(-1, Math.round(56 * density));
+        host.setClipChildren(false);
+        host.setClipToPadding(false);
+        host.setPadding(0, Math.round(14f * density), 0, Math.round(12f * density));
+        host.setLayoutParams(new android.view.ViewGroup.LayoutParams(-1, -2));
+        android.widget.FrameLayout.LayoutParams params =
+                new android.widget.FrameLayout.LayoutParams(-1, Math.round(52f * density));
         params.gravity = android.view.Gravity.CENTER_VERTICAL;
         host.addView(this, params);
         return host;
@@ -57,9 +61,10 @@ public final class OriginalSearchBarCompat extends RelativeLayout {
         View field = findViewById(resource("id", "qs_original_search_edit_layout"));
         if (field == null) return;
         settingsPresentation = true;
+        float density = getResources().getDisplayMetrics().density;
         RelativeLayout.LayoutParams fieldParams = (RelativeLayout.LayoutParams) field.getLayoutParams();
-        fieldParams.height = Math.round(48f * getResources().getDisplayMetrics().density);
-        fieldParams.leftMargin = Math.round(12f * getResources().getDisplayMetrics().density);
+        fieldParams.height = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+        fieldParams.leftMargin = Math.round(12f * density);
         fieldParams.rightMargin = fieldParams.leftMargin;
         fieldParams.addRule(RelativeLayout.LEFT_OF, 0);
         fieldParams.addRule(RelativeLayout.ALIGN_PARENT_RIGHT, RelativeLayout.TRUE);
@@ -70,17 +75,47 @@ public final class OriginalSearchBarCompat extends RelativeLayout {
         field.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         cancelButton.setVisibility(GONE);
         View searchIcon = findViewById(resource("id", "qs_original_search_left_icon"));
-        RelativeLayout.LayoutParams iconParams = (RelativeLayout.LayoutParams) searchIcon.getLayoutParams();
-        // The original 72px asset has 12px transparent left padding at xxhdpi.
-        // 12dp card inset + 14dp margin + 4dp artwork inset = 30dp label edge.
-        iconParams.leftMargin = Math.round(14f * getResources().getDisplayMetrics().density);
-        searchIcon.setLayoutParams(iconParams);
+        if (searchIcon != null) {
+            RelativeLayout.LayoutParams iconParams = (RelativeLayout.LayoutParams) searchIcon.getLayoutParams();
+            int iconSize = Math.round(22f * density);
+            iconParams.width = iconSize;
+            iconParams.height = iconSize;
+            // 12dp card inset + 16dp margin + ~2dp artwork inset aligns with the 30dp Pro 3 row axis.
+            iconParams.leftMargin = Math.round(16f * density);
+            searchIcon.setLayoutParams(iconParams);
+        }
+        if (editText != null) {
+            editText.setTextSize(16f);
+            editText.setTextColor(0xcc000000);
+            editText.setHintTextColor(0x66000000);
+            if (editText.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
+                RelativeLayout.LayoutParams editParams =
+                        (RelativeLayout.LayoutParams) editText.getLayoutParams();
+                editParams.leftMargin = Math.round(12f * density);
+                editText.setLayoutParams(editParams);
+            }
+        }
+        if (clearButton != null && clearButton.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
+            RelativeLayout.LayoutParams clearParams =
+                    (RelativeLayout.LayoutParams) clearButton.getLayoutParams();
+            clearParams.rightMargin = Math.round(14f * density);
+            clearButton.setLayoutParams(clearParams);
+        }
+        setClipChildren(false);
+        setClipToPadding(false);
         if (android.os.Build.VERSION.SDK_INT >= 21) {
             field.setOutlineProvider(android.view.ViewOutlineProvider.BOUNDS);
-            field.setClipToOutline(true);
+            field.setClipToOutline(false);
             field.setElevation(0f);
-            setClipChildren(false);
-            setClipToPadding(false);
+        }
+    }
+
+    /** Optional Pro 3 magnifying-glass override for settings-hosted search bars. */
+    public void setSettingsSearchIcon(android.graphics.drawable.Drawable icon) {
+        if (icon == null) return;
+        View searchIcon = findViewById(resource("id", "qs_original_search_left_icon"));
+        if (searchIcon != null) {
+            searchIcon.setBackground(icon.mutate());
         }
     }
 
@@ -123,6 +158,10 @@ public final class OriginalSearchBarCompat extends RelativeLayout {
             }
             if (clearButton != null && clearButton.getBackground() != null) {
                 clearButton.getBackground().clearColorFilter();
+            }
+            if (editText != null && settingsPresentation) {
+                editText.setTextColor(0xcc000000);
+                editText.setHintTextColor(0x66000000);
             }
         }
     }

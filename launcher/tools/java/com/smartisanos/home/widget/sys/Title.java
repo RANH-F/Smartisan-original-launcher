@@ -179,9 +179,10 @@ public class Title extends RelativeLayout {
         titleView = new TextView(context);
         titleView.setGravity(17);
         titleView.setTextColor(0xff555555);
-        titleView.setTextSize(21);
+        titleView.setTextSize(18);
+        titleView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         titleView.setText(resourceText("launcher_setting_name", "Desktop Settings"));
-        addView(titleView, new RelativeLayout.LayoutParams(-1, dp(51)));
+        addView(titleView, new RelativeLayout.LayoutParams(-1, dp(48)));
         backView = new TextView(context);
         backView.setGravity(16);
         backView.setSingleLine(true);

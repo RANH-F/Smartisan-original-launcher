@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Multi-block 2x2 desktop overview panels + bottom-right quick-launch bolt, Pro 3 #C6C6C8 optical 18.5dp -->
+    <path android:fillColor="#C6C6C8"
+        android:pathData="M4.2,3.2H9.6A1.4,1.4 0 0,1 11.0,4.6V10.0A1.4,1.4 0 0,1 9.6,11.4H4.2A1.4,1.4 0 0,1 2.8,10.0V4.6A1.4,1.4 0 0,1 4.2,3.2ZM14.4,3.2H19.8A1.4,1.4 0 0,1 21.2,4.6V10.0A1.4,1.4 0 0,1 19.8,11.4H14.4A1.4,1.4 0 0,1 13.0,10.0V4.6A1.4,1.4 0 0,1 14.4,3.2ZM4.2,13.4H9.6A1.4,1.4 0 0,1 11.0,14.8V20.2A1.4,1.4 0 0,1 9.6,21.6H4.2A1.4,1.4 0 0,1 2.8,20.2V14.8A1.4,1.4 0 0,1 4.2,13.4Z"/>
+    <path android:fillColor="#C6C6C8"
+        android:pathData="M17.8,12.8L13.3,18.0H16.6L15.8,21.8L20.9,16.3H17.5Z"/>
+</vector>

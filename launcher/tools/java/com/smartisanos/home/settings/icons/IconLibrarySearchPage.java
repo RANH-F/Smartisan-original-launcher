@@ -19,6 +19,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import com.smartisanos.launcher.quicksearch.ui.OriginalQuickSearchResources;
 import com.smartisanos.launcher.quicksearch.ui.OriginalSearchBarCompat;
+import com.smartisanos.launcher.theme.SmartisanToast;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -120,10 +121,9 @@ public final class IconLibrarySearchPage extends LinearLayout {
         search.setSettingsPresentation(searchBackground);
         search.getEditText().setHint("搜索图标、应用或包名");
         search.getEditText().setContentDescription("搜索图标、应用或包名");
-        // Match APP_ICON_LIST exactly: a 64dp host with a centered 56dp shared bar.
-        // The original NinePatch/search field already owns the horizontal inset.
+        // Match APP_ICON_LIST exactly: unclipped wrap-content host with a 52dp shared Pro 3 bar.
         FrameLayout searchHost = search.createSettingsHost(activity);
-        addView(searchHost, new LayoutParams(-1, dp(64)));
+        addView(searchHost, new LayoutParams(-1, -2));
         message = new TextView(activity);
         message.setTextSize(14); message.setTextColor(0xff9d9fa6);
         LinearLayout resultHeader = new LinearLayout(activity);
@@ -204,6 +204,12 @@ public final class IconLibrarySearchPage extends LinearLayout {
         results.addView(loading.root,new FrameLayout.LayoutParams(-1,-1));
         initializeDirectory();
         requestFocus();
+    }
+
+    public void setSearchIcon(Drawable icon) {
+        if (search != null && icon != null) {
+            search.setSettingsSearchIcon(icon);
+        }
     }
 
     public static String categoryTitle(String category) {
@@ -309,7 +315,7 @@ public final class IconLibrarySearchPage extends LinearLayout {
                     indexPreparing=false;
                     packsReady=true;directoryGeneration=IconPackManager.searchGeneration();
                     if(IconPackManager.searchFailureCount()>0)
-                        Toast.makeText(activity,IconPackManager.searchFailureCount()+" 个图标包无法读取",Toast.LENGTH_SHORT).show();
+                        SmartisanToast.show(activity,IconPackManager.searchFailureCount()+" 个图标包无法读取",Toast.LENGTH_SHORT);
                     if(showingResults || categoryPage || search.getEditText().getText().length()!=0) scheduleFilter(true,false);
                     android.util.Log.i("SmartisanPerf","ICON_DIRECTORY_READY durationMs="+(android.os.SystemClock.uptimeMillis()-started));
                 }});
@@ -320,7 +326,7 @@ public final class IconLibrarySearchPage extends LinearLayout {
                     if(packGeneration!=IconPackManager.searchGeneration()) {initializeDirectory();return;}
                     indexPreparing=false;
                     if(!directoryReady) showDirectoryError();
-                    else Toast.makeText(activity,"部分图标包暂时无法读取",Toast.LENGTH_SHORT).show();
+                    else SmartisanToast.show(activity,"部分图标包暂时无法读取",Toast.LENGTH_SHORT);
                 }});
             }
         }});
@@ -561,7 +567,7 @@ public final class IconLibrarySearchPage extends LinearLayout {
         selectCallback = new IconPreviewRepository.Callback() { public void onIconReady(String key, Bitmap bitmap) {
             if (!active() || selectGeneration != token) return;
             cancelSelection();
-            if (bitmap == null) { Toast.makeText(activity, "图标加载失败，请重试", Toast.LENGTH_SHORT).show(); return; }
+            if (bitmap == null) { SmartisanToast.show(activity, "图标加载失败，请重试", Toast.LENGTH_SHORT); return; }
             host.hideKeyboard(search);
             host.apply(value);
         }};

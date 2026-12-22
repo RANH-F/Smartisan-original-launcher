@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+<LinearLayout android:orientation="vertical" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content"
   xmlns:android="http://schemas.android.com/apk/res/android" xmlns:setting="http://schemas.android.com/apk/res/com.smartisanos.home">
     <TextView android:text="@string/launcher_mode_summary" style="@style/SettingItemTitleStyle" />
-    <LinearLayout android:background="@drawable/bg_preview_2" android:tag="settings_card:PANEL" android:paddingLeft="20dp" android:paddingRight="20dp" style="@style/SettingPreviewStyle">
-        <com.smartisanos.home.settings.PreviewSettingItemView android:id="@id/smartisan_launcher_9_grids" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1.0" setting:previewNormalDrawable="@drawable/grids_9_preview_normal" setting:previewTitle="@string/mode_smartisan_launcher_9_grids" />
-        <com.smartisanos.home.settings.PreviewSettingItemView android:id="@id/smartisan_launcher_16_grids" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1.0" setting:previewNormalDrawable="@drawable/grids_16_preview_normal" setting:previewTitle="@string/mode_smartisan_launcher_16_grids" />
+    <RelativeLayout android:background="@drawable/selector_setting_sub_item_bg_top" android:tag="settings_card:TOP" android:layout_width="match_parent" android:layout_height="240.0dp">
+        <ImageView android:id="@+id/id_launcher_mode_preview" android:layout_width="82.5dp" android:layout_height="178.5dp" android:scaleType="fitXY" android:layout_centerInParent="true" />
+        <ImageView android:id="@+id/id_launcher_mode_frame" android:layout_width="94.0dp" android:layout_height="211.0dp" android:scaleType="fitXY" android:layout_centerInParent="true" />
+    </RelativeLayout>
+    <LinearLayout android:orientation="horizontal" android:background="@drawable/selector_setting_sub_item_bg_middle" android:tag="settings_card:MIDDLE" android:paddingLeft="12.0dp" android:paddingRight="12.0dp" android:layout_width="match_parent" android:layout_height="102.0dp">
+        <com.smartisanos.home.settings.PreviewSettingItemView android:id="@id/smartisan_launcher_9_grids" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" setting:previewNormalDrawable="@drawable/zz_pro3_launcher_grid_12" setting:PreviewFocusedDrawable="@drawable/zz_pro3_launcher_grid_12" setting:previewTitle="@string/grid_12_title" />
+        <ImageView android:id="@+id/id_launcher_grid_divider" android:layout_width="wrap_content" android:layout_height="match_parent" android:src="@drawable/zz_pro3_preview_options_line" android:scaleType="fitXY" />
+        <com.smartisanos.home.settings.PreviewSettingItemView android:id="@id/smartisan_launcher_16_grids" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" setting:previewNormalDrawable="@drawable/zz_pro3_launcher_grid_20" setting:PreviewFocusedDrawable="@drawable/zz_pro3_launcher_grid_20" setting:previewTitle="@string/grid_20_title" />
+    </LinearLayout>
+    <LinearLayout android:orientation="horizontal" android:background="@drawable/selector_setting_sub_item_bg_bottom" android:tag="settings_card:BOTTOM" android:paddingLeft="12.0dp" android:paddingRight="12.0dp" android:layout_width="match_parent" android:layout_height="88.0dp">
+        <com.smartisanos.home.settings.PreviewSettingItemView android:id="@+id/smartisan_launcher_theme_classic" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" setting:previewNormalDrawable="@drawable/zz_pro3_material_theme_default" setting:PreviewFocusedDrawable="@drawable/zz_pro3_material_theme_default" setting:previewTitle="@string/material_theme" />
+        <ImageView android:id="@+id/id_launcher_theme_divider" android:layout_width="wrap_content" android:layout_height="match_parent" android:src="@drawable/zz_pro3_preview_options_line" android:scaleType="fitXY" />
+        <com.smartisanos.home.settings.PreviewSettingItemView android:id="@+id/smartisan_launcher_theme_transparent" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" setting:previewNormalDrawable="@drawable/zz_pro3_transparent_theme" setting:PreviewFocusedDrawable="@drawable/zz_pro3_transparent_theme" setting:previewTitle="@string/transparent_theme_title" />
     </LinearLayout>
 </LinearLayout>

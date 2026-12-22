@@ -47,7 +47,16 @@ public class WeatherProbe {
  static class LauncherSettingBridge {static boolean dynamicWeatherCalendarEnabled(Context c){return c.enabled;}}
  static class Log {static void w(String a,String b,Throwable e){}}
  static Prefs prefs(Context c){return c.prefs;}static boolean isAutomaticLocation(Context c){return c.automatic;}
- static void rememberLocation(Context c,Location l){remembers++;}static void fetchAsync(Context c,double a,double b){fetches++;}
+ static class LauncherNetworkPolicy {
+  static long generation=1;
+  static boolean isCurrent(long value){return value>=0 && value==generation;}
+ }
+ static void requestSingleLocation(Context c){requestSingleLocation(c,LauncherNetworkPolicy.generation);}
+ static void rememberLocation(Context c,Location l){remembers++;}
+ static void fetchAsync(Context c,double a,double b,long generation){
+  check(LauncherNetworkPolicy.isCurrent(generation),"fetch uses current network generation");
+  fetches++;
+ }
  static void scheduleRefresh(Context c,boolean force){manual++;}
  @PERMISSION@
  @REQUEST@
@@ -80,6 +89,12 @@ public class WeatherProbe {
    c=fresh();c.enabled=false;requestSingleLocation(c);check(!sLocationRequesting&&Handler.jobs.isEmpty()&&c.manager.criteriaCalls==0,"disabled weather does no location work");
    c=fresh();requestSingleLocation(c);c.automatic=false;c.manager.listener.onLocationChanged(new Location(31,121));check(fetches==0&&manual==1&&!sLocationRequesting,"manual selection wins over pending automatic fix");
    c=fresh();requestSingleLocation(c);c.enabled=false;c.manager.listener.onLocationChanged(new Location(31,121));check(fetches==0&&!sLocationRequesting&&Handler.jobs.isEmpty(),"disable during request prevents weather fetch");
+   c=fresh();long stale=LauncherNetworkPolicy.generation;
+   requestSingleLocation(c);LauncherNetworkPolicy.generation++;
+   c.manager.listener.onLocationChanged(new Location(31,121));
+   check(fetches==0&&remembers==0&&!sLocationRequesting&&Handler.jobs.isEmpty(),"revoked network generation discards late fix");
+   c=fresh();requestSingleLocation(c,stale);
+   check(!sLocationRequesting&&Handler.jobs.isEmpty()&&c.manager.criteriaCalls==0,"stale generation cannot request location");
    c=fresh();requestSingleLocation(c);c.manager.listener.onLocationChanged(new Location(99,121));check(fetches==0&&!sLocationRequesting,"invalid fix cannot be stored");
    c=fresh();requestSingleLocation(c);requestSingleLocation(c);check(c.manager.criteriaCalls==1&&Handler.jobs.size()==1,"concurrent refresh requests are merged");Handler.timeout();
    c=fresh();c.manager=null;requestSingleLocation(c);check(!sLocationRequesting&&Handler.jobs.isEmpty(),"missing system service cannot leave a pending request");
@@ -246,7 +261,9 @@ def main():
     if args.suite in ('all','refresh'):
         s=args.bridge_source.read_text(encoding='utf-8-sig');sources['RefreshProbe']=REFRESH.replace('@AT_LEAST@',str(args.at_least).lower()).replace('@SURFACE@',block(s,'public static void applyLauncherSurfaceRefresh(')).replace('@WINDOW@',block(s,'public static void applyLauncherWindowRefresh(')).replace('@HIGHEST@',block(s,'private static float highestSameResolutionRefresh('))
     if args.suite in ('all','status'):
-        s=args.host_source.read_text(encoding='utf-8-sig');sources['StatusProbe']=STATUS.replace('@BIND@',block(s,'private static void bindWeatherStatusUpdates('))
+        weather_page = THEME / 'WeatherSettingsPage.java'
+        s = weather_page.read_text(encoding='utf-8-sig')
+        sources['StatusProbe']=STATUS.replace('@BIND@',block(s,'    static void bindWeatherStatusUpdates('))
     if args.android_serial:
         if not args.output or 'WeatherProbe' not in sources:
             ap.error('Android callback check requires --output and weather suite')

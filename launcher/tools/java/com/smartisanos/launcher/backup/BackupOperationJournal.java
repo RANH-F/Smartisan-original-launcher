@@ -156,7 +156,14 @@ public final class BackupOperationJournal {
         } catch (Exception error) {
             if (output != null) {
                 try { file.failWrite(output); }
-                catch (RuntimeException cleanupError) { error.addSuppressed(cleanupError); }
+                catch (RuntimeException cleanupError) {
+                    // Rollback can throw before AtomicFile closes the pending write.
+                    if (cleanupError != error) error.addSuppressed(cleanupError);
+                    try { output.close(); }
+                    catch (IOException closeError) {
+                        if (closeError != error) error.addSuppressed(closeError);
+                    }
+                }
             }
             Log.e(TAG, "BACKUP_JOURNAL_WRITE_FAILED", error);
             return false;

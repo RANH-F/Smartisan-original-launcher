@@ -268,7 +268,54 @@ public final class GestureProbe {
         }
         check(Handler.count()==0,"destroy removes bounded expiry and UI jobs");
     }
+    static void homeReturn() {
+        Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(0x10800000);
+        Activity owner = new Activity();
+        owner.intent = home;
+        LauncherHomeCompat.onLauncherCreated(owner);
+        check(!LauncherHomeCompat.allowHomePageReset(), "cold HOME before focus");
+        LauncherHomeCompat.onLauncherFocusChanged(owner, true);
+        // PKX110: time between wm_new_intent events and time to first focus.
+        for (int[] times : new int[][]{{50, 718}, {43, 893}}) {
+            LauncherHomeCompat.onLauncherFocusChanged(owner, false);
+            LauncherHomeCompat.onLauncherPaused(owner);
+            LauncherHomeCompat.onLauncherStopped(owner);
+            LauncherHomeCompat.onHomeIntent(owner, home);
+            check(!LauncherHomeCompat.allowHomePageReset(), "first delivery from app");
+            LauncherHomeCompat.onLauncherResumed(owner);
+            SystemClock.now += times[0];
+            LauncherHomeCompat.onLauncherPaused(owner);
+            LauncherHomeCompat.onHomeIntent(owner, home);
+            check(!LauncherHomeCompat.allowHomePageReset(), "duplicate before focus");
+            LauncherHomeCompat.onLauncherResumed(owner);
+            SystemClock.now += times[1] - times[0];
+            check(!LauncherHomeCompat.allowHomePageReset(), "elapsed time alone cannot arm HOME");
+            LauncherHomeCompat.onLauncherFocusChanged(owner, true);
+            check(LauncherHomeCompat.allowHomePageReset(), "focused HOME");
+            LauncherHomeCompat.onLauncherFocusChanged(owner, false);
+            LauncherHomeCompat.onLauncherPaused(owner);
+            LauncherHomeCompat.onHomeIntent(owner, home);
+            check(LauncherHomeCompat.allowHomePageReset(), "gesture starting on desktop");
+        }
+        Activity replacement = new Activity();
+        replacement.intent = home;
+        LauncherHomeCompat.onLauncherCreated(replacement);
+        LauncherHomeCompat.onLauncherFocusChanged(owner, true);
+        check(!LauncherHomeCompat.allowHomePageReset(), "stale focus");
+        LauncherHomeCompat.onLauncherFocusChanged(replacement, true);
+        LauncherHomeCompat.onLauncherStopped(owner);
+        LauncherHomeCompat.onLauncherDestroyed(owner);
+        check(LauncherHomeCompat.allowHomePageReset(), "stale owner teardown");
+        LauncherHomeCompat.onLauncherDestroyed(replacement);
+        check(!LauncherHomeCompat.allowHomePageReset(), "destroy clears focus");
+    }
+
     public static void main(String[] args) throws Exception {
+        if (args.length == 1 && "--home-return".equals(args[0])) {
+            homeReturn();
+            System.out.println("PASS " + checks + " HOME return checks");
+            return;
+        }
         protocol();sessions();geometry();targets();productionResolver();lifecycle();finishProbe();
         System.out.println("PASS "+checks+" controlled protocol/geometry/model/lifecycle checks; native and OEM animations NOT tested");
     }

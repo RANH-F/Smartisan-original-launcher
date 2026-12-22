@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Pro 3 #C6C6C8 optical 18.5dp padlock (API 23+ nonzero winding hole) -->
+    <path android:strokeColor="#C6C6C8" android:strokeWidth="1.9" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M7.8,10.2V7.6a4.2,4.2 0 0,1 8.4,0V10.2"/>
+    <path android:fillColor="#C6C6C8"
+        android:pathData="M7.2,10.0H16.8A2.2,2.2 0 0,1 19.0,12.2V18.0A2.2,2.2 0 0,1 16.8,20.2H7.2A2.2,2.2 0 0,1 5.0,18.0V12.2A2.2,2.2 0 0,1 7.2,10.0ZM12.0,13.0A1.4,1.4 0 0,0 11.1,15.5V17.1A0.9,0.9 0 0,0 12.9,17.1V15.5A1.4,1.4 0 0,0 12.0,13.0Z"/>
+</vector>

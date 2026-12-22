@@ -30,6 +30,7 @@ public class IconLibrarySearchPage {
     static class SystemClock {static long uptimeMillis(){return 1;}}
     static class Log {static void i(String t,String s){}static void w(String t,String s,Exception e){}}
     static class Toast {static final int LENGTH_SHORT=0;static Toast makeText(Activity a,String s,int n){return new Toast();}void show(){}}
+    static class SmartisanToast {static void show(Activity a,CharSequence s,int n){}}
     static class IconPreviewRepository {
         static class RequestSession {}
         final Queue index=new Queue(),metadata=new Queue();

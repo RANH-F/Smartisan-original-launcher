@@ -134,7 +134,7 @@
     <string name="launcher_theme_sub_text">Set Launcher Theme</string>
     <string name="launcher_theme_text">Launcher Theme</string>
     <string name="launcher_unlock_anim">Launcher Unlock Animation</string>
-    <string name="launcher_wallpaper_setting_sub_text">Only works with Aero and Mist themes</string>
+    <string name="launcher_wallpaper_setting_sub_text">Only works with Aero and transparent themes</string>
     <string name="launcher_wallpaper_setting_text">Launcher Wallpaper</string>
     <string name="launcher_wallpaper_pick_failed_text">Unable to set launcher wallpaper</string>
     <string name="launcher_wallpaper_pick_text">Choose image</string>
@@ -977,4 +977,17 @@
     <string name="launcher_network_disable_title">Turn off Launcher network access?</string>
     <string name="launcher_network_disable_message">Launcher will stop checking for and downloading updates, downloading online themes, and refreshing live weather. Active Launcher downloads will be cancelled. Smartisan Icon uses its own network settings.</string>
     <string name="launcher_network_disable_action">Turn off</string>
+    <string name="material_theme">Material Theme</string>
+    <string name="one_hand_mode">One-handed Settings</string>
+    <string name="one_hand_mode_options">One-handed Settings</string>
+    <string name="prefer_left_hand">I Use My Left Hand</string>
+    <string name="prefer_right_hand">I Use My Right Hand</string>
+    <string name="hand_switch_tips">The position of controls and functions will change in system according to which hand you prefer to use. You can change all of those settings here.</string>
+    <string name="launcher_flip_orientation_title">Multiscreen Switching</string>
+    <string name="one_hand_mode_flip_to_right">Swipe Right</string>
+    <string name="one_hand_mode_flip_to_left">Swipe Left</string>
+    <string name="theme_switch_to_transparent_title">Switch to Transparent Theme</string>
+    <string name="theme_switch_to_transparent_message">Transparent theme uses your wallpaper as the Home background and keeps only the default page flip animation. Changing this setting requires reloading the home screen.</string>
+    <string name="theme_switch_to_material_title">Switch to Material Theme</string>
+    <string name="theme_switch_to_material_message">Switching back to Material theme restores your previous Home theme. Changing this setting requires reloading the home screen.</string>
 </resources>

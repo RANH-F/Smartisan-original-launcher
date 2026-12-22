@@ -81,11 +81,9 @@
 
     move-result-object v0
 
-    invoke-static {v0, p0, p1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;II)Landroid/widget/Toast;
+    invoke-static {v0, p0, p1}, Lcom/smartisanos/launcher/theme/SmartisanToast;->show(Landroid/content/Context;II)V
 
-    move-result-object p0
-
-    sput-object p0, Lcom/smartisanos/launcher/Bb;->mToast:Landroid/widget/Toast;
+    return-void
 
     .line 9
     :goto_0
@@ -202,11 +200,9 @@
 
     move-result-object v0
 
-    invoke-static {v0, p0, p1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    invoke-static {v0, p0, p1}, Lcom/smartisanos/launcher/theme/SmartisanToast;->show(Landroid/content/Context;Ljava/lang/CharSequence;I)V
 
-    move-result-object p0
-
-    sput-object p0, Lcom/smartisanos/launcher/Bb;->mToast:Landroid/widget/Toast;
+    return-void
 
     .line 7
     :goto_0

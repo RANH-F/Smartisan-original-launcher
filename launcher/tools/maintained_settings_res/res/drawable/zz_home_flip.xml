@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Pro 3 #C6C6C8 optical 18.5dp page flip -->
+    <path android:strokeColor="#C6C6C8" android:strokeWidth="1.9" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M5.4,4.4H13.0Q14.8,4.4 14.8,6.2V17.8Q14.8,19.6 13.0,19.6H5.4Q3.6,19.6 3.6,17.8V6.2Q3.6,4.4 5.4,4.4ZM10.4,12H20.2M17.1,8.9L20.2,12L17.1,15.1"/>
+    <path android:strokeColor="#C6C6C8" android:strokeWidth="1.6" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M7.0,8.2V15.8"/>
+</vector>

@@ -9,7 +9,8 @@
     <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
         android:layout_below="@id/view_title" android:overScrollMode="always">
         <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content" android:clipChildren="false" android:clipToPadding="false"
+            android:paddingBottom="24dp">
             <TextView android:layout_marginTop="@dimen/settings_item_top_bottom_margin"
                 android:text="@string/status_bar_display_section"
                 style="@style/SettingItemTitleStyle" />
@@ -19,35 +20,33 @@
                 style="@style/SettingSubItemTopStyle" />
             <RelativeLayout android:id="@+id/item_id_status_bar_extra"
                 android:background="@drawable/selector_setting_sub_item_bg_middle" android:tag="settings_card:MIDDLE"
-                android:layout_width="match_parent" android:layout_height="72.0dp">
-                <TextView android:textSize="@dimen/setting_item_text_size"
-                    android:textColor="@drawable/more_item_color_bg"
-                    android:paddingLeft="@dimen/setting_item_text_left"
-                    android:layout_width="wrap_content" android:layout_height="match_parent"
-                    android:text="@string/status_bar_extra_title" android:gravity="center_vertical" />
-                <TextView android:id="@+id/status_bar_extra_value" android:textSize="15.0sp"
-                    android:textColor="#888888" android:paddingRight="48.0dp"
-                    android:layout_alignParentRight="true" android:gravity="center_vertical"
-                    android:layout_width="wrap_content" android:layout_height="match_parent" />
-                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:src="@drawable/setting_next" android:layout_alignParentRight="true"
-                    android:layout_centerVertical="true" />
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp">
+                <TextView style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@id/status_bar_extra_value"
+                    android:singleLine="true" android:ellipsize="end"
+                    android:text="@string/status_bar_extra_title" />
+                <TextView android:id="@+id/status_bar_extra_value"
+                    style="@style/SmartisanSettingsRowValue"
+                    android:layout_width="wrap_content" android:singleLine="true"
+                    android:layout_toLeftOf="@id/status_bar_extra_arrow" />
+                <ImageView android:id="@+id/status_bar_extra_arrow"
+                    style="@style/SmartisanSettingsRowArrow" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/item_id_dock_extra"
                 android:background="@drawable/selector_setting_sub_item_bg_bottom" android:tag="settings_card:BOTTOM"
-                android:layout_width="match_parent" android:layout_height="72.0dp">
-                <TextView android:textSize="@dimen/setting_item_text_size"
-                    android:textColor="@drawable/more_item_color_bg"
-                    android:paddingLeft="@dimen/setting_item_text_left"
-                    android:layout_width="wrap_content" android:layout_height="match_parent"
-                    android:text="@string/dock_extra_title" android:gravity="center_vertical" />
-                <TextView android:id="@+id/dock_extra_value" android:textSize="15.0sp"
-                    android:textColor="#888888" android:paddingRight="48.0dp"
-                    android:layout_alignParentRight="true" android:gravity="center_vertical"
-                    android:layout_width="wrap_content" android:layout_height="match_parent" />
-                <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:src="@drawable/setting_next" android:layout_alignParentRight="true"
-                    android:layout_centerVertical="true" />
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp">
+                <TextView style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@id/dock_extra_value"
+                    android:singleLine="true" android:ellipsize="end"
+                    android:text="@string/dock_extra_title" />
+                <TextView android:id="@+id/dock_extra_value"
+                    style="@style/SmartisanSettingsRowValue"
+                    android:layout_width="wrap_content" android:singleLine="true"
+                    android:layout_toLeftOf="@id/dock_extra_arrow" />
+                <ImageView android:id="@+id/dock_extra_arrow"
+                    style="@style/SmartisanSettingsRowArrow" />
             </RelativeLayout>
             <com.smartisanos.home.widget.sys.TipsView
                 android:layout_marginTop="@dimen/settings_item_title_margin_top"

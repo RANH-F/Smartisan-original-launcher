@@ -164,7 +164,7 @@ import org.json.JSONObject;
 
 public final class MaintainedLauncherSettingsHost {
     private static final float DOPPELGANGER_BADGE_BOTTOM_MARGIN = 0.04f;
-    private static final String LOG_TAG = "MaintainedSettings";
+    static final String LOG_TAG = "MaintainedSettings";
     private static final String QS_PERF_TAG = "QS_PERF";
     private static final String QS_INDEX_TAG = "QS_INDEX";
     public static final String EXTRA_QS_PERF_SESSION = "launcher_qs_perf_session";
@@ -190,8 +190,6 @@ public final class MaintainedLauncherSettingsHost {
     private static ThemeLoadingSystemBarsState sThemeLoadingSystemBars;
     private static boolean sDynamicWeatherLocationPermissionPending;
     private static WeakReference<SettingItemSwitch> sDynamicWeatherLocationPermissionItem;
-    private static WeakReference<SettingItemSwitch> sBadgeReminderSwitch;
-    private static WeakReference<SettingItemSwitch> sBadgeSwipeCleanSwitch;
     private static WeakReference<SettingItemSwitch> sSearchCommonAppsSwitch;
     private static WeakReference<SettingItemSwitch> sSearchContactsSwitch;
     private static boolean sBadgeNotificationAccessDialogShowing;
@@ -233,24 +231,26 @@ public final class MaintainedLauncherSettingsHost {
             "launcher_search_common_apps_enabled";
     public static final String KEY_SEARCH_CONTACTS_ENABLED = "search_contacts_enabled";
     public static final String KEY_DOCK_SLIDE_REVERSE_ENABLED = "dock_slide_reverse_enabled";
+    static final String KEY_ONE_HAND_PREFER_LEFT = "one_hand_prefer_left";
+    static final String KEY_ONE_HAND_DOCK_FLIP_DIRECTION = "one_hand_dock_flip_direction";
     private static final int REQUEST_SEARCH_CONTACTS_PERMISSION = 2456;
     private static final String PREF_SEARCH_CONTACTS_REQUESTED =
             "search_contacts_permission_requested";
     private static final String PREF_SEARCH_USAGE_ACCESS_PENDING =
             "search_usage_access_pending";
-    private static final String PREF_BACKGROUND_RUNTIME_AUTOSTART_CHECKED =
+    static final String PREF_BACKGROUND_RUNTIME_AUTOSTART_CHECKED =
             "background_runtime_autostart_checked";
-    private static final String PREF_BACKGROUND_RUNTIME_POWER_CHECKED =
+    static final String PREF_BACKGROUND_RUNTIME_POWER_CHECKED =
             "background_runtime_power_checked";
-    private static final String PREF_BACKGROUND_RUNTIME_AUTOSTART_PENDING =
+    static final String PREF_BACKGROUND_RUNTIME_AUTOSTART_PENDING =
             "background_runtime_autostart_pending";
-    private static final String PREF_BACKGROUND_RUNTIME_POWER_PENDING =
+    static final String PREF_BACKGROUND_RUNTIME_POWER_PENDING =
             "background_runtime_power_pending";
     public static final String KEY_SWIPE_DOWN_SYSTEM_PANELS_ENABLED =
             "swipe_down_system_panels_enabled";
     public static final String KEY_VERTICAL_GESTURE_DIRECTION_REVERSED =
             "vertical_gesture_direction_reversed";
-    private static final String KEY_DYNAMIC_WEATHER_CALENDAR =
+    static final String KEY_DYNAMIC_WEATHER_CALENDAR =
             "launcher_dynamic_weather_calendar_enabled";
     private static final int REQUEST_DYNAMIC_WEATHER_LOCATION = 2414;
     private static final int REQUEST_BACKUP_TREE = 54031;
@@ -259,27 +259,26 @@ public final class MaintainedLauncherSettingsHost {
     private static final int STORAGE_PICKER_NONE = 0;
     private static final int STORAGE_PICKER_BACKUP_TREE = 1;
     private static final int STORAGE_PICKER_RESTORE_DOCUMENT = 2;
-    private static Dialog sBackupProgressDialog;
-    private static View sPendingBackupPreviewRoot;
+    static View sPendingBackupPreviewRoot;
     private static int sPendingStoragePicker = STORAGE_PICKER_NONE;
     private static boolean sBackupPreviewPendingAfterTreeSelection;
     private static final String PREF_DYNAMIC_WEATHER_LOCATION_REQUESTED =
             "dynamic_weather_location_permission_requested";
-    private static final String KEY_BADGE_HIDE = "launcher_hide_badge";
-    private static final String KEY_BADGE_SWIPE_CLEAN = "launcher_badge_swipe_clean";
+    static final String KEY_BADGE_HIDE = "launcher_hide_badge";
+    static final String KEY_BADGE_SWIPE_CLEAN = "launcher_badge_swipe_clean";
     private static final String PREF_BADGE_NOTIFICATION_ACCESS_PENDING =
             "badge_notification_access_pending_target";
     private static final String BADGE_PENDING_NONE = "";
-    private static final String BADGE_PENDING_REMINDER = "badge_reminder";
-    private static final String BADGE_PENDING_SWIPE_CLEAN = "badge_swipe_clean";
+    static final String BADGE_PENDING_REMINDER = "badge_reminder";
+    static final String BADGE_PENDING_SWIPE_CLEAN = "badge_swipe_clean";
     private static final String KEY_TRANSPARENT_THEME_ENABLED = "launcher_grid_theme";
     private static final String KEY_TRANSPARENT_WALLPAPER_BLUR = "original_launcher_wallpaper_blur_on";
     private static final String PREF_TRANSPARENT_PREVIOUS_THEME = "transparent_previous_theme";
     private static final String KEY_LAUNCHER_ICON_SIZE = "launcher_icon_size";
-    private static final String TAG_ICON_SIZE_SUBTITLE = "launcher_icon_size_subtitle";
-    private static final String KEY_DESKTOP_TEXT_SIZE = "launcher_desktop_text_size";
-    private static final String TAG_DESKTOP_TEXT_SIZE_SUBTITLE = "launcher_desktop_text_size_subtitle";
-    private static final String TAG_ICON_PACK_SUBTITLE = "launcher_icon_pack_subtitle";
+    static final String TAG_ICON_SIZE_SUBTITLE = "launcher_icon_size_subtitle";
+    static final String KEY_DESKTOP_TEXT_SIZE = "launcher_desktop_text_size";
+    static final String TAG_DESKTOP_TEXT_SIZE_SUBTITLE = "launcher_desktop_text_size_subtitle";
+    static final String TAG_ICON_PACK_SUBTITLE = "launcher_icon_pack_subtitle";
     private static final String PREF_ICON_SIZE_RUNTIME_DIRTY = "launcher_icon_size_runtime_dirty";
     private static final String PREF_ICON_SIZE_RUNTIME_OLD = "launcher_icon_size_runtime_old";
     private static final String PREF_ICON_SIZE_RUNTIME_NEW = "launcher_icon_size_runtime_new";
@@ -295,7 +294,7 @@ public final class MaintainedLauncherSettingsHost {
     private static final String EXTRA_PASSWORD_TARGET_USER = "launcher_password_target_user";
     private static final String EXTRA_PASSWORD_TARGET_SERIAL = "launcher_password_target_serial";
     private static final String EXTRA_PASSWORD_TARGET_SHORTCUT_ID = "launcher_password_target_shortcut_id";
-    private static final String EXTRA_PASSWORD_SET_MODE = "launcher_password_set_mode";
+    static final String EXTRA_PASSWORD_SET_MODE = "launcher_password_set_mode";
     private static final int REQUEST_PICK_CUSTOM_ICON = 53026;
     private static final int REQUEST_PICK_ICONHUB = 53036;
     private static final long SETTINGS_CLICK_GUARD_MS = 90L;
@@ -312,6 +311,7 @@ public final class MaintainedLauncherSettingsHost {
     private static int sThemePageScrollY = -1;
     private static final LruCache<String, Bitmap> sThemePreviewCache = themeBitmapCache(2 * 1024 * 1024);
     private static final LruCache<String, Bitmap> sThemeLargePreviewCache = themeBitmapCache(8 * 1024 * 1024);
+    private static final LruCache<String, Bitmap> sSingleBlockPreviewCache = themeBitmapCache(4 * 1024 * 1024);
     private static boolean sThemeMemoryCallbacksRegistered;
     private static final Map<String, ArrayList<WeakReference<ImageView>>> sThemePreviewFetchPending =
             new HashMap<String, ArrayList<WeakReference<ImageView>>>();
@@ -334,14 +334,21 @@ public final class MaintainedLauncherSettingsHost {
                     new Configuration(application.getResources().getConfiguration());
 
             @Override public void onTrimMemory(int level) {
-                if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) clearThemePreviews();
+                if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+                    clearThemePreviews();
+                    clearSingleBlockPreviews();
+                }
             }
-            @Override public void onLowMemory() { clearThemePreviews(); }
+            @Override public void onLowMemory() {
+                clearThemePreviews();
+                clearSingleBlockPreviews();
+            }
             @Override public void onConfigurationChanged(Configuration configuration) {
                 refreshSettingsAppearance(configuration.uiMode & Configuration.UI_MODE_NIGHT_MASK);
                 int changes = previous.updateFrom(configuration);
                 if ((changes & ~android.content.pm.ActivityInfo.CONFIG_UI_MODE) != 0) {
                     clearThemePreviews();
+                    clearSingleBlockPreviews();
                 }
             }
         });
@@ -352,6 +359,12 @@ public final class MaintainedLauncherSettingsHost {
         // Views may still display these bitmaps; eviction must never recycle them.
         sThemePreviewCache.evictAll();
         sThemeLargePreviewCache.evictAll();
+    }
+
+    private static void clearSingleBlockPreviews() {
+        synchronized (sSingleBlockPreviewCache) {
+            sSingleBlockPreviewCache.evictAll();
+        }
     }
     private static final LruCache<String, Bitmap> sSmartisanIconCache =
             new LruCache<String, Bitmap>(8 * 1024) {
@@ -381,8 +394,6 @@ public final class MaintainedLauncherSettingsHost {
     private static boolean sLauncherFirstFrameReady;
     private static boolean sDeferredLauncherTasksPosted;
     private static volatile boolean sLauncherPageTasksPosted;
-    private static final Map<Activity, PasswordPageExit> sPasswordPageExits =
-            new WeakHashMap<Activity, PasswordPageExit>();
     private static final Object SETTINGS_BACK_LOCK = new Object();
     private static SettingsBackEntry sSettingsBackEntry;
     private static Activity sSystemSettingsBackOwner;
@@ -630,6 +641,7 @@ public final class MaintainedLauncherSettingsHost {
     }
 
     public static void onSettingsDesktopResumed(Activity launcher) {
+        SmartisanToast.trackActivity(launcher);
         PowerManager power = (PowerManager) launcher.getSystemService(Context.POWER_SERVICE);
         android.app.KeyguardManager keyguard = (android.app.KeyguardManager)
                 launcher.getSystemService(Context.KEYGUARD_SERVICE);
@@ -665,6 +677,11 @@ public final class MaintainedLauncherSettingsHost {
         }
         if (!ownsSettingsSession(activity)) return;
         sSettingsSessions.remove(activity);
+        // Discard only destroyed windows. A replacement Activity may already be visible.
+        java.util.Iterator<OpenAppearance> windows = OPEN_APPEARANCES.values().iterator();
+        while (windows.hasNext()) {
+            if (windows.next().activity.get() == activity) windows.remove();
+        }
         if (sCurrentIconPageOwner != null && sCurrentIconPageOwner.get() == activity) {
             cancelCurrentIconPageSession(activity);
         }
@@ -677,6 +694,7 @@ public final class MaintainedLauncherSettingsHost {
     }
 
     public static void show(Activity activity) {
+        SmartisanToast.trackActivity(activity);
         SharedPreferences prefs = activity.getSharedPreferences("launcher_settings", Context.MODE_PRIVATE);
         String returnPage = prefs.getString(PREF_DEFAULT_HOME_RETURN_PAGE, "");
         Intent intent = activity.getIntent();
@@ -771,11 +789,11 @@ public final class MaintainedLauncherSettingsHost {
         show(activity, -1, false);
     }
 
-    private static void show(Activity activity, int restoreScrollY) {
+    static void show(Activity activity, int restoreScrollY) {
         show(activity, restoreScrollY, false);
     }
 
-    private static void show(Activity activity, int restoreScrollY, boolean animateBack) {
+    static void show(Activity activity, int restoreScrollY, boolean animateBack) {
         if (LauncherSettingsOverlayHost.isLauncherActivity(activity)
                 && !LauncherSettingsOverlayHost.isShowing(activity)) return;
         try {
@@ -793,7 +811,7 @@ public final class MaintainedLauncherSettingsHost {
                 } else if (!TextUtils.isEmpty(path)) {
                     installVerifiedUpdateApkFile(activity, new File(path));
                 } else {
-                    Toast.makeText(activity, "未找到下载的安装包，请重新下载", Toast.LENGTH_SHORT).show();
+                    SmartisanToast.show(activity, "未找到下载的安装包，请重新下载", Toast.LENGTH_SHORT);
                 }
                 return;
             }
@@ -803,7 +821,7 @@ public final class MaintainedLauncherSettingsHost {
                 intent.removeExtra(EXTRA_QS_PERF_SESSION);
                 qsPerf(searchSession, "QS_ACTIVITY_START");
                 tuneWindow(activity);
-                showSearchPage(activity, searchSession);
+                SearchPage.showSearchPage(activity, searchSession);
                 return;
             }
             if (intent != null && intent.getBooleanExtra(
@@ -1351,7 +1369,7 @@ public final class MaintainedLauncherSettingsHost {
         return night == android.content.res.Configuration.UI_MODE_NIGHT_YES;
     }
 
-    private static void tuneWindow(Activity activity) {
+    static void tuneWindow(Activity activity) {
         if (LauncherSettingsOverlayHost.isLauncherActivity(activity)) {
             LauncherSettingsOverlayHost.tuneWindow(activity);
             return;
@@ -1424,12 +1442,12 @@ public final class MaintainedLauncherSettingsHost {
         return new SettingsResourceContext(activity, resources);
     }
 
-    private static SettingsResourceContext createSettingsContext(Context context) throws Exception {
+    static SettingsResourceContext createSettingsContext(Context context) throws Exception {
         Resources resources = settingsResources(context);
         return new SettingsResourceContext(context, resources);
     }
 
-    private static final String PREF_SETTINGS_LANGUAGE = LauncherUiLanguage.PREFERENCE;
+    static final String PREF_SETTINGS_LANGUAGE = LauncherUiLanguage.PREFERENCE;
 
     private static void applySettingsLocaleConfiguration(Context context, Resources target) {
         if (context == null || target == null || context.getResources() == null) return;
@@ -1441,7 +1459,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static synchronized Resources settingsResources(Context context) throws Exception {
+    static synchronized Resources settingsResources(Context context) throws Exception {
         if (sSettingsResources != null) {
             applySettingsLocaleConfiguration(context, sSettingsResources);
             return sSettingsResources;
@@ -1509,276 +1527,24 @@ public final class MaintainedLauncherSettingsHost {
         MainSettingsPage.bind(activity, resources, root);
     }
 
-    static void bindMainControls(final Activity activity, Resources resources, View root) {
-        bindGrid(activity, resources, root);
-        bindSwitch(activity, resources, root, "item_id_hide_lable", "launcher_hide_lable", false);
-        bindSwitch(activity, resources, root, "item_id_hide_navigation_bar", "launcher_hide_navigation_bar", false);
-        bindBadgeVisibilitySwitch(activity, resources, root);
-        bindSwitch(activity, resources, root, "item_id_badge_swipe_clean", "launcher_badge_swipe_clean", false);
-        bindSwitch(activity, resources, root, "item_id_unlock_anim", "launcher_unlock_animation_enabled", false);
-        bindSwitch(activity, resources, root, "setting_dynamic_weather",
-                KEY_DYNAMIC_WEATHER_CALENDAR, false);
-        bindSwitch(activity, resources, root, "multi_block_fast_launch_app", "fast_launch_app_on", true);
-        bindTransparentThemeSwitch(activity, resources, root);
-        bindQuickDesktopEnabledSwitch(activity, resources, root);
-    }
-
-    static void bindMainThemeRows(final Activity activity, Resources resources, View root) {
-        setFirstChildText(resources, root, "setting_ocd_options",
-                getString(resources, "ocd_setting", "OCD Settings"));
-        bindCurrentThemePreviewIcon(activity, resources, root, "item_id_themes");
-        boolean showWallpaperSetting = shouldShowLauncherWallpaperSetting(activity);
-        View wallpaperSetting = find(resources, root, "item_id_launcher_wallpaper");
-        if (wallpaperSetting != null) wallpaperSetting.setVisibility(
-                showWallpaperSetting ? View.VISIBLE : View.GONE);
-        if (showWallpaperSetting) {
-            bindWallpaperSettingIcon(activity, resources, root);
-        } else {
-            hide(resources, root, "item_id_launcher_wallpaper");
-        }
-        if (isTransparentThemeEnabled(activity)) {
-            forceDefaultPageAnimation(activity);
-            hide(resources, root, "item_id_themes");
-            hide(resources, root, "item_page_flip_anims");
-            setBackground(find(resources, root, "item_id_launcher_wallpaper"), resources, "selector_setting_sub_item_bg_top");
-            setBackground(find(resources, root, "item_id_icons"), resources, "selector_setting_sub_item_bg_middle");
-            setBackground(find(resources, root, "item_id_profile_apps"), resources, "selector_setting_sub_item_bg_middle");
-            setBackground(find(resources, root, "item_id_privacy_password"), resources, "selector_setting_sub_item_bg_bottom");
-        }
-    }
-
-    static void bindMainVersion(final Activity activity, Resources resources, View root) {
-        TextView updateVersion = (TextView) byId(root, resources, "more_check_upgradation_text");
-        if (updateVersion != null) {
-            updateVersion.setText(appVersionName(activity));
-        }
-    }
-
-    static void bindMainWeatherLink(final Activity activity, Resources resources, View root) {
-        click(activity, resources, root, "setting_dynamic_weather", new View.OnClickListener() {
-            public void onClick(View v) {
-                if (LauncherSettingBridge.dynamicWeatherCalendarEnabled(activity)) {
-                    showDynamicWeatherPage(activity);
-                }
-            }
-        });
-    }
-
-    static void bindMainUpdateActions(final Activity activity, Resources resources, View root) {
-        bindUpdateBadge(activity, find(resources, root, "more_check_upgradation_text"));
-        click(activity, resources, root, "more_check_upgradation", new View.OnClickListener() {
-            public void onClick(View v) {
-                checkForUpdates(activity);
-            }
-        });
-        clickToast(activity, resources, root, "setting_feedback", "反馈功能后续接入");
-        clickToast(activity, resources, root, "setting_user_experience", "用户体验计划后续接入");
-    }
-
     static void showLanguagePage(final Activity activity) {
-        try {
-            tuneWindow(activity);
-            final SettingsResourceContext context = createSettingsContext(activity);
-            final Resources resources = context.getResources();
-            LinearLayout root = new LinearLayout(context);
-            root.setOrientation(LinearLayout.VERTICAL);
-            setBackground(root, resources, "background");
-
-            View title = inflate(activity, context, "title_layout");
-            bindTitleBar(activity, resources, title,
-                    getString(resources, "setting_language_title", "语言"),
-                    "LANGUAGE", backToMainAction(activity));
-            root.addView(title, new LinearLayout.LayoutParams(-1, -2));
-
-            ScrollView scroll = new ScrollView(context);
-            LinearLayout content = new LinearLayout(context);
-            content.setOrientation(LinearLayout.VERTICAL);
-            content.setPadding(0, dp(context, 16), 0, dp(context, 28));
-
-            final SharedPreferences prefs = activity.getSharedPreferences(
-                    "launcher_settings", Context.MODE_PRIVATE);
-            final String currentLang = prefs.getString(PREF_SETTINGS_LANGUAGE, "");
-
-            final String[] codes = new String[]{"", "en", "zh-CN", "zh-TW"};
-            final String[] labels = new String[]{
-                    getString(resources, "setting_language_follow_system", "跟随系统"),
-                    "English",
-                    "中文（简体）",
-                    "中文（繁體）"
-            };
-
-            int textLeftPad = settingDimen(resources, "setting_item_text_left", dp(context, 30));
-            int textRightPad = settingDimen(resources, "setting_item_text_right", dp(context, 25));
-
-            for (int i = 0; i < codes.length; i++) {
-                final String code = codes[i];
-                final boolean selected = code.equals(currentLang);
-                RelativeLayout row = new RelativeLayout(context);
-                row.setClickable(true);
-                row.setFocusable(true);
-                String bgName = (i == 0) ? "setting_item_up"
-                        : (i == codes.length - 1 ? "setting_item_down" : "more_item_middle");
-                setBackground(row, resources, bgName);
-                row.setMinimumHeight(dp(context, 60));
-
-                TextView label = new TextView(context);
-                label.setText(labels[i]);
-                label.setTextSize(17);
-                label.setTextColor(0xff333333);
-                label.setGravity(Gravity.CENTER_VERTICAL);
-                label.setPadding(textLeftPad, 0, 0, 0);
-                RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(-2, -1);
-                lp.addRule(RelativeLayout.CENTER_VERTICAL);
-                row.addView(label, lp);
-
-                if (selected) {
-                    TextView check = new TextView(context);
-                    check.setText("✓");
-                    check.setTextSize(18);
-                    check.setTypeface(null, Typeface.BOLD);
-                    check.setTextColor(0xff5f8fe9);
-                    RelativeLayout.LayoutParams clp = new RelativeLayout.LayoutParams(-2, -2);
-                    clp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-                    clp.addRule(RelativeLayout.CENTER_VERTICAL);
-                    clp.rightMargin = textRightPad;
-                    row.addView(check, clp);
-                }
-
-                row.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        if (code.equals(prefs.getString(PREF_SETTINGS_LANGUAGE, ""))) return;
-                        prefs.edit().putString(PREF_SETTINGS_LANGUAGE, code).commit();
-                        SearchIndexRepository.onUiLanguageChanged();
-                        LauncherSettingsOverlayHost.clearMainRoot(activity);
-                        try {
-                            settingsResources(activity);
-                        } catch (Throwable ignored) {
-                        }
-                        sImmediateSettingsNavigation = true;
-                        try {
-                            showLanguagePage(activity);
-                        } finally {
-                            sImmediateSettingsNavigation = false;
-                        }
-                    }
-                });
-                content.addView(row, new LinearLayout.LayoutParams(-1, dp(context, 60)));
-            }
-
-            scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
-            root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
-            setSettingsContentView(activity, context, resources, root, true);
-        } catch (Throwable t) {
-            showFailure(activity, t);
-        }
+        LanguageSettingsPage.showLanguagePage(activity);
     }
 
-    static void bindHighRefreshRateItem(
-            final Activity activity, final Resources resources, View root) {
-        View row = find(resources, root, "setting_high_refresh_rate");
-        if (row == null) return;
-        View statusView = find(resources, root, "setting_high_refresh_rate_status");
-        if (statusView instanceof TextView) {
-            ((TextView) statusView).setText(formatRefreshRateStatus(activity));
-        }
-        row.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                openSystemRefreshRateSettings(activity, resources);
-            }
-        });
-    }
-
-    private static String formatRefreshRateStatus(Activity activity) {
+    static void selectSettingsLanguage(Activity activity, SharedPreferences prefs, String code) {
+        if (code.equals(prefs.getString(PREF_SETTINGS_LANGUAGE, ""))) return;
+        prefs.edit().putString(PREF_SETTINGS_LANGUAGE, code).commit();
+        SearchIndexRepository.onUiLanguageChanged();
+        LauncherSettingsOverlayHost.clearMainRoot(activity);
         try {
-            android.view.Display display = null;
-            if (activity.getWindow() != null && activity.getWindow().peekDecorView() != null) {
-                display = activity.getWindow().peekDecorView().getDisplay();
-            }
-            if (display == null) {
-                android.view.WindowManager wm = (android.view.WindowManager)
-                        activity.getSystemService(Context.WINDOW_SERVICE);
-                if (wm != null) display = wm.getDefaultDisplay();
-            }
-            if (display == null) return "";
-            float current = display.getRefreshRate();
-            float maxRate = current;
-            if (Build.VERSION.SDK_INT >= 23) {
-                android.view.Display.Mode curMode = display.getMode();
-                for (android.view.Display.Mode mode : display.getSupportedModes()) {
-                    if (mode.getPhysicalWidth() == curMode.getPhysicalWidth()
-                            && mode.getPhysicalHeight() == curMode.getPhysicalHeight()) {
-                        float r = mode.getRefreshRate();
-                        if (r > maxRate && !Float.isInfinite(r)) maxRate = r;
-                    }
-                }
-            }
-            int curInt = Math.round(current);
-            int maxInt = Math.round(maxRate);
-            if (curInt <= 0) return "";
-            if (maxInt > curInt + 1) {
-                return curInt + " / " + maxInt + " Hz";
-            }
-            return curInt + " Hz";
+            settingsResources(activity);
         } catch (Throwable ignored) {
-            return "";
         }
-    }
-
-    private static void openSystemRefreshRateSettings(Activity activity, Resources resources) {
-        if (activity == null) return;
-        String brand = ((Build.MANUFACTURER == null ? "" : Build.MANUFACTURER) + " "
-                + (Build.BRAND == null ? "" : Build.BRAND)).toLowerCase(Locale.US);
-        List<Intent> candidates = new ArrayList<Intent>();
-        if (brand.contains("vivo") || brand.contains("iqoo")) {
-            candidates.add(new Intent("com.vivo.settings.display.ACTION_SCREEN_APPLICATION_REFRESH"));
-            candidates.add(new Intent().setComponent(new ComponentName(
-                    "com.android.settings",
-                    "com.android.settings.Settings$ScreenApplicationRefreshActivity")));
-            candidates.add(new Intent().setComponent(new ComponentName(
-                    "com.android.settings",
-                    "com.android.settings.Settings$ScreenRefreshRateActivity")));
-        } else if (brand.contains("oppo") || brand.contains("oneplus") || brand.contains("realme")) {
-            candidates.add(new Intent("com.oplus.settings.action.REFRESH_RATE"));
-            candidates.add(new Intent().setComponent(new ComponentName(
-                    "com.android.settings",
-                    "com.oplus.settings.feature.display.ScreenRefreshRateActivity")));
-            candidates.add(new Intent().setComponent(new ComponentName(
-                    "com.android.settings",
-                    "com.oplus.settings.feature.display.RefreshRateActivity")));
-            candidates.add(new Intent().setComponent(new ComponentName(
-                    "com.android.settings",
-                    "com.coloros.settings.feature.display.ScreenRefreshRateActivity")));
-        } else if (brand.contains("xiaomi") || brand.contains("redmi") || brand.contains("poco")) {
-            candidates.add(new Intent().setComponent(new ComponentName(
-                    "com.android.settings",
-                    "com.android.settings.display.ScreenRefreshRateActivity")));
-            candidates.add(new Intent().setComponent(new ComponentName(
-                    "com.android.settings",
-                    "com.android.settings.display.NewScreenRefreshRateActivity")));
-        } else if (brand.contains("meizu")) {
-            candidates.add(new Intent().setComponent(new ComponentName(
-                    "com.android.settings",
-                    "com.android.settings.flyme.display.RefreshRateSettingsActivity")));
-        } else if (brand.contains("huawei") || brand.contains("honor")) {
-            candidates.add(new Intent().setComponent(new ComponentName(
-                    "com.android.settings",
-                    "com.android.settings.display.ScreenRefreshRateSettings")));
-        }
-        candidates.add(new Intent(Settings.ACTION_DISPLAY_SETTINGS));
-        candidates.add(new Intent(Settings.ACTION_SETTINGS));
-
-        PackageManager pm = activity.getPackageManager();
-        for (Intent candidate : candidates) {
-            try {
-                candidate.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                if (pm != null && candidate.resolveActivity(pm) == null) continue;
-                activity.startActivity(candidate);
-                String tip = getString(resources, "setting_high_refresh_rate_toast",
-                        "请在系统设置中切换为高刷新率，或在应用刷新率中为锤子桌面开启最高刷新率");
-                Toast.makeText(activity, tip, Toast.LENGTH_LONG).show();
-                return;
-            } catch (Throwable ignored) {
-            }
+        sImmediateSettingsNavigation = true;
+        try {
+            showLanguagePage(activity);
+        } finally {
+            sImmediateSettingsNavigation = false;
         }
     }
 
@@ -1890,8 +1656,8 @@ public final class MaintainedLauncherSettingsHost {
                         if (isCurrentWallpaperRequest(source)) {
                             new Handler(Looper.getMainLooper()).post(new Runnable() {
                                 @Override public void run() {
-                                    if (isCurrentWallpaperRequest(source)) Toast.makeText(app,
-                                            "系统壁纸同步失败，桌面主题已保留", Toast.LENGTH_SHORT).show();
+                                    if (isCurrentWallpaperRequest(source)) SmartisanToast.show(app,
+                                            "系统壁纸同步失败，桌面主题已保留", Toast.LENGTH_SHORT);
                                 }
                             });
                         }
@@ -2117,7 +1883,7 @@ public final class MaintainedLauncherSettingsHost {
         return readSystemBool(context, KEY_SWIPE_UP_SEARCH_ENABLED, true);
     }
 
-    private static boolean isSearchCommonAppsEnabled(Context context) {
+    static boolean isSearchCommonAppsEnabled(Context context) {
         return readSystemBool(context, KEY_SEARCH_COMMON_APPS_ENABLED, false);
     }
 
@@ -2183,431 +1949,22 @@ public final class MaintainedLauncherSettingsHost {
             if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
         } catch (Throwable fallbackError) {
-            Toast.makeText(context, "无法打开搜索", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(context, "无法打开搜索", Toast.LENGTH_SHORT);
         }
     }
 
     public static void showSearchPage(final Activity activity) {
         Intent intent = activity == null ? null : activity.getIntent();
-        showSearchPage(activity, intent == null ? 0L
+        SearchPage.showSearchPage(activity, intent == null ? 0L
                 : intent.getLongExtra(EXTRA_QS_PERF_SESSION, 0L));
     }
 
-    private static void showSearchPage(final Activity activity, final long searchSession) {
-        qsPerf(searchSession, "QS_SHOW_PAGE_BEGIN");
-        logOperation(activity, "PAGE", "show_search");
-        final ArrayList<SearchEntry> all = new ArrayList<SearchEntry>();
-        final ArrayList<SearchEntry> visible = new ArrayList<SearchEntry>();
-        final SettingsResourceContext context;
-        final Resources resources;
-        try {
-            context = createSettingsContext(activity);
-            resources = context.getResources();
-        } catch (Throwable t) {
-            Toast.makeText(activity, "无法打开搜索页：" + shortError(t), Toast.LENGTH_SHORT).show();
-            return;
-        }
-        final LinearLayout root = new LinearLayout(activity);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xffedf3f8);
-        activity.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-                | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-
-        LinearLayout searchArea = new LinearLayout(activity);
-        searchArea.setGravity(Gravity.CENTER_VERTICAL);
-        searchArea.setPadding(dp(activity, 10), dp(activity, 9), dp(activity, 10), dp(activity, 9));
-        searchArea.setBackgroundColor(0xfff7f7f7);
-        root.addView(searchArea, new LinearLayout.LayoutParams(-1, dp(activity, 56)));
-
-        RelativeLayout searchBar = new RelativeLayout(activity);
-        searchBar.setBackground(roundedDrawable(0xffffffff, 0xffd8dbe0, dp(activity, 22)));
-        searchArea.addView(searchBar, new LinearLayout.LayoutParams(-1, dp(activity, 38)));
-
-        ImageView searchIcon = new ImageView(activity);
-        int searchIconId = resources.getIdentifier("search_icon", "drawable", SETTINGS_PKG);
-        if (searchIconId != 0) {
-            searchIcon.setImageDrawable(resources.getDrawable(searchIconId));
-        }
-        searchIcon.setAlpha(0.45f);
-        RelativeLayout.LayoutParams searchIconLp = new RelativeLayout.LayoutParams(dp(activity, 23), dp(activity, 23));
-        searchIconLp.leftMargin = dp(activity, 12);
-        searchIconLp.addRule(RelativeLayout.CENTER_VERTICAL);
-        searchBar.addView(searchIcon, searchIconLp);
-
-        final EditText query = new EditText(activity);
-        query.setSingleLine(true);
-        query.setHint("搜索本机和在线内容");
-        query.setTextColor(0xff3f4656);
-        query.setHintTextColor(0xffc6cbd1);
-        query.setTextSize(17);
-        query.setIncludeFontPadding(false);
-        query.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-        query.setPadding(dp(activity, 2), 0, dp(activity, 2), dp(activity, 1));
-        query.setBackgroundColor(Color.TRANSPARENT);
-        query.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        query.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
-        RelativeLayout.LayoutParams queryLp = new RelativeLayout.LayoutParams(-1, -1);
-        queryLp.leftMargin = dp(activity, 46);
-        queryLp.rightMargin = dp(activity, 45);
-        searchBar.addView(query, queryLp);
-
-        TextView clearButton = new TextView(activity);
-        clearButton.setText("×");
-        clearButton.setGravity(Gravity.CENTER);
-        clearButton.setTextColor(0xff8d939b);
-        clearButton.setTextSize(24);
-        clearButton.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        RelativeLayout.LayoutParams clearLp = new RelativeLayout.LayoutParams(dp(activity, 42), -1);
-        clearLp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-        clearLp.addRule(RelativeLayout.CENTER_VERTICAL);
-        searchBar.addView(clearButton, clearLp);
-
-        final LinearLayout emptyPanel = new LinearLayout(activity);
-        emptyPanel.setOrientation(LinearLayout.VERTICAL);
-        emptyPanel.setPadding(0, dp(activity, 22), 0, 0);
-        root.addView(emptyPanel, new LinearLayout.LayoutParams(-1, 0, 1));
-
-        // Restore the original search-page shortcut presentation as one fixed row.
-        // It deliberately binds only five already-loaded launcher activities.
-        final LinearLayout commonApps = new LinearLayout(activity);
-        commonApps.setOrientation(LinearLayout.HORIZONTAL);
-        commonApps.setGravity(Gravity.CENTER);
-        commonApps.setVisibility(isSearchCommonAppsEnabled(activity) ? View.VISIBLE : View.GONE);
-        emptyPanel.addView(commonApps, new LinearLayout.LayoutParams(-1, dp(activity, 92)));
-        final int commonItemWidth = activity.getResources().getDisplayMetrics().widthPixels / 5;
-
-        RelativeLayout historyTitle = new RelativeLayout(activity);
-        TextView history = new TextView(activity);
-        history.setText("搜索历史");
-        history.setTextSize(16);
-        history.setTextColor(0xffa2a7ae);
-        history.setGravity(Gravity.CENTER_VERTICAL);
-        RelativeLayout.LayoutParams historyLp = new RelativeLayout.LayoutParams(-2, dp(activity, 28));
-        historyLp.leftMargin = dp(activity, 28);
-        historyLp.addRule(RelativeLayout.CENTER_VERTICAL);
-        historyTitle.addView(history, historyLp);
-        TextView historyClear = new TextView(activity);
-        historyClear.setText("×");
-        historyClear.setGravity(Gravity.CENTER);
-        historyClear.setTextSize(14);
-        historyClear.setTypeface(Typeface.DEFAULT_BOLD);
-        historyClear.setTextColor(0xff9da3aa);
-        historyClear.setBackground(roundedDrawable(0xffffffff, 0xffdde2e8, dp(activity, 11)));
-        RelativeLayout.LayoutParams historyClearLp = new RelativeLayout.LayoutParams(dp(activity, 22), dp(activity, 22));
-        historyClearLp.rightMargin = dp(activity, 28);
-        historyClearLp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-        historyClearLp.addRule(RelativeLayout.CENTER_VERTICAL);
-        historyTitle.addView(historyClear, historyClearLp);
-        emptyPanel.addView(historyTitle, new LinearLayout.LayoutParams(-1, dp(activity, 50)));
-
-        final LinearLayout chipBox = new LinearLayout(activity);
-        chipBox.setOrientation(LinearLayout.VERTICAL);
-        chipBox.setPadding(dp(activity, 20), 0, dp(activity, 20), 0);
-        emptyPanel.addView(chipBox, new LinearLayout.LayoutParams(-1, -2));
-        historyClear.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                clearSearchHistory(activity);
-                for (SearchEntry entry : all) {
-                    entry.historyRank = -1;
-                }
-                chipBox.removeAllViews();
-            }
-        });
-
-        final LinearLayout resultPanel = new LinearLayout(activity);
-        resultPanel.setOrientation(LinearLayout.VERTICAL);
-        resultPanel.setVisibility(View.GONE);
-        root.addView(resultPanel, new LinearLayout.LayoutParams(-1, 0, 1));
-
-        TextView appGroupTitle = new TextView(activity);
-        appGroupTitle.setText("应用程序");
-        appGroupTitle.setTextColor(0xffa4a9b0);
-        appGroupTitle.setTextSize(15);
-        appGroupTitle.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        appGroupTitle.setGravity(Gravity.CENTER_VERTICAL);
-        appGroupTitle.setPadding(dp(activity, 22), 0, 0, 0);
-        appGroupTitle.setBackgroundColor(0xfff3f4f5);
-        resultPanel.addView(appGroupTitle, new LinearLayout.LayoutParams(-1, dp(activity, 40)));
-
-        final ListView list = new ListView(activity);
-        list.setDividerHeight(1);
-        list.setDivider(new android.graphics.drawable.ColorDrawable(0xffececef));
-        list.setCacheColorHint(Color.TRANSPARENT);
-        list.setBackgroundColor(0xffffffff);
-        list.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        resultPanel.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
-
-        final ArrayList<com.smartisanos.launcher.quicksearch.SearchIconBackend.IconRequest>
-                iconRequests = new ArrayList<com.smartisanos.launcher.quicksearch.SearchIconBackend.IconRequest>();
-        final boolean[] searchPageActive = new boolean[]{true};
-        final SearchAdapter adapter = new SearchAdapter(activity, context, resources, visible,
-                searchSession, iconRequests, searchPageActive);
-        list.setAdapter(adapter);
-
-        clearButton.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (query.getText() != null && query.getText().length() > 0) {
-                    query.setText("");
-                } else {
-                    activity.finish();
-                }
-            }
-        });
-
-        activity.setContentView(root);
-        final ViewTreeObserver.OnPreDrawListener firstDrawListener =
-                new ViewTreeObserver.OnPreDrawListener() {
-                    public boolean onPreDraw() {
-                        ViewTreeObserver observer = root.getViewTreeObserver();
-                        if (observer.isAlive()) {
-                            observer.removeOnPreDrawListener(this);
-                        }
-                        qsPerf(searchSession, "QS_VIEW_VISIBLE");
-                        return true;
-                    }
-                };
-        root.getViewTreeObserver().addOnPreDrawListener(firstDrawListener);
-        final boolean[] imeVisibleLogged = new boolean[]{false};
-        root.getViewTreeObserver().addOnGlobalLayoutListener(
-                new ViewTreeObserver.OnGlobalLayoutListener() {
-                    public void onGlobalLayout() {
-                        if (imeVisibleLogged[0] || root.getHeight() <= 0) {
-                            return;
-                        }
-                        Rect visibleFrame = new Rect();
-                        root.getWindowVisibleDisplayFrame(visibleFrame);
-                        if (root.getRootView().getHeight() - visibleFrame.bottom
-                                > root.getRootView().getHeight() * 0.15f) {
-                            imeVisibleLogged[0] = true;
-                            qsPerf(searchSession, "QS_IME_VISIBLE");
-                            qsShow(searchSession, "QS_SHOW_IME_VISIBLE", null);
-                            ViewTreeObserver observer = root.getViewTreeObserver();
-                            if (observer.isAlive()) {
-                                observer.removeOnGlobalLayoutListener(this);
-                            }
-                        }
-                    }
-                });
-        query.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String text = s == null ? "" : s.toString();
-                filterSearchEntries(text, all, visible, adapter);
-                boolean searching = text.trim().length() > 0;
-                emptyPanel.setVisibility(searching ? View.GONE : View.VISIBLE);
-                resultPanel.setVisibility(searching ? View.VISIBLE : View.GONE);
-            }
-
-            public void afterTextChanged(Editable s) {
-            }
-        });
-        query.requestFocus();
-        final Runnable imeRequest = new Runnable() {
-            public void run() {
-                qsPerf(searchSession, "QS_IME_REQUEST");
-                Object service = activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-                if (service instanceof InputMethodManager) {
-                    ((InputMethodManager) service).showSoftInput(query, InputMethodManager.SHOW_IMPLICIT);
-                }
-            }
-        };
-        query.postDelayed(imeRequest, 250);
-
-        final Context appContext = activity.getApplicationContext() == null
-                ? activity : activity.getApplicationContext();
-        new SearchPageBackendController(activity, appContext, root, query, commonApps, chipBox,
-                all, visible, adapter, commonItemWidth, searchSession, iconRequests,
-                searchPageActive, imeRequest).start();
-    }
-
-    private static Drawable roundedDrawable(int color, int strokeColor, int radius) {
+    static Drawable roundedDrawable(int color, int strokeColor, int radius) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setColor(color);
         drawable.setCornerRadius(radius);
         drawable.setStroke(1, strokeColor);
         return drawable;
-    }
-
-    private static View searchShortcut(final Activity activity, final SearchEntry entry, int itemWidth,
-            final long searchSession,
-            final ArrayList<com.smartisanos.launcher.quicksearch.SearchIconBackend.IconRequest> requests,
-            final boolean[] pageActive) {
-        LinearLayout item = new LinearLayout(activity);
-        item.setOrientation(LinearLayout.VERTICAL);
-        item.setGravity(Gravity.CENTER);
-        item.setClickable(true);
-        item.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                launchSearchEntry(activity, entry);
-            }
-        });
-
-        ImageView icon = new ImageView(activity);
-        icon.setImageDrawable(entry.icon);
-        icon.setTag(entry.backendEntry == null ? null : entry.backendEntry.iconKey);
-        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        item.addView(icon, new LinearLayout.LayoutParams(dp(activity, 42), dp(activity, 42)));
-        requestVisibleSearchIcon(activity, icon, entry, searchSession, requests, pageActive);
-
-        TextView label = new TextView(activity);
-        label.setText(entry.label);
-        label.setTextSize(11);
-        label.setTextColor(0xff2f3440);
-        label.setGravity(Gravity.CENTER);
-        label.setSingleLine(true);
-        label.setEllipsize(TextUtils.TruncateAt.END);
-        int labelWidth = Math.max(dp(activity, 58), Math.min(itemWidth - dp(activity, 8), dp(activity, 78)));
-        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(labelWidth, dp(activity, 24));
-        labelLp.topMargin = dp(activity, 5);
-        item.addView(label, labelLp);
-        return item;
-    }
-
-    /**
-     * Adds five frequently used normal apps to the fixed search-page row. Usage
-     * data is collected by the already-running background loader; this method
-     * creates no additional package scan, scroll listener, or delayed work.
-     */
-    private static void addSearchCommonApps(final Activity activity, LinearLayout commonApps,
-                                             ArrayList<SearchEntry> entries, int itemWidth,
-                                             final long searchSession,
-            ArrayList<com.smartisanos.launcher.quicksearch.SearchIconBackend.IconRequest> requests,
-            boolean[] pageActive) {
-        qsPerf(searchSession, "QS_COMMON_APPS_BIND_BEGIN");
-        commonApps.removeAllViews();
-        HashMap<String, Boolean> seenPackages = new HashMap<String, Boolean>();
-        int added = 0;
-        int decodedHits = 0;
-        int encodedHits = 0;
-        int asyncRequests = 0;
-        int misses = 0;
-        while (added < 5) {
-            SearchEntry selected = null;
-            for (int i = 0; i < entries.size(); i++) {
-                SearchEntry entry = entries.get(i);
-                if (entry == null || entry.isPinnedShortcut()
-                        || seenPackages.containsKey(entry.packageName)) {
-                    continue;
-                }
-                if (selected == null || entry.usageForegroundTime > selected.usageForegroundTime
-                        || (entry.usageForegroundTime == selected.usageForegroundTime
-                        && entry.label.compareToIgnoreCase(selected.label) < 0)) {
-                    selected = entry;
-                }
-            }
-            if (selected == null) {
-                break;
-            }
-            seenPackages.put(selected.packageName, Boolean.TRUE);
-            if (selected.icon != null) decodedHits++;
-            else if (selected.backendEntry != null
-                    && com.smartisanos.launcher.quicksearch.SearchIconBackend
-                    .getEncoded(selected.backendEntry) != null) {
-                encodedHits++;
-                asyncRequests++;
-            } else misses++;
-            commonApps.addView(searchShortcut(activity, selected, itemWidth, searchSession,
-                    requests, pageActive),
-                    new LinearLayout.LayoutParams(itemWidth, -1));
-            added++;
-            if (added == 1) {
-                qsPerf(searchSession, "QS_COMMON_FIRST_ICON_BOUND");
-                if (selected.icon != null) {
-                    qsShow(searchSession, "QS_SHOW_FIRST_ICON", "source=decoded_cache");
-                }
-            }
-        }
-        qsPerf(searchSession, "QS_COMMON_APPS_BOUND", "count=" + added);
-        qsShow(searchSession, "QS_SHOW_ICON_CACHE", "scope=top5 visibleRequested=" + added
-                + " decodedHits=" + decodedHits + " encodedHits=" + encodedHits
-                + " asyncRequests=" + asyncRequests + " misses=" + misses);
-        if (asyncRequests == 0) {
-            qsShow(searchSession, "QS_SHOW_VISIBLE_ICONS_READY", "scope=top5");
-        }
-        commonApps.post(new Runnable() {
-            public void run() {
-                qsPerf(searchSession, "QS_COMMON_APPS_VISIBLE");
-            }
-        });
-    }
-
-    private static void requestVisibleSearchIcon(final Activity activity, final ImageView view,
-            final SearchEntry entry, final long searchSession,
-            ArrayList<com.smartisanos.launcher.quicksearch.SearchIconBackend.IconRequest> requests,
-            final boolean[] pageActive) {
-        if (entry == null || entry.icon != null || entry.backendEntry == null
-                || com.smartisanos.launcher.quicksearch.SearchIconBackend
-                .getEncoded(entry.backendEntry) == null) return;
-        final String expectedKey = entry.backendEntry.iconKey;
-        final long expectedGeneration =
-                com.smartisanos.launcher.quicksearch.SearchIconBackend.getSourceGeneration();
-        com.smartisanos.launcher.quicksearch.SearchIconBackend.IconRequest request =
-                com.smartisanos.launcher.quicksearch.SearchIconBackend.requestDecoded(activity,
-                entry.backendEntry,
-                new com.smartisanos.launcher.quicksearch.SearchIconBackend.IconCallback() {
-                    public void onIconReady(String iconKey, long generation, Bitmap bitmap) {
-                        if (!pageActive[0] || bitmap == null || generation != expectedGeneration
-                                || !expectedKey.equals(iconKey)
-                                || !expectedKey.equals(view.getTag())) return;
-                        Drawable drawable = new BitmapDrawable(activity.getResources(), bitmap);
-                        entry.icon = drawable;
-                        view.setImageDrawable(drawable);
-                        qsShow(searchSession, "QS_SHOW_FIRST_ICON", "iconKey=" + iconKey);
-                    }
-                });
-        if (request != null) requests.add(request);
-    }
-
-    private static void addSearchHistoryChips(final Activity activity, LinearLayout chipBox,
-                                              ArrayList<SearchEntry> entries) {
-        LinearLayout row = null;
-        int added = 0;
-        for (int i = 0; i < entries.size() && added < 8; i++) {
-            final SearchEntry entry = entries.get(i);
-            if (entry.historyRank < 0) {
-                continue;
-            }
-            if (added % 4 == 0) {
-                row = new LinearLayout(activity);
-                row.setGravity(Gravity.LEFT);
-                chipBox.addView(row, new LinearLayout.LayoutParams(-1, dp(activity, 40)));
-            }
-            LinearLayout chip = new LinearLayout(activity);
-            chip.setOrientation(LinearLayout.HORIZONTAL);
-            chip.setGravity(Gravity.CENTER);
-            chip.setPadding(dp(activity, 10), 0, dp(activity, 12), 0);
-            chip.setBackground(roundedDrawable(0xffffffff, 0xffd8dde4, dp(activity, 8)));
-            ImageView icon = new ImageView(activity);
-            icon.setImageDrawable(entry.icon);
-            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(activity, 20), dp(activity, 20));
-            iconLp.rightMargin = dp(activity, 7);
-            chip.addView(icon, iconLp);
-
-            TextView text = new TextView(activity);
-            text.setText(entry.label);
-            text.setSingleLine(true);
-            text.setEllipsize(TextUtils.TruncateAt.END);
-            text.setTextSize(14);
-            text.setTextColor(0xff565d68);
-            text.setGravity(Gravity.CENTER_VERTICAL);
-            chip.addView(text, new LinearLayout.LayoutParams(-2, -1));
-            chip.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    launchSearchEntry(activity, entry);
-                }
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(activity, 30));
-            lp.leftMargin = dp(activity, 4);
-            lp.rightMargin = dp(activity, 4);
-            if (row != null) {
-                row.addView(chip, lp);
-            }
-            added++;
-        }
     }
 
     /** Q7 presentation bridge: preserves component/profile/shortcut identity from Snapshot. */
@@ -2619,7 +1976,7 @@ public final class MaintainedLauncherSettingsHost {
         return launchSearchEntry(activity, SearchEntry.snapshot(source, null, profileUser), false);
     }
 
-    private static void launchSearchEntry(Activity activity, SearchEntry entry) {
+    static void launchSearchEntry(Activity activity, SearchEntry entry) {
         launchSearchEntry(activity, entry, true);
     }
 
@@ -2654,7 +2011,7 @@ public final class MaintainedLauncherSettingsHost {
             if (finishOnSuccess) activity.finish();
             return true;
         } catch (Throwable t) {
-            Toast.makeText(activity, "无法启动应用", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "无法启动应用", Toast.LENGTH_SHORT);
             return false;
         }
     }
@@ -2822,7 +2179,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void filterSearchEntries(String query, ArrayList<SearchEntry> all,
+    static void filterSearchEntries(String query, ArrayList<SearchEntry> all,
                                             ArrayList<SearchEntry> visible, SearchAdapter adapter) {
         visible.clear();
         String needle = query == null ? "" : query.trim().toLowerCase();
@@ -3125,7 +2482,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void clearSearchHistory(Context context) {
+    static void clearSearchHistory(Context context) {
         if (context == null) {
             return;
         }
@@ -3157,10 +2514,10 @@ public final class MaintainedLauncherSettingsHost {
             }
         } catch (Throwable ignored) {
         }
-        Toast.makeText(context, "开始下载内置搜索...", Toast.LENGTH_SHORT).show();
+        SmartisanToast.show(context, "开始下载内置搜索...", Toast.LENGTH_SHORT);
         notifyUpdateDownload(context, "正在下载内置搜索...", -1, false);
         final Handler handler = new Handler(Looper.getMainLooper());
-        final UpdateDownloadProgress ui = context instanceof Activity
+        final UpdateSettingsPage.UpdateDownloadProgress ui = context instanceof Activity
                 ? showApkDownloadProgress((Activity) context, "内置搜索", "正在下载内置搜索...")
                 : null;
         new Thread(new Runnable() {
@@ -3211,7 +2568,7 @@ public final class MaintainedLauncherSettingsHost {
                         public void run() {
                             dismissUpdateDownloadProgress(ui);
                             notifyUpdateDownload(context, "内置搜索下载完成，正在启动安装...", 100, true);
-                            Toast.makeText(context, "内置搜索下载完成，正在启动安装...", Toast.LENGTH_LONG).show();
+                            SmartisanToast.showCrossApp(context, "内置搜索下载完成，正在启动安装...", Toast.LENGTH_LONG);
                             installApkFile(context, out);
                         }
                     });
@@ -3226,7 +2583,7 @@ public final class MaintainedLauncherSettingsHost {
                         public void run() {
                             dismissUpdateDownloadProgress(ui);
                             cancelUpdateNotification(context);
-                            Toast.makeText(context, "内置搜索下载失败: " + shortError(t), Toast.LENGTH_LONG).show();
+                            SmartisanToast.show(context, "内置搜索下载失败: " + shortError(t), Toast.LENGTH_LONG);
                         }
                     });
                 } finally {
@@ -3761,7 +3118,7 @@ public final class MaintainedLauncherSettingsHost {
                 }
             }
             if (icon == null) {
-                icon = best.loadIcon(pm);
+                icon = loadApkIcon(best, pm);
             }
             icon = normalizeLauncherIcon(icon);
             Bitmap bitmap = drawableToBitmapForBadge(icon);
@@ -3966,7 +3323,7 @@ public final class MaintainedLauncherSettingsHost {
                 && Math.abs(Color.alpha(color) - Color.alpha(expected)) <= tolerance;
     }
 
-    private static void launchIconHubContribution(final Activity activity, final RedirectIconInfo info,
+    static void launchIconHubContribution(final Activity activity, final RedirectIconInfo info,
             final boolean request) {
         if (!requireIconHub(activity)) return;
         final Intent intent = new Intent("com.smartisan.iconhub.action."
@@ -4033,7 +3390,7 @@ public final class MaintainedLauncherSettingsHost {
                             } catch (Exception error) {
                                 Log.w(LOG_TAG, "Unable to resolve icon for sharing", error);
                             }
-                            if (drawable == null) drawable = resolved.loadIcon(activity.getPackageManager());
+                            if (drawable == null) drawable = loadApkIcon(resolved, activity.getPackageManager());
                         }
                     }
                     if (drawable instanceof BitmapDrawable) {
@@ -4057,7 +3414,7 @@ public final class MaintainedLauncherSettingsHost {
                     public void run() {
                         if (activity.isFinishing()) return;
                         if (uri == null) {
-                            Toast.makeText(activity, "当前图标没有可投稿的 PNG 原图", Toast.LENGTH_SHORT).show();
+                            SmartisanToast.show(activity, "当前图标没有可投稿的 PNG 原图", Toast.LENGTH_SHORT);
                             return;
                         }
                         intent.putExtra("com.smartisan.iconhub.extra.ICON_URI", uri);
@@ -4080,11 +3437,11 @@ public final class MaintainedLauncherSettingsHost {
         try {
             activity.startActivity(intent);
         } catch (RuntimeException error) {
-            Toast.makeText(activity, "无法打开 Smartisan Icon", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "无法打开 Smartisan Icon", Toast.LENGTH_SHORT);
         }
     }
 
-    private static void launchIconHubPicker(Activity activity, RedirectIconInfo info) {
+    static void launchIconHubPicker(Activity activity, RedirectIconInfo info) {
         if (!requireIconHub(activity)) return;
         SharedPreferences prefs = activity.getSharedPreferences(ICON_OVERRIDE_PREFS, Context.MODE_PRIVATE);
         prefs.edit().putString("pending_iconhub_pick", info.getPrimaryId()).apply();
@@ -4093,7 +3450,7 @@ public final class MaintainedLauncherSettingsHost {
                     REQUEST_PICK_ICONHUB);
         } catch (android.content.ActivityNotFoundException | SecurityException error) {
             prefs.edit().remove("pending_iconhub_pick").apply();
-            Toast.makeText(activity, "无法打开 Smartisan Icon 选图", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "无法打开 Smartisan Icon 选图", Toast.LENGTH_SHORT);
         }
     }
 
@@ -4120,7 +3477,7 @@ public final class MaintainedLauncherSettingsHost {
                 activity.runOnUiThread(new Runnable() {
                     public void run() {
                         if (!ready) {
-                            Toast.makeText(activity, "暂时无法读取所选图标，请重试", Toast.LENGTH_SHORT).show();
+                            SmartisanToast.show(activity, "暂时无法读取所选图标，请重试", Toast.LENGTH_SHORT);
                             return;
                         }
                         synchronized (sSmartisanIconCache) {
@@ -4157,13 +3514,13 @@ public final class MaintainedLauncherSettingsHost {
             return false;
         }
         if (activity == null || resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
-            Toast.makeText(activity, "未选择图片", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "未选择图片", Toast.LENGTH_SHORT);
             return true;
         }
         SharedPreferences iconPrefs = activity.getSharedPreferences(ICON_OVERRIDE_PREFS, Context.MODE_PRIVATE);
         String key = iconPrefs.getString(PREF_PENDING_CUSTOM_ICON_KEY, "");
         if (key.length() == 0) {
-            Toast.makeText(activity, "没有找到要替换的应用", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "没有找到要替换的应用", Toast.LENGTH_SHORT);
             return true;
         }
         try {
@@ -4185,16 +3542,16 @@ public final class MaintainedLauncherSettingsHost {
             } else if (!invalidateActiveIconAdapter()) {
                 showIconPage(activity, returnScrollY);
             }
-            Toast.makeText(activity, "已应用自定义图标", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "已应用自定义图标", Toast.LENGTH_SHORT);
         } catch (Throwable t) {
-            Toast.makeText(activity, "图片读取失败，换一张再试", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "图片读取失败，换一张再试", Toast.LENGTH_SHORT);
         }
         return true;
     }
 
     private static boolean onWallpaperPicked(Activity activity, int resultCode, Intent data) {
         if (activity == null || resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
-            Toast.makeText(activity, "未选择图片", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "未选择图片", Toast.LENGTH_SHORT);
             return true;
         }
         final Uri uri = data.getData();
@@ -4254,9 +3611,7 @@ public final class MaintainedLauncherSettingsHost {
                             + (android.os.SystemClock.uptimeMillis() - selectedAt) + " refreshed=" + refreshed);
                     if (activity.isFinishing()
                             || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) return;
-                    Toast.makeText(activity, "桌面壁纸已应用", Toast.LENGTH_SHORT).show();
-                    bindWallpaperSettingIcon(activity, activity.getResources(),
-                            activity.getWindow().getDecorView());
+                    SmartisanToast.show(activity, "桌面壁纸已应用", Toast.LENGTH_SHORT);
                 }
             });
             // Publish the selected original before optional compatibility copies.
@@ -4269,19 +3624,11 @@ public final class MaintainedLauncherSettingsHost {
             if (generation != WALLPAPER_PICK_GENERATION.get()) return;
             activity.getSharedPreferences(WALLPAPER_PREFS, Context.MODE_PRIVATE).edit()
                     .putString(PREF_WALLPAPER_THUMB, thumbPath == null ? "" : thumbPath).commit();
-            new Handler(Looper.getMainLooper()).post(new Runnable() {
-                @Override public void run() {
-                    if (generation == WALLPAPER_PICK_GENERATION.get() && !activity.isFinishing()
-                            && (Build.VERSION.SDK_INT < 17 || !activity.isDestroyed())) {
-                        bindWallpaperSettingIcon(activity, activity.getResources(), activity.getWindow().getDecorView());
-                    }
-                }
-            });
         } catch (Throwable t) {
             new Handler(Looper.getMainLooper()).post(new Runnable() {
                 @Override
                 public void run() {
-                    Toast.makeText(activity, "壁纸设置失败", Toast.LENGTH_SHORT).show();
+                    SmartisanToast.show(activity, "壁纸设置失败", Toast.LENGTH_SHORT);
                 }
             });
         }
@@ -4667,7 +4014,7 @@ public final class MaintainedLauncherSettingsHost {
         return shouldShowLauncherWallpaperSetting(context);
     }
 
-    private static boolean shouldShowLauncherWallpaperSetting(Context context) {
+    static boolean shouldShowLauncherWallpaperSetting(Context context) {
         if (isTransparentThemeEnabled(context)) {
             return true;
         }
@@ -4997,49 +4344,6 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void bindWallpaperSettingIcon(Context context, Resources resources, View root) {
-        View item = find(resources, root, "item_id_launcher_wallpaper");
-        if (item instanceof SettingItemTextVertical) {
-            SettingItemTextVertical settingItem = (SettingItemTextVertical) item;
-            bindIconFrame(resources, settingItem);
-            settingItem.setIconFrameVisible(false);
-            settingItem.setSubTitle("仅对毛玻璃 / 透明主题生效");
-            Bitmap selected = selectedWallpaperThumbnail(context);
-            if (selected != null) {
-                settingItem.setPreviewIconBitmap(thumbnailFramedPreviewBitmap(resources, selected));
-            } else {
-                settingItem.setPreviewIconBitmap(thumbnailFramedPreviewBitmap(resources, wallpaperSettingBitmap(context, resources)));
-            }
-        }
-    }
-
-    private static void bindIconFrame(Resources resources, SettingItemTextVertical item) {
-        int frameId = resources.getIdentifier("thumbnail_bg", "drawable", SETTINGS_PKG);
-        if (frameId != 0) {
-            item.setIconFrameResource(frameId);
-        }
-    }
-
-    private static void bindCurrentThemePreviewIcon(Context context, Resources resources, View root) {
-        bindCurrentThemePreviewIcon(context, resources, root, "item_id_themes");
-    }
-
-    private static void bindCurrentThemePreviewIcon(Context context, Resources resources, View root, String viewName) {
-        View item = find(resources, root, viewName);
-        if (item instanceof SettingItemTextVertical) {
-            SettingItemTextVertical settingItem = (SettingItemTextVertical) item;
-            bindIconFrame(resources, settingItem);
-            settingItem.setIconFrameVisible(false);
-            Bitmap bitmap = themePreviewBitmap(context, currentTheme(context));
-            if (bitmap == null) {
-                int drawableId = drawable(resources, readLauncherMode(context) == 20
-                        ? "thumbnail_settings_16" : "thumbnail_settings");
-                bitmap = drawableBitmap(resources, drawableId);
-            }
-            settingItem.setPreviewIconBitmap(thumbnailFramedPreviewBitmap(resources, bitmap));
-        }
-    }
-
     static void showThemePage(final Activity activity) {
         showThemePage(activity, -1);
     }
@@ -5075,45 +4379,15 @@ public final class MaintainedLauncherSettingsHost {
         return fallback;
     }
 
-    private static void showThemePage(final Activity activity, final int restoreScrollY) {
+    static void showThemePage(final Activity activity, final int restoreScrollY) {
         showThemePage(activity, restoreScrollY, true);
     }
 
     private static void showThemePage(final Activity activity, final int restoreScrollY, boolean forward) {
-        logOperation(activity, "PAGE", "show_theme, restoreScrollY=" + restoreScrollY);
-        try {
-            tuneWindow(activity);
-            final SettingsResourceContext context = createSettingsContext(activity);
-            final Resources resources = context.getResources();
-            final View root = inflate(activity, context, "theme_preview_gridview");
-            bindBackTitle(activity, resources, root, "view_title", getString(resources, "launcher_theme_text", "桌面主题"),
-                    "THEME_LIST", new Runnable() { public void run() { stopThemePagePolling(); show(activity, settingsPageScroll("MAIN"), true); } });
-            final GridView installed = asGrid(find(resources, root, "installed_list"));
-            if (installed != null) {
-                installed.setSelector(android.R.color.transparent);
-                installed.setNumColumns(2);
-                installed.setVerticalSpacing(0);
-            }
-            final GridView notInstalled = asGrid(find(resources, root, "not_installed_list"));
-            if (notInstalled != null) {
-                notInstalled.setSelector(android.R.color.transparent);
-                notInstalled.setNumColumns(2);
-                notInstalled.setVerticalSpacing(0);
-            }
-            stopThemePagePolling();
-            tuneScrollBars(root);
-            // Follow the maintained ThemeChooserActivity ordering: attach the adapters and
-            // begin preview work immediately.  setSettingsContentView() waits for this root's
-            // first layout while it is off-screen, then starts the slide.
-            bindThemeGridContent(activity, context, resources, root, installed, notInstalled,
-                    restoreScrollY);
-            setSettingsContentView(activity, context, resources, root, forward);
-        } catch (Throwable t) {
-            showFailure(activity, t);
-        }
+        ThemeSettingsPage.showThemePage(activity, restoreScrollY, forward);
     }
 
-    private static void bindThemeGridContent(final Activity activity,
+    static void bindThemeGridContent(final Activity activity,
                                              final SettingsResourceContext context,
                                              final Resources resources,
                                              final View root,
@@ -5198,7 +4472,7 @@ public final class MaintainedLauncherSettingsHost {
         sThemePageHandler.post(sThemePageRunnable);
     }
 
-    private static void stopThemePagePolling() {
+    static void stopThemePagePolling() {
         pauseThemePagePolling();
         sThemePollingOwner = null;
         sThemePollingInstalled = null;
@@ -5217,45 +4491,15 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void showThemeItemPage(final Activity activity, final ThemeEntry initialEntry) {
-        try {
-            tuneWindow(activity);
-            final SettingsResourceContext context = createSettingsContext(activity);
-            final Resources resources = context.getResources();
-            View root = inflate(activity, context, "activity_theme_item");
-            markSettingsPage(root, "THEME_DETAIL");
-
-            final ThemeEntry[] entries = allThemeEntries();
-            final int[] selected = new int[]{Math.max(0, indexOf(entries, initialEntry))};
-            final ImageView previewImg = (ImageView) find(resources, root, "theme_preview_img_large");
-            final TextView btnOk = (TextView) find(resources, root, "btn_ok");
-            final View btnDownload = find(resources, root, "btn_download");
-            final View statusIcon = find(resources, root, "status_icon_view");
-            final LinearLayout dots = (LinearLayout) find(resources, root, "horizontal_linear_layout");
-
-            registerSettingsBackActionPublic(activity, "THEME_DETAIL", new Runnable() {
-                public void run() { showThemePage(activity, sThemePageScrollY, false); }
-            });
-            TextView btnBack = (TextView) find(resources, root, "btn_back");
-            if (btnBack != null) btnBack.setOnClickListener(settingsTitleBackClick(activity, "THEME_DETAIL"));
-            if (statusIcon != null) {
-                statusIcon.setVisibility(View.GONE);
-            }
-            if (dots != null) {
-                bindThemeDots(activity, context, resources, dots, entries, selected, previewImg, btnOk, btnDownload, statusIcon);
-            }
-            updateThemeDetail(activity, resources, entries[selected[0]], previewImg, btnOk, btnDownload, statusIcon);
-
-            tuneScrollBars(root);
-            setSettingsContentView(activity, context, resources, root, true);
-            fitThemeDetailPreview(activity, resources, root);
-            centerThemeDetailPreview(resources, root);
-        } catch (Throwable t) {
-            showFailure(activity, t);
-        }
+    static void showThemeItemPage(final Activity activity, final ThemeEntry initialEntry) {
+        ThemeSettingsPage.showThemeItemPage(activity, initialEntry);
     }
 
-    private static void fitThemeDetailPreview(final Activity activity, final Resources resources, final View root) {
+    static int currentThemePageScrollY() {
+        return sThemePageScrollY;
+    }
+
+    static void fitThemeDetailPreview(final Activity activity, final Resources resources, final View root) {
         final View preview = find(resources, root, "phone_detail_preview");
         final View title = find(resources, root, "view_title");
         final View dots = find(resources, root, "theme_color_dot_list");
@@ -5299,7 +4543,7 @@ public final class MaintainedLauncherSettingsHost {
         view.setLayoutParams(lp);
     }
 
-    private static void centerThemeDetailPreview(final Resources resources, final View root) {
+    static void centerThemeDetailPreview(final Resources resources, final View root) {
         final View preview = find(resources, root, "phone_detail_preview");
         final View title = find(resources, root, "view_title");
         final View dots = find(resources, root, "theme_color_dot_list");
@@ -5323,51 +4567,10 @@ public final class MaintainedLauncherSettingsHost {
     }
 
     static void showWallpaperPage(final Activity activity) {
-        logOperation(activity, "PAGE", "show_wallpaper");
-        try {
-            armSettingsClickGuard();
-            tuneWindow(activity);
-            SettingsResourceContext context = createSettingsContext(activity);
-            Resources resources = context.getResources();
-            View root = inflate(activity, context, "app_icon_settings_layout");
-            bindBackTitle(activity, resources, root, "view_title", getString(resources, "launcher_wallpaper_setting_text", "桌面壁纸"),
-                    "WALLPAPER", backToMainAction(activity));
-            ListView list = asList(find(resources, root, "icons_list_view"));
-            if (list != null) {
-                final SimpleTextAdapter adapter = new SimpleTextAdapter(activity, resources,
-                        new String[]{
-                                getString(resources, "launcher_wallpaper_pick_text", "选择图片"),
-                                getString(resources, "launcher_wallpaper_restore_default_text", "恢复默认壁纸")
-                        },
-                        new String[]{
-                                "从系统图片选择器选择桌面壁纸",
-                                "恢复锤子桌面内置背景"
-                        });
-                View wallpaperScroll = replaceSimpleListWithScroll(activity, context, resources, list, adapter,
-                        new View.OnClickListener[]{
-                                new View.OnClickListener() {
-                                    public void onClick(View v) {
-                                        pickWallpaper(activity);
-                                    }
-                                },
-                                new View.OnClickListener() {
-                                    public void onClick(View v) {
-                                        restoreDefaultWallpaper(activity);
-                                    }
-                                }
-                        });
-                if (isTransparentThemeEnabled(activity)) {
-                    addWallpaperBlurSwitch(activity, context, resources, wallpaperScroll);
-                }
-            }
-            tuneScrollBars(root);
-            setSettingsContentView(activity, context, resources, root, true);
-        } catch (Throwable t) {
-            showFailure(activity, t);
-        }
+        WallpaperSettingsPage.showWallpaperPage(activity);
     }
 
-    private static void addWallpaperBlurSwitch(final Activity activity, SettingsResourceContext context,
+    static void addWallpaperBlurSwitch(final Activity activity, SettingsResourceContext context,
                                                Resources resources, View replacedList) {
         if (!(replacedList instanceof ViewGroup)) {
             return;
@@ -5396,49 +4599,18 @@ public final class MaintainedLauncherSettingsHost {
     }
 
     static void showPageFlipPage(final Activity activity) {
-        try {
-            tuneWindow(activity);
-            SettingsResourceContext context = createSettingsContext(activity);
-            Resources resources = context.getResources();
-            
-            View root = inflate(activity, context, "launcher_anim_chooser_layout");
-            bindBackTitle(activity, resources, root, "view_title", getString(resources, "flip_anim_title", "桌面翻页动画"),
-                    "PAGE_FLIP", backToMainAction(activity));
-            GridView grid = asGrid(find(resources, root, "grid_view"));
-            if (grid != null) {
-                final PageFlipAdapter adapter = new PageFlipAdapter(activity, context, resources);
-                grid.setNumColumns(2);
-                grid.setVerticalSpacing(0);
-                grid.setHorizontalSpacing(0);
-                grid.setSelector(android.R.color.transparent);
-                grid.setPadding(dp(activity, 12), dp(activity, 42), dp(activity, 12), 0);
-                grid.setClipToPadding(false);
-                grid.setAdapter(adapter);
-                grid.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
-                    public void onItemClick(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                        if (position >= 0 && position < adapter.getCount()) {
-                            adapter.setSelected(position);
-                            savePageAnimation(activity, adapter.valueAt(position));
-                        }
-                    }
-                });
-            }
-            tuneScrollBars(root);
-            setSettingsContentView(activity, context, resources, root, true);
-        } catch (Throwable t) {
-            showFailure(activity, t);
-        }
+        WallpaperSettingsPage.showPageFlipPage(activity);
     }
 
-    private static IconPreviewRepository.RequestSession sCurrentIconPageSession;
-    private static WeakReference<Activity> sCurrentIconPageOwner;
-    private static IconLibrarySearchPage sCurrentIconLibraryPage;
+    static IconPreviewRepository.RequestSession sCurrentIconPageSession;
+    static WeakReference<Activity> sCurrentIconPageOwner;
+    static IconLibrarySearchPage sCurrentIconLibraryPage;
 
     public static void onIconPackSearchDirectoryInvalidated() {
         if (sCurrentIconLibraryPage != null) sCurrentIconLibraryPage.refreshDirectory();
     }
 
-    private static void cancelCurrentIconPageSession(Context context) {
+    static void cancelCurrentIconPageSession(Context context) {
         ++sIconPageLoadGeneration;
         if (sCurrentIconLibraryPage != null) {
             sCurrentIconLibraryPage.close();
@@ -5461,7 +4633,7 @@ public final class MaintainedLauncherSettingsHost {
         showIconPage(activity, restoreScrollY, true);
     }
 
-    private static void showIconPage(final Activity activity, int restoreScrollY, boolean forward) {
+    static void showIconPage(final Activity activity, int restoreScrollY, boolean forward) {
         try {
             cancelCurrentIconPageSession(activity);
             sCurrentIconPageSession = IconPreviewRepository.get(activity).openSession("APP_ICON_LIST");
@@ -5472,21 +4644,7 @@ public final class MaintainedLauncherSettingsHost {
                         .getMethod("warmUpIconPackList", Context.class).invoke(null, activity);
             } catch (Throwable ignored) {
             }
-            tuneWindow(activity);
-            SettingsResourceContext context = createSettingsContext(activity);
-            Resources resources = context.getResources();
-            View root = inflate(activity, context, "app_icon_settings_layout");
-            bindBackTitle(activity, resources, root, "view_title", getString(resources, "icon_setting_text", "应用图标"),
-                    "ICON_LIST", backToMainAction(activity));
-            root.setFocusableInTouchMode(true);
-            root.requestFocus();
-            ListView list = asList(find(resources, root, "icons_list_view"));
-            if (list != null) {
-                replaceIconListWithScroll(activity, context, resources, list);
-            }
-            tuneScrollBars(root);
-            setSettingsContentView(activity, context, resources, root, forward);
-            hideInputMethod(activity, root);
+            IconSettingsPage.bindIconList(activity, forward);
         } catch (Throwable t) {
             showFailure(activity, t);
         } finally {
@@ -5494,7 +4652,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static ScrollView replaceSimpleListWithScroll(Activity activity, SettingsResourceContext context,
+    static ScrollView replaceSimpleListWithScroll(Activity activity, SettingsResourceContext context,
                                                     Resources resources, ListView list, SimpleTextAdapter adapter,
                                                     View.OnClickListener[] listeners) {
         ViewGroup parent = (ViewGroup) list.getParent();
@@ -5535,255 +4693,43 @@ public final class MaintainedLauncherSettingsHost {
         return scroll;
     }
 
-    private static int sAppIconFilter;
+    static int sAppIconFilter;
 
-    private static View createAppIconFilter(Context context, ListView list) {
-        final String[] labels = {
-                getString(context, "icon_filter_all", "全部应用"),
-                getString(context, "icon_redrawn", "已重绘"),
-                getString(context, "icon_original", "未重绘")
-        };
-        LinearLayout bar = new LinearLayout(context);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(context, 30), dp(context, 10), dp(context, 30), dp(context, 4));
-        TextView button = text(context, labels[sAppIconFilter] + " ▾", 16, 0xff666666, false);
-        button.setMinHeight(dp(context, 48));
-        button.setGravity(Gravity.CENTER_VERTICAL);
-        bar.addView(button, new LinearLayout.LayoutParams(-2, -2));
-        button.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View anchor) {
-                showAppIconFilterMenu(context, list, button, labels);
-            }
-        });
-        return bar;
+    static int nextIconPageLoadGeneration() {
+        return ++sIconPageLoadGeneration;
     }
 
-    private static void showAppIconFilterMenu(Context context, ListView list, TextView anchor, String[] labels) {
-        int shadowSide = dp(context, 8);
-        int shadowTop = dp(context, 5);
-        int shadowBottom = dp(context, 12);
-        FrameLayout popupContent = new FrameLayout(context);
-        popupContent.setClipChildren(false);
-        popupContent.setClipToPadding(false);
-        popupContent.setPadding(shadowSide, shadowTop, shadowSide, shadowBottom);
+    static int currentRestoreIconPageScrollY() {
+        return sRestoreIconPageScrollY;
+    }
 
-        LinearLayout panel = new LinearLayout(context);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(0, dp(context, 3), 0, dp(context, 3));
-        android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xffffffff, 0xfffafafa});
-        surface.setCornerRadius(SettingsAppearance.cornerRadius(context));
-        panel.setBackground(surface);
-        prepareFloatingPanel(context, panel);
-        popupContent.addView(panel, new FrameLayout.LayoutParams(-1, -2));
-        SettingsAppearance.bind(panel, new SettingsAppearance.Palette() {
-            @Override
-            public void apply(View view, boolean dark) {
-                surface.setColors(dark ? new int[]{0xff26262e, 0xff212128}
-                        : new int[]{0xffffffff, 0xfffafafa});
-                surface.setStroke(Math.max(1, dp(context, 1) / 2), dark ? 0xff363640 : 0xffe2e2e2);
-            }
-        }, isSettingsDarkMode(context));
-        android.text.TextPaint labelPaint = new android.text.TextPaint(anchor.getPaint());
-        labelPaint.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
-                15, context.getResources().getDisplayMetrics()));
-        labelPaint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        float widestLabel = 0;
-        for (String label : labels) widestLabel = Math.max(widestLabel, labelPaint.measureText(label));
-        Rect visibleFrame = new Rect();
-        anchor.getWindowVisibleDisplayFrame(visibleFrame);
-        int preferredWidth = Math.max(dp(context, 148), (int) Math.ceil(widestLabel) + dp(context, 54));
-        int availableWidth = visibleFrame.isEmpty() ? preferredWidth
-                : Math.max(1, visibleFrame.width() - 2 * shadowSide);
-        int popupWidth = Math.min(preferredWidth, availableWidth) + 2 * shadowSide;
-        android.widget.PopupWindow popup = new android.widget.PopupWindow(popupContent, popupWidth, -2, true);
-        popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        popup.setOutsideTouchable(true);
-        popup.setInputMethodMode(android.widget.PopupWindow.INPUT_METHOD_NOT_NEEDED);
-        popupContent.setOnTouchListener(new View.OnTouchListener() {
-            @Override
-            public boolean onTouch(View view, MotionEvent event) {
-                if (event.getAction() == MotionEvent.ACTION_UP) popup.dismiss();
-                return true;
-            }
-        });
-        Resources resources = context.getResources();
-        for (int index = 0; index < labels.length; index++) {
-            final int selection = index;
-            boolean selected = selection == sAppIconFilter;
-            LinearLayout row = new LinearLayout(context);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(context, 14), 0, dp(context, 14), 0);
-            row.setFocusable(true);
-            row.setSelected(selected);
-            SettingsAppearance.bind(row, new SettingsAppearance.Palette() {
-                @Override
-                public void apply(View view, boolean dark) {
-                    StateListDrawable feedback = new StateListDrawable();
-                    int color = dark ? 0xff32323c : 0xffeeeeee;
-                    feedback.addState(new int[]{android.R.attr.state_pressed},
-                            new android.graphics.drawable.ColorDrawable(color));
-                    feedback.addState(new int[]{android.R.attr.state_focused},
-                            new android.graphics.drawable.ColorDrawable(color));
-                    feedback.addState(new int[0], new android.graphics.drawable.ColorDrawable(0));
-                    SettingsAppearance.background(view, feedback);
-                }
-            }, isSettingsDarkMode(context));
-            TextView label = text(context, labels[index], 15, 0xff454955, selected);
-            label.setMaxLines(2);
-            label.setEllipsize(TextUtils.TruncateAt.END);
-            bindLabelColor(label, selected ? 0xffa84736 : 0xff454955,
-                    selected ? 0xff7ca0f8 : 0xffe8e8ec);
-            row.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
-            if (selected) {
-                ImageView check = new ImageView(context);
-                check.setImageDrawable(safeDrawable(resources, drawable(resources, "preview_picture_selected")));
-                check.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                LinearLayout.LayoutParams checkParams = new LinearLayout.LayoutParams(dp(context, 16), dp(context, 16));
-                checkParams.setMarginStart(dp(context, 8));
-                row.addView(check, checkParams);
-            }
-            row.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    popup.dismiss();
-                    if (sAppIconFilter == selection) return;
-                    sAppIconFilter = selection;
-                    anchor.setText(labels[selection] + " ▾");
-                    android.widget.ListAdapter current = list.getAdapter();
-                    if (current instanceof android.widget.HeaderViewListAdapter) {
-                        current = ((android.widget.HeaderViewListAdapter) current).getWrappedAdapter();
-                    }
-                    if (current instanceof AppIconAdapter) ((AppIconAdapter) current).refreshIconFilter();
-                }
-            });
-            row.setMinimumHeight(dp(context, 44));
-            panel.addView(row, new LinearLayout.LayoutParams(-1, -2));
-            if (index < labels.length - 1) {
-                View divider = new View(context);
-                bindSurfaceColor(divider, 0xffe8e8e8, 0xff32323c);
-                LinearLayout.LayoutParams inset = new LinearLayout.LayoutParams(-1, 1);
-                inset.setMargins(dp(context, 12), 0, dp(context, 12), 0);
-                panel.addView(divider, inset);
-            }
+    static void applyIconListSearchQuery(ListView list, String query) {
+        android.widget.ListAdapter current = list.getAdapter();
+        if (current instanceof android.widget.HeaderViewListAdapter) {
+            current = ((android.widget.HeaderViewListAdapter) current).getWrappedAdapter();
         }
-        int xOffset = anchor.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? shadowSide : -shadowSide;
-        popup.showAsDropDown(anchor, xOffset, dp(context, 4) - shadowTop, Gravity.START);
-        trackSettingsAppearance(null, panel, resources, AppearanceSurface.POPUP);
+        if (current instanceof AppIconAdapter) {
+            ((AppIconAdapter) current).setSearchQuery(query);
+        }
     }
 
-    private static void replaceIconListWithScroll(Activity activity, SettingsResourceContext context,
-                                                  Resources resources, ListView list) {
-        final int generation = ++sIconPageLoadGeneration;
-        list.setDivider(null);
-        list.setItemsCanFocus(true);
-        list.setDividerHeight(0);
-        list.setVerticalScrollBarEnabled(false);
-        list.setOverScrollMode(View.OVER_SCROLL_ALWAYS);
-        final LinearLayout header = (LinearLayout) iconPageHeader(activity, context, resources);
-        final OriginalSearchBarCompat search = new OriginalSearchBarCompat(
-                OriginalQuickSearchResources.create(activity));
-        search.setSettingsPresentation(resources.getDrawable(resources.getIdentifier(
-                "sub_item_back_ground_single", "drawable", SETTINGS_PKG)));
-        search.getEditText().setHint("搜索应用");
-        search.getEditText().setContentDescription("搜索应用");
-        // Keep the shared choice-page layout untouched; only APP_ICON_LIST gets a fixed bar.
-        final RelativeLayout page = (RelativeLayout) list.getParent();
-        RelativeLayout.LayoutParams listParams = (RelativeLayout.LayoutParams) list.getLayoutParams();
-        FrameLayout searchHost = search.createSettingsHost(context);
-        searchHost.setId(View.generateViewId());
-        RelativeLayout.LayoutParams hostParams = new RelativeLayout.LayoutParams(-1, dp(activity, 64));
-        hostParams.addRule(RelativeLayout.BELOW, listParams.getRules()[RelativeLayout.BELOW]);
-        page.addView(searchHost, page.indexOfChild(list), hostParams);
-        listParams.addRule(RelativeLayout.BELOW, searchHost.getId());
-        list.setLayoutParams(listParams);
-        // Retain one ListView header slot so adapter/preview positions keep their contract.
-        FrameLayout headerSlot = new FrameLayout(context);
-        headerSlot.setLayoutParams(new AbsListView.LayoutParams(-1, -2));
-        LinearLayout headerContent = new LinearLayout(context);
-        headerContent.setOrientation(LinearLayout.VERTICAL);
-        headerContent.addView(header, new LinearLayout.LayoutParams(-1, -2));
-        headerContent.addView(createAppIconFilter(context, list),
-                new LinearLayout.LayoutParams(-1, -2));
-        headerSlot.addView(headerContent, new FrameLayout.LayoutParams(-1, -2));
-        list.setTag(search.getEditText());
-        search.setCancelListener(new View.OnClickListener() {
-            public void onClick(View view) {
-                search.getEditText().setText("");
-                search.getEditText().clearFocus();
-                page.requestFocus();
-                hideInputMethod(activity, search);
-            }
-        });
-        search.getEditText().setOnFocusChangeListener(new View.OnFocusChangeListener() {
-            public void onFocusChange(View view, boolean focused) {
-                boolean querying = AppIconSearchIndex.normalize(
-                        search.getEditText().getText().toString()).length() > 0;
-                header.setVisibility(querying ? View.GONE : View.VISIBLE);
-                if (focused) list.setSelection(querying ? 0 : 1);
-            }
-        });
-        search.setBackListener(new com.smartisanos.launcher.quicksearch.ui.OriginalSearchEditTextCompat.BackListener() {
-            public void onSearchBack() {
-                search.getEditText().clearFocus();
-                page.requestFocus();
-                hideInputMethod(activity, search);
-            }
-        });
-        search.getEditText().addTextChangedListener(new android.text.TextWatcher() {
-            public void beforeTextChanged(CharSequence value, int start, int count, int after) { }
-            public void afterTextChanged(android.text.Editable value) { }
-            public void onTextChanged(CharSequence value, int start, int before, int count) {
-                android.widget.ListAdapter current = list.getAdapter();
-                if (current instanceof android.widget.HeaderViewListAdapter)
-                    current = ((android.widget.HeaderViewListAdapter) current).getWrappedAdapter();
-                if (current instanceof AppIconAdapter) ((AppIconAdapter) current).setSearchQuery(value.toString());
-                boolean querying = AppIconSearchIndex.normalize(value.toString()).length() > 0;
-                header.setVisibility(querying ? View.GONE : View.VISIBLE);
-                // With an empty editor, scroll past (rather than hide) the settings
-                // so normal results remain usable above the IME and settings stay reachable.
-                list.setSelection(!querying && search.getEditText().hasFocus() ? 1 : 0);
-            }
-        });
-        list.addHeaderView(headerSlot, null, false);
-        final LinearLayout footer = new LinearLayout(context);
-        footer.setOrientation(LinearLayout.VERTICAL);
-        final TextView loading = text(context, "正在加载应用图标...", 16, 0xff9d9fa6, false);
-        loading.setGravity(Gravity.CENTER);
-        footer.addView(loading, new LinearLayout.LayoutParams(-1, dp(context, 88)));
-        list.addFooterView(footer, null, false);
-        final Activity targetActivity = activity;
-        final SettingsResourceContext targetContext = context;
-        final Resources targetResources = resources;
-        final ListView targetList = list;
-        final int restoreY = sRestoreIconPageScrollY;
+    static boolean renderCachedIconPageIfAvailable(final int generation, final Activity activity,
+                                                   final SettingsResourceContext context,
+                                                   final Resources resources, final ListView list,
+                                                   final LinearLayout footer, final int restoreY) {
         final IconPageData cached = cachedIconPageData();
-        if (cached != null) {
-            // Do not show a loading-only page when the application list is already known.
-            renderIconPageList(targetActivity, targetContext, targetResources, targetList,
-                    footer, cached, restoreY);
-            if (!isIconPageDataFresh()) {
-                targetList.postDelayed(new Runnable() {
-                    public void run() {
-                        loadIconPageDataAsync(generation, targetActivity, targetContext,
-                                targetResources, targetList, footer, true, -1);
-                    }
-                }, 480L);
-            }
-            return;
+        if (cached == null) {
+            return false;
         }
-        list.setAdapter(new BaseAdapter() {
-            public int getCount() { return 0; }
-            public Object getItem(int position) { return null; }
-            public long getItemId(int position) { return position; }
-            public View getView(int position, View convertView, ViewGroup parent) { return new View(parent.getContext()); }
-        });
-        list.post(new Runnable() {
-            public void run() {
-                loadIconPageDataAsync(generation, targetActivity, targetContext,
-                        targetResources, targetList, footer, false, restoreY);
-            }
-        });
+        renderIconPageList(activity, context, resources, list, footer, cached, restoreY);
+        if (!isIconPageDataFresh()) {
+            list.postDelayed(new Runnable() {
+                public void run() {
+                    loadIconPageDataAsync(generation, activity, context, resources, list, footer, true, -1);
+                }
+            }, 480L);
+        }
+        return true;
     }
 
     private static IconPageData cachedIconPageData() {
@@ -5800,12 +4746,12 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static boolean isActivityInvalid(Activity activity) {
+    static boolean isActivityInvalid(Activity activity) {
         return activity == null || activity.isFinishing()
                 || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed());
     }
 
-    private static void loadIconPageDataAsync(final int generation, final Activity activity,
+    static void loadIconPageDataAsync(final int generation, final Activity activity,
                                               final SettingsResourceContext context,
                                               final Resources resources, final ListView list,
                                               final LinearLayout footer, final boolean forceRefresh,
@@ -5951,7 +4897,7 @@ public final class MaintainedLauncherSettingsHost {
         return data;
     }
 
-    private static long packageVersionStamp(Context context, String packageName) {
+    static long packageVersionStamp(Context context, String packageName) {
         if (context == null || TextUtils.isEmpty(packageName)) return 0L;
         try {
             return context.getPackageManager().getPackageInfo(packageName, 0).lastUpdateTime;
@@ -5977,7 +4923,7 @@ public final class MaintainedLauncherSettingsHost {
         };
     }
 
-    private static View.OnClickListener settingsTitleBackClick(final Activity activity, final String page) {
+    static View.OnClickListener settingsTitleBackClick(final Activity activity, final String page) {
         return new View.OnClickListener() {
             public void onClick(View v) {
                 Log.i("SettingsNavigation", "SETTINGS_TITLE_BACK_CLICK page=" + page);
@@ -6033,339 +4979,7 @@ public final class MaintainedLauncherSettingsHost {
         }, "MaintainedSettingsResourcesWarm").start();
     }
 
-    private static void applyDarkThemeRecursive(
-            Context context, Resources resources, View view, boolean isRoot) {
-        if (view == null || context == null) return;
-        if (SettingsAppearance.applyBound(view, true)) {
-            applyChildAppearance(context, resources, view, true);
-            return;
-        }
-        boolean settingsCard = applySettingsCard(view, true);
-        SettingsAppearance.remember(view);
-        String className = view.getClass().getName();
-        String idName = "";
-        int id = view.getId();
-        if (id != View.NO_ID && id != 0) {
-            try {
-                if (resources != null) idName = resources.getResourceEntryName(id);
-            } catch (Throwable ignored) {
-                try {
-                    idName = context.getResources().getResourceEntryName(id);
-                } catch (Throwable ignored2) {
-                }
-            }
-        }
-
-        if (className.endsWith(".Title") || "view_title".equals(idName)
-                || "title_bar".equals(idName) || "title".equals(idName)) {
-            SettingsAppearance.darkenSurface(view);
-        } else if (!isRoot && (view instanceof ScrollView || view instanceof ListView || view instanceof GridView)) {
-            SettingsAppearance.background(view, new android.graphics.drawable.ColorDrawable(0xff141416));
-            if (view instanceof ScrollView) {
-                ScrollView sv = (ScrollView) view;
-                if (sv.getChildCount() > 0 && sv.getChildAt(0) instanceof ViewGroup) {
-                    final Context ctxRef = context;
-                    final Resources resRef = resources;
-                    ((ViewGroup) sv.getChildAt(0)).setOnHierarchyChangeListener(
-                            new ViewGroup.OnHierarchyChangeListener() {
-                                @Override public void onChildViewAdded(View parent, View child) {
-                                    updateAttachedAppearance(ctxRef, resRef, child);
-                                }
-                                @Override public void onChildViewRemoved(View parent, View child) {
-                                }
-                            });
-                }
-            }
-            if (view instanceof ListView) {
-                ListView list = (ListView) view;
-                updateIconListAppearance(list, resources, true);
-                int dividerHeight = list.getDividerHeight();
-                list.setDivider(new android.graphics.drawable.ColorDrawable(0xff2a2a30));
-                list.setDividerHeight(dividerHeight);
-            }
-            if (view instanceof android.widget.AdapterView) {
-                final Context ctxRef = context;
-                final Resources resRef = resources;
-                ((ViewGroup) view).setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener() {
-                    @Override public void onChildViewAdded(View parent, View child) {
-                        updateAttachedAppearance(ctxRef, resRef, parent, child);
-                    }
-                    @Override public void onChildViewRemoved(View parent, View child) {
-                    }
-                });
-            }
-        } else if (!isRoot && !settingsCard && isLightCardDrawable(view.getBackground())) {
-            SettingsAppearance.darkenSurface(view);
-        } else if (!isRoot && !settingsCard && view.getBackground() instanceof android.graphics.drawable.ColorDrawable) {
-            android.graphics.drawable.ColorDrawable background =
-                    (android.graphics.drawable.ColorDrawable) view.getBackground();
-            if (Color.alpha(background.getColor()) > 0 && isLightNeutralColor(background.getColor())) {
-                SettingsAppearance.darkenSurface(view);
-            }
-        }
-
-        if (view instanceof com.smartisanos.home.settings.PreviewSettingItemView) {
-            com.smartisanos.home.settings.PreviewSettingItemView pv =
-                    (com.smartisanos.home.settings.PreviewSettingItemView) view;
-            CharSequence titleText = pv.getTitleText();
-            String label = titleText != null ? titleText.toString() : "";
-            boolean isTwenty = label.contains("20") || label.contains("二十") || "twenty_grid".equals(idName);
-            boolean isTwelve = label.contains("12") || label.contains("十二") || "twelve_grid".equals(idName);
-            if (isTwenty || isTwelve) {
-                int cols = isTwenty ? 4 : 3;
-                int rows = isTwenty ? 5 : 4;
-                pv.setGridPreviewDrawables(
-                        createGridPreviewDrawable(context, cols, rows, false, true),
-                        createGridPreviewDrawable(context, cols, rows, true, true));
-            }
-        }
-
-        if (view instanceof TextView) {
-            SettingsAppearance.darkenLabel((TextView) view);
-        }
-        applyChildAppearance(context, resources, view, true);
-        if (view instanceof OriginalSearchBarCompat) {
-            ((OriginalSearchBarCompat) view).setDarkMode(true);
-        } else if (view instanceof smartisanos.widget.SwitchEx) {
-            ((smartisanos.widget.SwitchEx) view).setSettingsDarkMode(true);
-        } else if (view instanceof com.smartisanos.home.settings.SponsorNoteTextView) {
-            ((com.smartisanos.home.settings.SponsorNoteTextView) view).setSettingsDarkMode(true);
-        }
-        view.invalidate();
-    }
-
-    private static void updateAttachedAppearance(Context context, Resources resources, View child) {
-        updateAttachedAppearance(context, resources, null, child);
-    }
-
-    private static void updateAttachedAppearance(Context context, Resources resources, View parent, View child) {
-        if (child == null) return;
-        Object mode = parent == null ? null : parent.getTag(ICON_LIST_APPEARANCE);
-        boolean dark = mode instanceof Boolean ? (Boolean) mode : isSettingsDarkMode(context);
-        if (dark) applyDarkThemeRecursive(context, resources, child, false);
-        else restoreLightTheme(context, resources, child);
-    }
-
-    private static void updateIconListAppearance(ListView list, Resources resources, boolean dark) {
-        if (!(list.getTag() instanceof EditText) || Boolean.valueOf(dark).equals(list.getTag(ICON_LIST_APPEARANCE))) {
-            return;
-        }
-        list.setTag(ICON_LIST_APPEARANCE, dark);
-        // AbsListView can reattach active rows while applying its new divider.
-        list.post(new Runnable() {
-            @Override public void run() {
-                if (!list.isAttachedToWindow()
-                        || !Boolean.valueOf(dark).equals(list.getTag(ICON_LIST_APPEARANCE))) return;
-                for (int i = 0; i < list.getChildCount(); i++) {
-                    updateAttachedAppearance(list.getContext(), resources, list, list.getChildAt(i));
-                }
-            }
-        });
-    }
-
-    private static void applyChildAppearance(
-            Context context, Resources resources, View view, boolean dark) {
-        if (!(view instanceof ViewGroup)) return;
-        ViewGroup group = (ViewGroup) view;
-        for (int i = 0; i < group.getChildCount(); i++) {
-            View child = group.getChildAt(i);
-            if (dark) applyDarkThemeRecursive(context, resources, child, false);
-            else restoreLightTheme(context, resources, child);
-        }
-    }
-
-    private static void restoreLightTheme(Context context, Resources resources, View view) {
-        if (view instanceof ListView) updateIconListAppearance((ListView) view, resources, false);
-        SettingsAppearance.restore(view);
-        applySettingsCard(view, false);
-        SettingsAppearance.applyBound(view, false);
-        applyChildAppearance(context, resources, view, false);
-        if (view instanceof com.smartisanos.launcher.quicksearch.ui.OriginalSearchBarCompat) {
-            ((com.smartisanos.launcher.quicksearch.ui.OriginalSearchBarCompat) view).setDarkMode(false);
-        } else if (view instanceof smartisanos.widget.SwitchEx) {
-            ((smartisanos.widget.SwitchEx) view).setSettingsDarkMode(false);
-        } else if (view instanceof com.smartisanos.home.settings.SponsorNoteTextView) {
-            ((com.smartisanos.home.settings.SponsorNoteTextView) view).setSettingsDarkMode(false);
-        }
-        view.invalidate();
-    }
-
-    private static boolean applySettingsCard(View view, boolean dark) {
-        if (view instanceof OriginalSearchBarCompat
-                && ((OriginalSearchBarCompat) view).usesSettingsPresentation()) {
-            SettingsAppearance.setCard(view, SettingsAppearance.Card.SINGLE, dark);
-            return true;
-        }
-        if (view instanceof com.smartisanos.home.settings.SettingItemTextVertical) {
-            com.smartisanos.home.settings.SettingItemTextVertical row =
-                    (com.smartisanos.home.settings.SettingItemTextVertical) view;
-            row.alignSettingsIcon();
-        }
-        return SettingsAppearance.applyCard(view, dark);
-    }
-
-    private static boolean isLightCardDrawable(Drawable d) {
-        if (d == null) return false;
-        if (d instanceof android.graphics.drawable.StateListDrawable) {
-            d = d.getCurrent();
-        }
-        if (d instanceof android.graphics.drawable.GradientDrawable && Build.VERSION.SDK_INT >= 24) {
-            try {
-                android.graphics.drawable.GradientDrawable gd =
-                        (android.graphics.drawable.GradientDrawable) d;
-                android.content.res.ColorStateList csl = gd.getColor();
-                if (csl != null) {
-                    int c = csl.getDefaultColor();
-                    return Color.alpha(c) > 200 && isLightNeutralColor(c);
-                }
-                int[] colors = gd.getColors();
-                if (colors != null && colors.length > 0) {
-                    int c = colors[0];
-                    return Color.alpha(c) > 200 && isLightNeutralColor(c);
-                }
-            } catch (Throwable ignored) {
-            }
-        }
-        if (d instanceof android.graphics.drawable.NinePatchDrawable) {
-            return true;
-        }
-        return false;
-    }
-
-    private static void applyGridPreviewIcons(Context context, View view, boolean dark) {
-        if (context == null || view == null) return;
-        if (view instanceof com.smartisanos.home.settings.PreviewSettingItemView) {
-            com.smartisanos.home.settings.PreviewSettingItemView pv =
-                    (com.smartisanos.home.settings.PreviewSettingItemView) view;
-            CharSequence titleText = pv.getTitleText();
-            String label = titleText != null ? titleText.toString() : "";
-            boolean isTwenty = label.contains("20") || label.contains("二十");
-            boolean isTwelve = label.contains("12") || label.contains("十二");
-            if (isTwenty || isTwelve) {
-                int cols = isTwenty ? 4 : 3;
-                int rows = isTwenty ? 5 : 4;
-                pv.setGridPreviewDrawables(
-                        createGridPreviewDrawable(context, cols, rows, false, dark),
-                        createGridPreviewDrawable(context, cols, rows, true, dark));
-            }
-            return;
-        }
-        if (view instanceof ViewGroup) {
-            ViewGroup vg = (ViewGroup) view;
-            for (int i = 0; i < vg.getChildCount(); i++) {
-                applyGridPreviewIcons(context, vg.getChildAt(i), dark);
-            }
-        }
-    }
-
-    private static Drawable createGridPreviewDrawable(
-            Context context, int cols, int rows, boolean focused, boolean dark) {
-        int w = dp(context, 92);
-        int h = dp(context, 142);
-        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bmp);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        float density = context.getResources().getDisplayMetrics().density;
-
-        android.graphics.RectF body = new android.graphics.RectF(1f, 1f, w - 1f, h - 1f);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(dark
-                ? (focused ? 0xff2c2e38 : 0xff26262e)
-                : (focused ? 0xfff5f7fc : 0xfff2f2f5));
-        canvas.drawRoundRect(body, 6f * density, 6f * density, paint);
-
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(Math.max(1f, 1f * density));
-        paint.setColor(dark
-                ? (focused ? 0xff5a6d99 : 0xff3d3d48)
-                : (focused ? 0xff7595dc : 0xffd2d2da));
-        canvas.drawRoundRect(body, 6f * density, 6f * density, paint);
-
-        float padX = 6f * density;
-        float padTop = 7f * density;
-        float dockH = 22f * density;
-        float gap = (cols == 4 ? 3f : 4f) * density;
-        float gridW = w - padX * 2f;
-        float gridH = h - padTop - dockH - 6f * density;
-        float cellW = (gridW - gap * (cols - 1)) / cols;
-        float cellH = (gridH - gap * (rows - 1)) / rows;
-        float tileR = 2.5f * density;
-
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(dark
-                ? (focused ? 0xff45485a : 0xff3a3a45)
-                : (focused ? 0xffcfd6e6 : 0xffdcdce2));
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                float left = padX + c * (cellW + gap);
-                float top = padTop + r * (cellH + gap);
-                canvas.drawRoundRect(new android.graphics.RectF(left, top, left + cellW, top + cellH),
-                        tileR, tileR, paint);
-            }
-        }
-
-        float dockTop = h - dockH;
-        paint.setColor(dark ? 0xff34343f : 0xffe2e2e8);
-        canvas.drawLine(padX, dockTop - 2f * density, w - padX, dockTop - 2f * density, paint);
-
-        float dockTile = Math.min(cellW * 0.85f, dockH - 8f * density);
-        float dockY = dockTop + (dockH - dockTile) * 0.5f - 1f * density;
-        paint.setColor(dark
-                ? (focused ? 0xff5c6278 : 0xff4a4a56)
-                : (focused ? 0xffbbc5dc : 0xffcfcfd7));
-        for (int c = 0; c < cols; c++) {
-            float colCenterX = padX + c * (cellW + gap) + cellW * 0.5f;
-            float left = colCenterX - dockTile * 0.5f;
-            canvas.drawRoundRect(new android.graphics.RectF(left, dockY, left + dockTile, dockY + dockTile),
-                    tileR, tileR, paint);
-        }
-        return new BitmapDrawable(context.getResources(), bmp);
-    }
-
-    private static Drawable createDarkAboutLogoDrawable(Context context, Drawable source) {
-        if (context == null || source == null) return source;
-        try {
-            int w = source.getIntrinsicWidth();
-            int h = source.getIntrinsicHeight();
-            if (w <= 0 || h <= 0) return source;
-            Bitmap src = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            Canvas c = new Canvas(src);
-            source.setBounds(0, 0, w, h);
-            source.draw(c);
-            int[] pixels = new int[w * h];
-            src.getPixels(pixels, 0, w, 0, 0, w, h);
-            for (int i = 0; i < pixels.length; i++) {
-                int p = pixels[i];
-                int a = (p >>> 24) & 0xff;
-                if (a == 0) continue;
-                int r = (p >>> 16) & 0xff;
-                int g = (p >>> 8) & 0xff;
-                int b = p & 0xff;
-                int max = Math.max(r, Math.max(g, b));
-                int min = Math.min(r, Math.min(g, b));
-                int sat = max - min;
-                if (sat <= 26 && min >= 232) {
-                    pixels[i] = 0x00000000;
-                } else if (sat <= 26 && min >= 185) {
-                    int newA = (int) (a * ((232 - min) / 47f));
-                    pixels[i] = (Math.max(0, Math.min(255, newA)) << 24) | (0x00a8a8b2);
-                } else if (sat <= 26 && min < 185) {
-                    int lum = (r * 299 + g * 587 + b * 114) / 1000;
-                    int lift = Math.min(210, 255 - lum + 55);
-                    pixels[i] = (a << 24) | (lift << 16) | (lift << 8) | Math.min(220, lift + 6);
-                }
-            }
-            Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            out.setPixels(pixels, 0, w, 0, 0, w, h);
-            src.recycle();
-            return new BitmapDrawable(context.getResources(), out);
-        } catch (Throwable ignored) {
-            return source;
-        }
-    }
-
     private static boolean sImmediateSettingsNavigation;
-    private static final int ICON_LIST_APPEARANCE = 0x7e010103;
 
     private enum AppearanceSurface { PAGE, DIALOG, POPUP }
 
@@ -6396,10 +5010,9 @@ public final class MaintainedLauncherSettingsHost {
                     root.setBackground(new android.graphics.drawable.ColorDrawable(0xff141416));
                     root.setPadding(left, top, right, bottom);
                 }
-                applyDarkThemeRecursive(context, resources, root, true);
+                SettingsAppearance.applyDarkThemeRecursive(context, resources, root, true);
             } else {
-                restoreLightTheme(context, resources, root);
-                if (surface == AppearanceSurface.PAGE) applyGridPreviewIcons(context, root, false);
+                SettingsAppearance.restoreLightTheme(context, resources, root);
             }
             root.invalidate();
         }
@@ -6412,38 +5025,12 @@ public final class MaintainedLauncherSettingsHost {
         OpenAppearance appearance = OPEN_APPEARANCES.get(root);
         if (appearance == null) {
             if (surface == AppearanceSurface.PAGE && resources != null) {
-                bindSettingsBackArrow(resources, root, "btn_back");
-                bindSettingsBackArrow(resources, root, "feedback_btn_back");
+                SettingsAppearance.bindPageChrome(resources, root);
             }
             appearance = new OpenAppearance(activity, resources, surface);
             OPEN_APPEARANCES.put(root, appearance);
         }
         appearance.apply(root, isSettingsDarkMode(activity == null ? root.getContext() : activity));
-    }
-
-    private static void bindSettingsBackArrow(Resources resources, View root, String idName) {
-        View candidate = find(resources, root, idName);
-        if (!(candidate instanceof TextView)) return;
-        TextView button = (TextView) candidate;
-        Drawable arrow = SettingsAppearance.resource(resources, drawable(resources, "settings_back_arrow"));
-        if (arrow == null) return;
-        button.setContentDescription(button.getText());
-        button.setText(null);
-        button.setPadding(0, 0, 0, 0);
-        ViewGroup.LayoutParams params = button.getLayoutParams();
-        params.width = arrow.getIntrinsicWidth();
-        if (params.height == ViewGroup.LayoutParams.WRAP_CONTENT) params.height = arrow.getIntrinsicHeight();
-        button.setLayoutParams(params);
-        button.setBackground(arrow.mutate());
-        SettingsAppearance.bind(button, new SettingsAppearance.Palette() {
-            @Override
-            public void apply(View view, boolean dark) {
-                int[][] states = {{-android.R.attr.state_enabled}, {android.R.attr.state_pressed}, {}};
-                int[] colors = dark ? new int[]{0xff71717b, 0xff9a9aa4, 0xffe3e3e9}
-                        : new int[]{0xffb0b0b0, 0xff373737, 0xff666666};
-                view.getBackground().setTintList(new android.content.res.ColorStateList(states, colors));
-            }
-        }, isSettingsDarkMode(root.getContext()));
     }
 
     static void refreshSettingsAppearance(int nightMode) {
@@ -6464,19 +5051,12 @@ public final class MaintainedLauncherSettingsHost {
         refreshSettingsAppearance(configuration.uiMode & Configuration.UI_MODE_NIGHT_MASK);
     }
 
-    private static boolean isLightNeutralColor(int color) {
-        int r = Color.red(color), g = Color.green(color), b = Color.blue(color);
-        int max = Math.max(r, Math.max(g, b));
-        int min = Math.min(r, Math.min(g, b));
-        return min >= 210 && (max - min) <= 24;
-    }
-
     static void setSettingsContentView(Activity activity, Context animContext,
                                                Resources resources, View root, boolean forward) {
         setSettingsContentView(activity, animContext, resources, root, forward, true);
     }
 
-    private static void setSettingsContentView(Activity activity, Context animContext,
+    static void setSettingsContentView(Activity activity, Context animContext,
                                                 Resources resources, final View root,
                                                 boolean forward, boolean animate) {
         if (LauncherSettingsOverlayHost.isLauncherActivity(activity)
@@ -6601,11 +5181,11 @@ public final class MaintainedLauncherSettingsHost {
         root.postOnAnimation(startTransition);
     }
 
-    private static GridView asGrid(View view) {
+    static GridView asGrid(View view) {
         return view instanceof GridView ? (GridView) view : null;
     }
 
-    private static ListView asList(View view) {
+    static ListView asList(View view) {
         return view instanceof ListView ? (ListView) view : null;
     }
 
@@ -6666,7 +5246,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void hideInputMethod(Activity activity, View focusView) {
+    static void hideInputMethod(Activity activity, View focusView) {
         try {
             Window window = activity.getWindow();
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
@@ -6685,7 +5265,7 @@ public final class MaintainedLauncherSettingsHost {
         return id == 0 ? fallback : resources.getString(id);
     }
 
-    private static String getString(Context context, String name, String fallback) {
+    static String getString(Context context, String name, String fallback) {
         Resources resources = context instanceof Activity
                 ? getMaintainedResources((Activity) context) : null;
         if (resources == null) {
@@ -6697,7 +5277,7 @@ public final class MaintainedLauncherSettingsHost {
         return resources == null ? fallback : getString(resources, name, fallback);
     }
 
-    private static String getFormattedString(Resources resources, String name,
+    static String getFormattedString(Resources resources, String name,
             String fallback, Object... args) {
         int id = resources.getIdentifier(name, "string", SETTINGS_PKG);
         return id == 0
@@ -6705,7 +5285,7 @@ public final class MaintainedLauncherSettingsHost {
                 : resources.getString(id, args);
     }
 
-    private static String themeDisplayName(Resources resources, ThemeEntry entry) {
+    static String themeDisplayName(Resources resources, ThemeEntry entry) {
         if (entry == null) {
             return "";
         }
@@ -6720,7 +5300,7 @@ public final class MaintainedLauncherSettingsHost {
         return IconPreviewRepository.drawableResourceId(resources, name, SETTINGS_PKG);
     }
 
-    private static void pickWallpaper(Activity activity) {
+    static void pickWallpaper(Activity activity) {
         if (isSettingsClickGuardActive("pick_wallpaper")) {
             return;
         }
@@ -6732,20 +5312,27 @@ public final class MaintainedLauncherSettingsHost {
         try {
             activity.startActivityForResult(intent, 10);
         } catch (Throwable t) {
-            Toast.makeText(activity, "当前没有可用的图片选择器", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "当前没有可用的图片选择器", Toast.LENGTH_SHORT);
         }
     }
 
-    private static void bindGrid(final Activity activity, Resources resources, View root) {
+    static void bindGrid(final Activity activity, final Resources resources, View root) {
         final PreviewSettingItemView grid12 = asPreview(find(resources, root, "smartisan_launcher_9_grids"));
         final PreviewSettingItemView grid20 = asPreview(find(resources, root, "smartisan_launcher_16_grids"));
         if (grid12 == null || grid20 == null) {
             return;
         }
+        int gridCheckId = drawable(resources, "zz_pro3_option_selected");
+        int grid12Icon = drawable(resources, "zz_pro3_launcher_grid_12");
+        int grid20Icon = drawable(resources, "zz_pro3_launcher_grid_20");
+        if (gridCheckId != 0) {
+            grid12.configurePro3Option(36, 63, gridCheckId, 11f);
+            grid20.configurePro3Option(36, 63, gridCheckId, 11f);
+            if (grid12Icon != 0) grid12.setPreviewResource(grid12Icon);
+            if (grid20Icon != 0) grid20.setPreviewResource(grid20Icon);
+        }
         grid12.setTitleText(getString(resources, "grid_12_title", "十二宫格"));
         grid20.setTitleText(getString(resources, "grid_20_title", "二十宫格"));
-        grid12.setPreviewResource(drawable(resources, "grids_9_preview_normal"));
-        grid20.setPreviewResource(drawable(resources, "grids_16_preview_normal"));
         updateGridChecks(activity, grid12, grid20);
         grid12.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -6757,58 +5344,263 @@ public final class MaintainedLauncherSettingsHost {
                 confirmLauncherMode(activity, 20);
             }
         });
+
+        final PreviewSettingItemView themeClassic =
+                asPreview(find(resources, root, "smartisan_launcher_theme_classic"));
+        final PreviewSettingItemView themeTransparent =
+                asPreview(find(resources, root, "smartisan_launcher_theme_transparent"));
+        final boolean transparent = isTransparentThemeEnabled(activity);
+        if (themeClassic != null && themeTransparent != null) {
+            int themeCheckId = drawable(resources, "zz_pro3_lock_style_active");
+            int transIconId = drawable(resources, "zz_pro3_transparent_theme");
+            themeClassic.configurePro3Option(48, 48, themeCheckId, 11f);
+            themeTransparent.configurePro3Option(48, 48, themeCheckId, 11f);
+            themeClassic.setTitleText(getString(resources, "material_theme", "材质主题"));
+            themeTransparent.setTitleText(getString(resources, "transparent_theme_title", "透明主题"));
+            if (transIconId != 0) themeTransparent.setPreviewResource(transIconId);
+            themeClassic.setCheckedState(!transparent);
+            themeTransparent.setCheckedState(transparent);
+            themeClassic.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    if (isTransparentThemeEnabled(activity)) {
+                        confirmTransparentThemeMode(activity, false);
+                    }
+                }
+            });
+            themeTransparent.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    if (!isTransparentThemeEnabled(activity)) {
+                        confirmTransparentThemeMode(activity, true);
+                    }
+                }
+            });
+            loadSingleBlockThemeDot(activity, themeClassic);
+        }
+
+        View frameView = find(resources, root, "id_launcher_mode_frame");
+        if (frameView instanceof ImageView) {
+            loadSingleBlockPhoneFrame(resources, (ImageView) frameView);
+        }
+
+        View previewView = find(resources, root, "id_launcher_mode_preview");
+        if (previewView instanceof ImageView) {
+            loadSingleBlockPhonePreview(activity, resources, (ImageView) previewView,
+                    readLauncherMode(activity), transparent);
+        }
+    }
+
+    private static void loadSingleBlockPhoneFrame(Resources resources, ImageView target) {
+        int resId = drawable(resources, "zz_pro3_preview_phone");
+        if (resId == 0) {
+            return;
+        }
+        float density = resources.getDisplayMetrics().density;
+        int targetW = Math.max(240, Math.round(94f * density));
+        int targetH = Math.max(540, Math.round(211f * density));
+        String cacheKey = "single_block_frame:" + targetW + "x" + targetH;
+        Bitmap cached;
+        synchronized (sSingleBlockPreviewCache) {
+            cached = sSingleBlockPreviewCache.get(cacheKey);
+        }
+        if (cached != null && !cached.isRecycled()) {
+            target.setImageBitmap(cached);
+            return;
+        }
+        Bitmap decoded = decodeSampledResourceBitmap(resources, resId, targetW, targetH);
+        if (decoded != null) {
+            synchronized (sSingleBlockPreviewCache) {
+                sSingleBlockPreviewCache.put(cacheKey, decoded);
+            }
+            target.setImageBitmap(decoded);
+        } else {
+            target.setImageResource(resId);
+        }
+    }
+
+    private static Bitmap decodeSampledResourceBitmap(
+            Resources resources, int resId, int targetW, int targetH) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            bounds.inScaled = false;
+            BitmapFactory.decodeResource(resources, resId, bounds);
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inScaled = false;
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            options.inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, targetW, targetH);
+            return BitmapFactory.decodeResource(resources, resId, options);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static String resolveMaterialThemeIdForPreview(Context context) {
+        String id = currentTheme(context);
+        if (id == null || id.length() == 0 || "smartisan_theme_trans".equals(id)) {
+            id = readTransparentPreviousTheme(context);
+        }
+        if (id == null || id.length() == 0 || "smartisan_theme_trans".equals(id)) {
+            id = "smartisan_theme_blue";
+        }
+        return id;
+    }
+
+    private static void loadSingleBlockThemeDot(final Activity activity, final PreviewSettingItemView target) {
+        final String themeId = resolveMaterialThemeIdForPreview(activity);
+        final String cacheKey = "single_block_dot:" + themeId;
+        Bitmap cached;
+        synchronized (sSingleBlockPreviewCache) {
+            cached = sSingleBlockPreviewCache.get(cacheKey);
+        }
+        if (cached != null && !cached.isRecycled()) {
+            target.setPreviewBitmap(cached);
+            return;
+        }
+        final Object token = new Object();
+        target.setTag(token);
+        final Context app = activity.getApplicationContext();
+        final WeakReference<Activity> owner = new WeakReference<Activity>(activity);
+        final WeakReference<PreviewSettingItemView> viewRef = new WeakReference<PreviewSettingItemView>(target);
+        THEME_PREVIEW_FETCH_EXECUTOR.execute(new Runnable() {
+            @Override public void run() {
+                Bitmap bmp = assetBitmap(app, "theme_preview/" + themeId + "/dot.png");
+                if (bmp == null) {
+                    bmp = assetBitmap(app, "theme_preview/smartisan_theme_blue/dot.png");
+                }
+                if (bmp == null) {
+                    bmp = assetBitmap(app, "theme_preview/smartisan_theme_black/dot.png");
+                }
+                if (bmp != null) {
+                    synchronized (sSingleBlockPreviewCache) {
+                        sSingleBlockPreviewCache.put(cacheKey, bmp);
+                    }
+                }
+                final Bitmap result = bmp;
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    @Override public void run() {
+                        Activity act = owner.get();
+                        PreviewSettingItemView v = viewRef.get();
+                        if (act != null && !act.isDestroyed() && !act.isFinishing()
+                                && v != null && v.getTag() == token && result != null) {
+                            v.setPreviewBitmap(result);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private static void loadSingleBlockPhonePreview(final Activity activity, final Resources resources,
+            final ImageView target, final int mode, final boolean transparent) {
+        final int grid = mode == 20 ? 20 : 12;
+        float density = resources.getDisplayMetrics().density;
+        final int targetW = Math.max(220, Math.round(82.5f * density));
+        final int targetH = Math.max(480, Math.round(178.5f * density));
+        if (transparent) {
+            int resId = drawable(resources, grid == 20
+                    ? "zz_pro3_transparent_launcher_20" : "zz_pro3_transparent_launcher_12");
+            if (resId != 0) {
+                target.setTag(null);
+                String transKey = "single_block_trans:" + grid + ":" + targetW + "x" + targetH;
+                Bitmap cachedTrans;
+                synchronized (sSingleBlockPreviewCache) {
+                    cachedTrans = sSingleBlockPreviewCache.get(transKey);
+                }
+                if (cachedTrans != null && !cachedTrans.isRecycled()) {
+                    target.setImageBitmap(cachedTrans);
+                    return;
+                }
+                Bitmap decoded = decodeSampledResourceBitmap(resources, resId, targetW, targetH);
+                if (decoded != null) {
+                    synchronized (sSingleBlockPreviewCache) {
+                        sSingleBlockPreviewCache.put(transKey, decoded);
+                    }
+                    target.setImageBitmap(decoded);
+                } else {
+                    target.setImageResource(resId);
+                }
+                return;
+            }
+        }
+        final String themeId = resolveMaterialThemeIdForPreview(activity);
+        final String cacheKey = "single_block_screen:" + themeId + ":" + grid + ":" + targetW + "x" + targetH;
+        Bitmap cached;
+        synchronized (sSingleBlockPreviewCache) {
+            cached = sSingleBlockPreviewCache.get(cacheKey);
+        }
+        if (cached != null && !cached.isRecycled()) {
+            target.setTag(null);
+            target.setImageBitmap(cached);
+            return;
+        }
+        final Object token = new Object();
+        target.setTag(token);
+        final Context app = activity.getApplicationContext();
+        final WeakReference<Activity> owner = new WeakReference<Activity>(activity);
+        final WeakReference<ImageView> viewRef = new WeakReference<ImageView>(target);
+        THEME_PREVIEW_FETCH_EXECUTOR.execute(new Runnable() {
+            @Override public void run() {
+                String[] paths = new String[]{
+                        "theme_preview/" + themeId + "/" + grid + "/delta_L.jpg",
+                        "theme_preview/" + themeId + "/" + grid + "/trident_L.jpg",
+                        "theme_preview/smartisan_theme_blue/" + grid + "/delta_L.jpg",
+                        "theme_preview/smartisan_theme_black/" + grid + "/delta_L.jpg"
+                };
+                Bitmap bmp = null;
+                for (int i = 0; i < paths.length && bmp == null; i++) {
+                    bmp = decodeSampledAssetBitmap(app, paths[i], targetW, targetH);
+                }
+                if (bmp != null) {
+                    synchronized (sSingleBlockPreviewCache) {
+                        sSingleBlockPreviewCache.put(cacheKey, bmp);
+                    }
+                }
+                final Bitmap result = bmp;
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    @Override public void run() {
+                        Activity act = owner.get();
+                        ImageView v = viewRef.get();
+                        if (act != null && !act.isDestroyed() && !act.isFinishing()
+                                && v != null && v.getTag() == token && result != null) {
+                            v.setImageBitmap(result);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private static Bitmap decodeSampledAssetBitmap(Context context, String name, int targetW, int targetH) {
+        InputStream in = null;
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            in = context.getAssets().open(name);
+            BitmapFactory.decodeStream(in, null, bounds);
+            try {
+                in.close();
+            } catch (Throwable ignored) {
+            }
+            in = null;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, targetW, targetH);
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            in = context.getAssets().open(name);
+            return BitmapFactory.decodeStream(in, null, options);
+        } catch (Throwable ignored) {
+            return null;
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
     }
 
     private static PreviewSettingItemView asPreview(View view) {
         return view instanceof PreviewSettingItemView ? (PreviewSettingItemView) view : null;
-    }
-
-    private static Bitmap gridPreviewBitmap(boolean twenty) {
-        int width = 222;
-        int height = 368;
-        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-        int cols = twenty ? 4 : 3;
-        int rows = twenty ? 5 : 4;
-        int top = 26;
-        int bottomBar = 54;
-        int gap = 7;
-        int side = 14;
-        int cell = Math.min((width - side * 2 - gap * (cols - 1)) / cols,
-                (height - top - bottomBar - gap * (rows - 1) - 4) / rows);
-        int gridW = cell * cols + gap * (cols - 1);
-        int gridH = cell * rows + gap * (rows - 1);
-        int left = (width - gridW) / 2;
-        paint.setColor(0xffd3d5d8);
-        canvas.drawRect(left, top - 13, left + gridW, top, paint);
-        paint.setColor(0xfff6f6f6);
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                int x = left + c * (cell + gap);
-                int y = top + r * (cell + gap);
-                canvas.drawRect(x, y, x + cell, y + cell, paint);
-                paint.setColor(0xffd4d6d9);
-                float dot = Math.max(12, cell * 0.32f);
-                float cx = x + cell * 0.5f;
-                float cy = y + cell * 0.5f;
-                canvas.drawRoundRect(cx - dot / 2, cy - dot / 2, cx + dot / 2, cy + dot / 2, 4f, 4f, paint);
-                paint.setColor(0xfff6f6f6);
-            }
-        }
-        int dockTop = top + gridH + gap;
-        paint.setColor(0xffd0d2d5);
-        canvas.drawRect(left, dockTop, left + gridW, dockTop + bottomBar, paint);
-        paint.setColor(0xffffffff);
-        int dockCols = cols;
-        int dockGap = Math.max(7, gap + 3);
-        int dockCell = Math.max(24, (gridW - dockGap * (dockCols + 1)) / dockCols);
-        for (int i = 0; i < dockCols; i++) {
-            int x = left + dockGap + i * (dockCell + dockGap);
-            int y = dockTop + (bottomBar - dockCell) / 2;
-            canvas.drawRect(x, y, x + dockCell, y + dockCell, paint);
-        }
-        return bitmap;
     }
 
     private static void updateGridChecks(Context context, PreviewSettingItemView grid12, PreviewSettingItemView grid20) {
@@ -6817,64 +5609,12 @@ public final class MaintainedLauncherSettingsHost {
         grid20.setCheckedState(mode == 20);
     }
 
-    private static void bindSwitch(final Context context, Resources resources, View root, String idName, final String key, boolean def) {
-        View view = find(resources, root, idName);
-        if (!(view instanceof SettingItemSwitch)) {
-            return;
-        }
-        final SettingItemSwitch item = (SettingItemSwitch) view;
-        item.setChecked(readSystemBool(context, key, def));
-        bindSwitchControlOnly(item, new View.OnClickListener() {
-            public void onClick(View v) {
-                toggleBoundSwitch(context, item, key);
-            }
-        });
+    static void bindSwitch(final Context context, Resources resources, View root, String idName, final String key, boolean def) {
+        SettingsSwitchBindings.bindSwitch(context, resources, root, idName, key, def);
     }
 
-    static void bindSwitchControlOnly(final SettingItemSwitch item,
-                                              final View.OnClickListener listener) {
-        item.setLabelNavigationEnabled(false);
-        item.setOnClickListener(null);
-        item.setClickable(false);
-        if (item.getSwitch() == null) {
-            return;
-        }
-        item.getSwitch().setClickable(true);
-        item.getSwitch().setOnClickListener(null);
-        item.getSwitch().setOnTouchListener(new View.OnTouchListener() {
-            public boolean onTouch(View v, MotionEvent event) {
-                if (event.getAction() == MotionEvent.ACTION_UP && listener != null) {
-                    listener.onClick(v);
-                }
-                return true;
-            }
-        });
-    }
-
-    private static void bindQuickDesktopEnabledSwitch(final Activity activity,
-            Resources resources, View root) {
-        View view = find(resources, root, "item_id_quick_desktop_enabled");
-        if (!(view instanceof SettingItemSwitch)) {
-            return;
-        }
-        final SettingItemSwitch item = (SettingItemSwitch) view;
-        item.setChecked(QuickDesktopController.isEnabled(activity));
-        bindSwitchControlOnly(item, new View.OnClickListener() {
-            public void onClick(View v) {
-                boolean enabled = !QuickDesktopController.isEnabled(activity);
-                item.setCheckedAnimated(enabled);
-                QuickDesktopController.setEnabled(activity, enabled);
-            }
-        });
-        item.setClickable(true);
-        item.setLabelNavigationEnabled(true);
-        item.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (QuickDesktopController.isEnabled(activity)) {
-                    showQuickDesktopSettingsPage(activity);
-                }
-            }
-        });
+    static void bindSwitchControlOnly(SettingItemSwitch item, View.OnClickListener listener) {
+        SettingsSwitchBindings.bindSwitchControlOnly(item, listener);
     }
 
     static void bindQuickDesktopCardSwitch(final Activity activity,
@@ -6894,33 +5634,50 @@ public final class MaintainedLauncherSettingsHost {
         });
     }
 
-    private static void bindTransparentThemeSwitch(final Activity activity, Resources resources, View root) {
-        View view = find(resources, root, "item_id_transparent_theme");
-        if (!(view instanceof SettingItemSwitch)) {
+    private static void confirmTransparentThemeMode(final Activity activity, final boolean transparent) {
+        if (activity == null || activity.isFinishing()) {
             return;
         }
-        final SettingItemSwitch item = (SettingItemSwitch) view;
-        item.setChecked(isTransparentThemeEnabled(activity));
-        View.OnClickListener listener = new View.OnClickListener() {
-            public void onClick(View v) {
-                toggleTransparentTheme(activity, item);
-            }
-        };
-        bindSwitchControlOnly(item, listener);
+        if (isTransparentThemeEnabled(activity) == transparent) {
+            return;
+        }
+        if (transparent && !packageInstalled(activity, "com.smartisanos.launcher.theme.trans")) {
+            SmartisanToast.show(activity, "透明主题包未安装", Toast.LENGTH_SHORT);
+            return;
+        }
+        Resources resources = getMaintainedResources(activity);
+        String title = transparent
+                ? getString(resources, "theme_switch_to_transparent_title", "切换为透明主题")
+                : getString(resources, "theme_switch_to_material_title", "切换为材质主题");
+        String message = transparent
+                ? getString(resources, "theme_switch_to_transparent_message",
+                        "透明主题将使用桌面壁纸作为背景，并仅保留默认翻页动画。更改此项设置需要重新载入桌面。")
+                : getString(resources, "theme_switch_to_material_message",
+                        "切换回材质主题将恢复此前使用的桌面主题。更改此项设置需要重新载入桌面。");
+        showConfirmDialog(activity,
+                title,
+                message,
+                getString(resources, "cancel", "取消"),
+                getString(resources, "grid_switch_action", "切换"),
+                new View.OnClickListener() {
+                    public void onClick(View v) {
+                        applyTransparentThemeSetting(activity, transparent, true);
+                    }
+                });
     }
 
-    private static void toggleTransparentTheme(Activity activity, SettingItemSwitch item) {
+    static void toggleTransparentTheme(Activity activity, SettingItemSwitch item) {
         boolean next = !readTransparentModeSetting(activity);
         if (next && !packageInstalled(activity, "com.smartisanos.launcher.theme.trans")) {
             item.setChecked(false);
-            Toast.makeText(activity, "透明主题包未安装", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "透明主题包未安装", Toast.LENGTH_SHORT);
             return;
         }
         item.setCheckedAnimated(next);
         applyTransparentThemeSetting(activity, next, true);
     }
 
-    private static boolean isTransparentThemeEnabled(Context context) {
+    static boolean isTransparentThemeEnabled(Context context) {
         return readTransparentModeSetting(context);
     }
 
@@ -6932,7 +5689,7 @@ public final class MaintainedLauncherSettingsHost {
         String targetTheme;
         if (transparent) {
             if (!packageInstalled(activity, "com.smartisanos.launcher.theme.trans")) {
-                Toast.makeText(activity, "透明主题包未安装", Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(activity, "透明主题包未安装", Toast.LENGTH_SHORT);
                 return;
             }
             ensureTransparentThemeRegistered(activity);
@@ -6940,7 +5697,7 @@ public final class MaintainedLauncherSettingsHost {
             String current = currentTheme(activity);
             if (!"smartisan_theme_trans".equals(current)) {
                 if (!saveTransparentPreviousTheme(activity, current)) {
-                    Toast.makeText(activity, "原主题保存失败", Toast.LENGTH_SHORT).show();
+                    SmartisanToast.show(activity, "原主题保存失败", Toast.LENGTH_SHORT);
                     return;
                 }
             }
@@ -6959,7 +5716,7 @@ public final class MaintainedLauncherSettingsHost {
             }
         }
         if (!writeTransparentModeSetting(activity, transparent)) {
-            Toast.makeText(activity, "透明主题设置保存失败", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "透明主题设置保存失败", Toast.LENGTH_SHORT);
             return;
         }
         if (!transparent) {
@@ -6968,11 +5725,11 @@ public final class MaintainedLauncherSettingsHost {
         if (transparent) {
             ensureTransparentThemeRegistered(activity);
         }
-        Toast.makeText(activity, transparent ? "正在应用透明主题" : "正在恢复桌面主题", Toast.LENGTH_SHORT).show();
+        SmartisanToast.showCrossApp(activity, transparent ? "正在应用透明主题" : "正在恢复桌面主题", Toast.LENGTH_SHORT);
         if (animate) {
             if (!com.smartisanos.launcher.reload.LauncherColdReloadCoordinator
                     .beginThemeReload(activity, transparent)) {
-                Toast.makeText(activity, "无法启动桌面重载", Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(activity, "无法启动桌面重载", Toast.LENGTH_SHORT);
             }
         } else {
             applyTransparentThemeRuntimeFlags(activity, transparent);
@@ -7129,7 +5886,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void toggleBoundSwitch(Context context, SettingItemSwitch item, String key) {
+    static void toggleBoundSwitch(Context context, SettingItemSwitch item, String key) {
         boolean oldDynamicIconEnabled = LauncherSettingBridge.dynamicWeatherCalendarEnabled(context);
         boolean next = !item.isChecked();
         if (KEY_DYNAMIC_WEATHER_CALENDAR.equals(key)) {
@@ -7137,7 +5894,7 @@ public final class MaintainedLauncherSettingsHost {
                     && !WeatherBridge.hasLocationPermissionForSettings(context)) {
                 if (!(context instanceof Activity)) {
                     Log.w(LOG_TAG, "DYNAMIC_ICON_PERMISSION_REQUEST_UNAVAILABLE no Activity host");
-                    Toast.makeText(context, "无法打开定位授权页面", Toast.LENGTH_SHORT).show();
+                    SmartisanToast.show(context, "无法打开定位授权页面", Toast.LENGTH_SHORT);
                     return;
                 }
                 requestDynamicWeatherLocationPermission((Activity) context, item);
@@ -7206,15 +5963,15 @@ public final class MaintainedLauncherSettingsHost {
                         try {
                             activity.startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
                         } catch (Throwable error) {
-                            Toast.makeText(activity, getString(resources,
+                            SmartisanToast.show(activity, getString(resources,
                                     "search_usage_access_failed", "Unable to open Usage Access settings"),
-                                    Toast.LENGTH_SHORT).show();
+                                    Toast.LENGTH_SHORT);
                         }
                     }
                 });
     }
 
-    private static void bindSearchCommonAppsSwitch(final Activity activity,
+    static void bindSearchCommonAppsSwitch(final Activity activity,
             Resources resources, View root) {
         View view = find(resources, root, "item_id_search_common_apps_enabled");
         if (!(view instanceof SettingItemSwitch)) {
@@ -7274,15 +6031,15 @@ public final class MaintainedLauncherSettingsHost {
                         } catch (Throwable error) {
                             activity.getSharedPreferences("launcher_settings", Context.MODE_PRIVATE)
                                     .edit().remove(PREF_SEARCH_USAGE_ACCESS_PENDING).apply();
-                            Toast.makeText(activity, getString(resources,
+                            SmartisanToast.show(activity, getString(resources,
                                     "search_usage_access_failed", "无法打开使用情况访问设置"),
-                                    Toast.LENGTH_SHORT).show();
+                                    Toast.LENGTH_SHORT);
                         }
                     }
                 });
     }
 
-    private static void migrateSearchGestureSetting(Context context) {
+    static void migrateSearchGestureSetting(Context context) {
         if (context == null || hasBoolSetting(context, KEY_SWIPE_UP_SEARCH_ENABLED)) {
             return;
         }
@@ -7436,7 +6193,7 @@ public final class MaintainedLauncherSettingsHost {
         Log.i(LOG_TAG, "DYNAMIC_ICON_ENABLE_REQUEST old=" + oldEnabled + " new=" + enabled);
         if (!persistDynamicWeatherCalendarSetting(context, enabled)) {
             Log.w(LOG_TAG, "DYNAMIC_ICON_CONFIG_COMMIT_FAILED requested=" + enabled);
-            Toast.makeText(context, "动态天气和日历设置保存失败", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(context, "动态天气和日历设置保存失败", Toast.LENGTH_SHORT);
             return;
         }
         boolean reread = LauncherSettingBridge.dynamicWeatherCalendarEnabled(context);
@@ -7445,20 +6202,20 @@ public final class MaintainedLauncherSettingsHost {
         if (reread != enabled) {
             Log.w(LOG_TAG, "DYNAMIC_ICON_CONFIG_REREAD_MISMATCH requested=" + enabled
                     + " reread=" + reread);
-            Toast.makeText(context, "动态天气和日历设置保存失败", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(context, "动态天气和日历设置保存失败", Toast.LENGTH_SHORT);
             return;
         }
         if (item != null) {
             item.setCheckedAnimated(enabled);
         }
-        Toast.makeText(context, enabled
+        SmartisanToast.showCrossApp(context, enabled
                 ? "已启用动态天气和日历"
                 : "已关闭动态图标，正在恢复普通图标",
-                Toast.LENGTH_SHORT).show();
+                Toast.LENGTH_SHORT);
         Log.i(LOG_TAG, "DYNAMIC_ICON_RELOAD_REQUESTED reason=ACTIVE_ICON_SETTINGS_CHANGE"
                 + " old=" + oldEnabled + " new=" + enabled);
         if (!LauncherColdReloadCoordinator.beginActiveIconReload(context, oldEnabled, enabled)) {
-            Toast.makeText(context, "桌面重新载入未启动，请重试", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(context, "桌面重新载入未启动，请重试", Toast.LENGTH_SHORT);
         }
     }
 
@@ -7534,7 +6291,7 @@ public final class MaintainedLauncherSettingsHost {
         } catch (Throwable error) {
             clearDynamicWeatherLocationPermissionRequest();
             Log.w(LOG_TAG, "DYNAMIC_ICON_PERMISSION_REQUEST_FAILED", error);
-            Toast.makeText(activity, "无法请求定位权限", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "无法请求定位权限", Toast.LENGTH_SHORT);
         }
     }
 
@@ -7592,8 +6349,8 @@ public final class MaintainedLauncherSettingsHost {
                 item.setChecked(false);
             }
             if (activity != null) {
-                Toast.makeText(activity, "未授予定位权限，未启用动态天气和日历",
-                        Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(activity, "未授予定位权限，未启用动态天气和日历",
+                        Toast.LENGTH_SHORT);
             }
             if (activity != null && !activity.shouldShowRequestPermissionRationale(
                     Manifest.permission.ACCESS_COARSE_LOCATION)) {
@@ -7623,13 +6380,13 @@ public final class MaintainedLauncherSettingsHost {
                             intent.setData(Uri.parse("package:" + activity.getPackageName()));
                             activity.startActivity(intent);
                         } catch (Throwable error) {
-                            Toast.makeText(activity, "无法打开应用设置", Toast.LENGTH_SHORT).show();
+                            SmartisanToast.show(activity, "无法打开应用设置", Toast.LENGTH_SHORT);
                         }
                     }
                 });
     }
 
-    private static void writeBoolSetting(Context context, String key, boolean value) {
+    static void writeBoolSetting(Context context, String key, boolean value) {
         int intValue = value ? 1 : 0;
         try {
             Settings.System.putInt(context.getContentResolver(), key, intValue);
@@ -8145,22 +6902,7 @@ public final class MaintainedLauncherSettingsHost {
     }
 
     static void showSettingsPagePasswordEntry(final Activity activity) {
-        if (activity == null) {
-            return;
-        }
-        if (hasLauncherPagePassword(activity)) {
-            showSettingsPagePasswordVerify(activity, new Runnable() {
-                public void run() {
-                    showPrivacyPasswordPage(activity);
-                }
-            });
-        } else {
-            showSettingsPagePasswordSet(activity, false, new Runnable() {
-                public void run() {
-                    showPrivacyPasswordPage(activity);
-                }
-            });
-        }
+        PrivacySettingsPage.showSettingsPagePasswordEntry(activity);
     }
 
     public static boolean launchSearchUriTarget(Activity activity, Uri uri) {
@@ -8253,7 +6995,7 @@ public final class MaintainedLauncherSettingsHost {
                 + entry.componentName.flattenToString();
     }
 
-    private static boolean isProfileAppEnabled(Context context, ProfileAppEntry entry) {
+    static boolean isProfileAppEnabled(Context context, ProfileAppEntry entry) {
         try {
             return !context.getSharedPreferences(PROFILE_APPS_PREFS, Context.MODE_PRIVATE)
                     .getBoolean(profileAppPreferenceKey(entry), true);
@@ -8281,68 +7023,15 @@ public final class MaintainedLauncherSettingsHost {
         return false;
     }
 
-    private static void bindBadgeVisibilitySwitch(final Activity activity, Resources resources, View root) {
-        View view = find(resources, root, "item_id_hide_badge");
-        if (!(view instanceof SettingItemSwitch)) {
-            return;
-        }
-        final SettingItemSwitch item = (SettingItemSwitch) view;
-        sBadgeReminderSwitch = new WeakReference<SettingItemSwitch>(item);
-        item.setTitle(getString(resources, "obsession_hide_badge", "角标提醒"));
-        item.setChecked(!readSystemBool(activity, KEY_BADGE_HIDE, true));
-        bindSwitchControlOnly(item, new View.OnClickListener() {
-            public void onClick(View v) {
-                boolean show = !item.isChecked();
-                if (show) {
-                    Log.i(LOG_TAG, "BADGE_REMINDER_ENABLE_REQUESTED targetSwitch=badge_reminder"
-                            + " oldUiChecked=false newUiChecked=true");
-                }
-                if (show && !com.smartisanos.launcher.badge.BadgeBridge
-                        .hasNotificationAccess(activity)) {
-                    requestBadgeNotificationAccess(activity, BADGE_PENDING_REMINDER, item);
-                    return;
-                }
-                if (show) {
-                    Log.i(LOG_TAG, "BADGE_NOTIFICATION_ACCESS_ALREADY_GRANTED"
-                            + " targetSwitch=badge_reminder notificationAccess=true");
-                }
-                applyBadgeReminderSetting(activity, item, show, show);
-            }
-        });
+    static void bindBadgeVisibilitySwitch(Activity activity, Resources resources, View root) {
+        SettingsSwitchBindings.bindBadgeVisibilitySwitch(activity, resources, root);
     }
 
-    private static void bindBadgeSwipeCleanSwitch(final Activity activity, Resources resources,
-            View root) {
-        View view = find(resources, root, "item_id_badge_swipe_clean");
-        if (!(view instanceof SettingItemSwitch)) {
-            return;
-        }
-        final SettingItemSwitch item = (SettingItemSwitch) view;
-        sBadgeSwipeCleanSwitch = new WeakReference<SettingItemSwitch>(item);
-        item.setChecked(readSystemBool(activity, KEY_BADGE_SWIPE_CLEAN, false));
-        bindSwitchControlOnly(item, new View.OnClickListener() {
-            public void onClick(View v) {
-                boolean enabled = !item.isChecked();
-                if (enabled) {
-                    Log.i(LOG_TAG, "BADGE_SWIPE_CLEAN_ENABLE_REQUESTED"
-                            + " targetSwitch=badge_swipe_clean oldUiChecked=false"
-                            + " newUiChecked=true");
-                }
-                if (enabled && !com.smartisanos.launcher.badge.BadgeBridge
-                        .hasNotificationAccess(activity)) {
-                    requestBadgeNotificationAccess(activity, BADGE_PENDING_SWIPE_CLEAN, item);
-                    return;
-                }
-                if (enabled) {
-                    Log.i(LOG_TAG, "BADGE_NOTIFICATION_ACCESS_ALREADY_GRANTED"
-                            + " targetSwitch=badge_swipe_clean notificationAccess=true");
-                }
-                applyBadgeSwipeCleanSetting(activity, item, enabled);
-            }
-        });
+    static void bindBadgeSwipeCleanSwitch(Activity activity, Resources resources, View root) {
+        SettingsSwitchBindings.bindBadgeSwipeCleanSwitch(activity, resources, root);
     }
 
-    private static void requestBadgeNotificationAccess(final Activity activity,
+    static void requestBadgeNotificationAccess(final Activity activity,
             final String target, final SettingItemSwitch item) {
         if (activity == null || item == null) {
             return;
@@ -8377,9 +7066,9 @@ public final class MaintainedLauncherSettingsHost {
                 new View.OnClickListener() {
                     public void onClick(View v) {
                         if (!writeBadgeNotificationAccessPending(activity, target)) {
-                            Toast.makeText(activity, getString(activity,
+                            SmartisanToast.show(activity, getString(activity,
                                     "notification_access_pending_save_failed", "无法保存授权等待状态"),
-                                    Toast.LENGTH_SHORT).show();
+                                    Toast.LENGTH_SHORT);
                             return;
                         }
                         Log.i(LOG_TAG, "BADGE_NOTIFICATION_ACCESS_SETTINGS_OPENED targetSwitch="
@@ -8416,12 +7105,10 @@ public final class MaintainedLauncherSettingsHost {
                     ? null : settingsContent.getChildAt(settingsContent.getChildCount() - 1);
             if ("MAIN".equals(settingsPageId(settingsRoot))) {
                 Resources mainResources = getMaintainedResources(activity);
-                bindCurrentThemePreviewIcon(activity, mainResources, settingsRoot);
                 View wallpaperRow = find(mainResources, settingsRoot, "item_id_launcher_wallpaper");
                 boolean wallpaperVisible = shouldShowLauncherWallpaperSetting(activity);
                 if (wallpaperRow != null) wallpaperRow.setVisibility(
                         wallpaperVisible ? View.VISIBLE : View.GONE);
-                if (wallpaperVisible) bindWallpaperSettingIcon(activity, mainResources, settingsRoot);
             }
             if (sCurrentIconLibraryPage != null && sCurrentIconPageOwner != null && sCurrentIconPageOwner.get() == activity)
                 sCurrentIconPageSession = sCurrentIconLibraryPage.resume();
@@ -8458,7 +7145,7 @@ public final class MaintainedLauncherSettingsHost {
                 ? null : sBackgroundRuntimePageRoot.get();
         Resources runtimeResources = sBackgroundRuntimePageResources == null
                 ? null : sBackgroundRuntimePageResources.get();
-        if (runtimeRoot != null && runtimeResources != null) {
+        if (runtimeRoot != null && runtimeRoot.isAttachedToWindow() && runtimeResources != null) {
             updateBackgroundRuntimeStatus(activity, runtimeResources, runtimeRoot);
             if (runtimeReturned) {
                 Log.i(LOG_TAG, "BACKGROUND_RUNTIME_PAGE event=RETURN");
@@ -8496,13 +7183,13 @@ public final class MaintainedLauncherSettingsHost {
                 Log.i(LOG_TAG, "BADGE_NOTIFICATION_ACCESS_GRANTED_ON_RETURN targetSwitch="
                         + pending + " notificationAccess=true");
                 enableBadgeSettingAfterNotificationAccess(activity, pending,
-                        badgeSwitchForTarget(pending));
+                        SettingsSwitchBindings.badgeSwitchForTarget(pending));
             } else {
                 Log.i(LOG_TAG, "BADGE_NOTIFICATION_ACCESS_DENIED_ON_RETURN targetSwitch="
                         + pending + " notificationAccess=false");
                 disableBadgeSettingWithoutNotificationAccess(activity, pending);
-                Toast.makeText(activity, getString(activity, "notification_access_denied",
-                        "未授予通知使用权，功能无法开启"), Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(activity, getString(activity, "notification_access_denied",
+                        "未授予通知使用权，功能无法开启"), Toast.LENGTH_SHORT);
             }
         }
         synchronizeBadgeSettingsWithNotificationAccess(activity, access);
@@ -8520,13 +7207,13 @@ public final class MaintainedLauncherSettingsHost {
     private static void disableBadgeSettingWithoutNotificationAccess(Activity activity,
             String target) {
         if (BADGE_PENDING_REMINDER.equals(target)) {
-            applyBadgeReminderSetting(activity, badgeSwitchForTarget(target), false, false);
+            applyBadgeReminderSetting(activity, SettingsSwitchBindings.badgeSwitchForTarget(target), false, false);
         } else if (BADGE_PENDING_SWIPE_CLEAN.equals(target)) {
-            applyBadgeSwipeCleanSetting(activity, badgeSwitchForTarget(target), false);
+            applyBadgeSwipeCleanSetting(activity, SettingsSwitchBindings.badgeSwitchForTarget(target), false);
         }
     }
 
-    private static void synchronizeBadgeSettingsWithNotificationAccess(Activity activity,
+    static void synchronizeBadgeSettingsWithNotificationAccess(Activity activity,
             boolean access) {
         if (access) {
             updateBadgeSwitchUi(activity);
@@ -8540,17 +7227,17 @@ public final class MaintainedLauncherSettingsHost {
                     + " swipeCleanEnabled=" + swipeCleanEnabled);
         }
         if (reminderEnabled) {
-            applyBadgeReminderSetting(activity, badgeSwitchForTarget(BADGE_PENDING_REMINDER),
+            applyBadgeReminderSetting(activity, SettingsSwitchBindings.badgeSwitchForTarget(BADGE_PENDING_REMINDER),
                     false, false);
         }
         if (swipeCleanEnabled) {
             applyBadgeSwipeCleanSetting(activity,
-                    badgeSwitchForTarget(BADGE_PENDING_SWIPE_CLEAN), false);
+                    SettingsSwitchBindings.badgeSwitchForTarget(BADGE_PENDING_SWIPE_CLEAN), false);
         }
         updateBadgeSwitchUi(activity);
     }
 
-    private static void applyBadgeReminderSetting(Context context, SettingItemSwitch item,
+    static void applyBadgeReminderSetting(Context context, SettingItemSwitch item,
             boolean enabled, boolean replay) {
         boolean hidden = !enabled;
         writeBoolSetting(context, KEY_BADGE_HIDE, hidden);
@@ -8570,7 +7257,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void applyBadgeSwipeCleanSetting(Context context, SettingItemSwitch item,
+    static void applyBadgeSwipeCleanSetting(Context context, SettingItemSwitch item,
             boolean enabled) {
         writeBoolSetting(context, KEY_BADGE_SWIPE_CLEAN, enabled);
         applyLauncherSettingChange(context, KEY_BADGE_SWIPE_CLEAN);
@@ -8584,18 +7271,14 @@ public final class MaintainedLauncherSettingsHost {
                 + " persistedValue=" + enabled);
     }
 
-    private static SettingItemSwitch badgeSwitchForTarget(String target) {
-        WeakReference<SettingItemSwitch> reference = BADGE_PENDING_REMINDER.equals(target)
-                ? sBadgeReminderSwitch : sBadgeSwipeCleanSwitch;
-        return reference == null ? null : reference.get();
-    }
+
 
     private static void updateBadgeSwitchUi(Activity activity) {
-        SettingItemSwitch reminder = badgeSwitchForTarget(BADGE_PENDING_REMINDER);
+        SettingItemSwitch reminder = SettingsSwitchBindings.badgeSwitchForTarget(BADGE_PENDING_REMINDER);
         if (reminder != null) {
             reminder.setChecked(!readSystemBool(activity, KEY_BADGE_HIDE, true));
         }
-        SettingItemSwitch swipeClean = badgeSwitchForTarget(BADGE_PENDING_SWIPE_CLEAN);
+        SettingItemSwitch swipeClean = SettingsSwitchBindings.badgeSwitchForTarget(BADGE_PENDING_SWIPE_CLEAN);
         if (swipeClean != null) {
             swipeClean.setChecked(readSystemBool(activity, KEY_BADGE_SWIPE_CLEAN, false));
         }
@@ -8660,7 +7343,7 @@ public final class MaintainedLauncherSettingsHost {
         return false;
     }
 
-    private static void setProfileAppEnabled(Context context, ProfileAppEntry entry, boolean enabled) {
+    static void setProfileAppEnabled(Context context, ProfileAppEntry entry, boolean enabled) {
         if (context == null || entry == null) {
             return;
         }
@@ -8798,7 +7481,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static List<ProfileAppEntry> discoverProfileApps(Context context, boolean includeDisabled) {
+    static List<ProfileAppEntry> discoverProfileApps(Context context, boolean includeDisabled) {
         ArrayList<ProfileAppEntry> result = new ArrayList<ProfileAppEntry>();
         if (context == null || Build.VERSION.SDK_INT < 21) {
             return result;
@@ -9113,281 +7796,34 @@ public final class MaintainedLauncherSettingsHost {
     }
 
     private static void showSettingsPagePasswordVerify(final Activity activity, final Runnable onVerified) {
-        final Resources resources = getMaintainedResources(activity);
-        showSettingsPasswordPad(activity,
-                getString(resources, "privacy_password_verify_title", "验证隐私密码"),
-                getString(resources, "privacy_password_enter", "输入密码"),
-                new PasswordPadCallback() {
-            @Override
-            public void onComplete(String value, Runnable reset) {
-                String saved = activity.getSharedPreferences("launcher_page_lock", Context.MODE_PRIVATE)
-                        .getString("password_hash", "");
-                if (!saved.equals(launcherPagePasswordHash(value))) {
-                    reset.run();
-                    return;
-                }
-                if (onVerified != null) {
-                    onVerified.run();
-                }
-            }
-        }, true, false, true);
+        PrivacySettingsPage.showSettingsPagePasswordVerify(activity, onVerified);
     }
 
-    private static void showSettingsPagePasswordSet(final Activity activity, boolean changing) {
-        showSettingsPagePasswordSet(activity, changing, null);
+    static void showSettingsPagePasswordSet(final Activity activity, boolean changing) {
+        PrivacySettingsPage.showSettingsPagePasswordSet(activity, changing, null);
     }
 
-    private static void showSettingsPagePasswordSet(final Activity activity, boolean changing, final Runnable onSaved) {
-        final Resources resources = getMaintainedResources(activity);
-        final String title = changing
-                ? getString(resources, "privacy_password_change_title", "修改隐私密码")
-                : getString(resources, "privacy_password_set_title", "设置隐私密码");
-        final String[] first = new String[1];
-        showSettingsPasswordPad(activity, title,
-                getString(resources, "privacy_password_enter_new", "输入新密码"),
-                new PasswordPadCallback() {
-            @Override
-            public void onComplete(String value, Runnable reset) {
-                first[0] = value;
-                showSettingsPasswordPad(activity, title,
-                        getString(resources, "privacy_password_enter_again", "再次输入密码"),
-                        new PasswordPadCallback() {
-                    @Override
-                    public void onComplete(String value, Runnable reset) {
-                        if (!value.equals(first[0])) {
-                            Toast.makeText(activity, getString(resources,
-                                    "privacy_password_mismatch", "两次输入的密码不一致"),
-                                    Toast.LENGTH_SHORT).show();
-                            reset.run();
-                            return;
-                        }
-                        activity.getSharedPreferences("launcher_page_lock", Context.MODE_PRIVATE)
-                                .edit().putString("password_hash", launcherPagePasswordHash(value)).commit();
-                        Toast.makeText(activity, getString(resources,
-                                "privacy_password_saved", "隐私密码已保存"),
-                                Toast.LENGTH_SHORT).show();
-                        if (onSaved != null) {
-                            onSaved.run();
-                        } else {
-                            showPrivacyPasswordPage(activity);
-                        }
-                    }
-                }, false, changing);
-            }
-        }, true, changing);
+    static void showSettingsPagePasswordSet(final Activity activity, boolean changing, final Runnable onSaved) {
+        PrivacySettingsPage.showSettingsPagePasswordSet(activity, changing, onSaved);
     }
 
     static void showProfileAppsPage(final Activity activity) {
-        try {
-            tuneWindow(activity);
-            final SettingsResourceContext context = createSettingsContext(activity);
-            final Resources resources = context.getResources();
-            LinearLayout root = new LinearLayout(context);
-            root.setOrientation(LinearLayout.VERTICAL);
-            setBackground(root, resources, "background");
-
-            View title = inflate(activity, context, "title_layout");
-            bindTitleBar(activity, resources, title,
-                    getString(resources, "profile_apps_title", "应用分身"),
-                    "PROFILE_APPS", backToMainAction(activity));
-            root.addView(title, new LinearLayout.LayoutParams(-1, -2));
-
-            ScrollView scroll = new ScrollView(context);
-            final LinearLayout content = new LinearLayout(context);
-            content.setOrientation(LinearLayout.VERTICAL);
-            content.setPadding(0, settingDimen(resources, "settings_section_content_top", dp(context, 18)), 0, dp(context, 28));
-            content.addView(privacySectionLabel(context,
-                    getString(resources, "profile_apps_section", "系统可用的分身应用")));
-            final TextView status = new TextView(context);
-            status.setText(getString(resources, "profile_apps_loading", "正在读取分身应用…"));
-            status.setTextColor(0xff8b8b8b);
-            status.setTextSize(16);
-            status.setGravity(Gravity.CENTER);
-            content.addView(status, new LinearLayout.LayoutParams(-1, dp(context, 96)));
-            scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
-            root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
-            setSettingsContentView(activity, context, resources, root, true);
-
-            final Context app = activity.getApplicationContext() == null
-                    ? activity : activity.getApplicationContext();
-            new Thread(new Runnable() {
-                public void run() {
-                    final List<ProfileAppEntry> entries = discoverProfileApps(app, true);
-                    activity.runOnUiThread(new Runnable() {
-                        public void run() {
-                            if (activity.isFinishing()) {
-                                return;
-                            }
-                            content.removeView(status);
-                            if (entries.isEmpty()) {
-                                TextView empty = new TextView(context);
-                                empty.setText(getString(resources, "profile_apps_empty",
-                                        "未发现分身应用，或当前系统不支持读取分身应用"));
-                                empty.setTextColor(0xff8b8b8b);
-                                empty.setTextSize(16);
-                                empty.setGravity(Gravity.CENTER);
-                                empty.setPadding(dp(context, 28), 0, dp(context, 28), 0);
-                                content.addView(empty, new LinearLayout.LayoutParams(-1, dp(context, 110)));
-                                return;
-                            }
-                            for (int i = 0; i < entries.size(); i++) {
-                                final ProfileAppEntry entry = entries.get(i);
-                                final SettingItemSwitch item = new SettingItemSwitch(context);
-                                String title = entry.label;
-                                if (TextUtils.isEmpty(title)) {
-                                    title = entry.packageName;
-                                }
-                                item.setTitle(getFormattedString(resources, "profile_app_suffix",
-                                        "%1$s分身", title));
-                                item.setChecked(isProfileAppEnabled(app, entry));
-                                setBackground(item, resources, "selector_setting_sub_item_bg_single");
-                                View.OnClickListener click = new View.OnClickListener() {
-                                    public void onClick(View v) {
-                                        boolean enabled = !item.isChecked();
-                                        item.setCheckedAnimated(enabled);
-                                        setProfileAppEnabled(app, entry, enabled);
-                                    }
-                                };
-                                bindSwitchControlOnly(item, click);
-                                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-                                // The first card follows the shared section header directly. Only
-                                // subsequent profile-app cards keep the normal inter-card spacing.
-                                if (i > 0) {
-                                    lp.topMargin = settingDimen(resources, "settings_item_top_bottom_margin",
-                                            dp(context, 20));
-                                }
-                                content.addView(item, lp);
-                            }
-                        }
-                    });
-                }
-            }, "ProfileAppsSettings").start();
-        } catch (Throwable t) {
-            t.printStackTrace();
-            Toast.makeText(activity, getString(activity, "profile_apps_load_failed",
-                    "应用分身页面加载失败"), Toast.LENGTH_SHORT).show();
-            show(activity, settingsPageScroll("MAIN"));
-        }
+        IconSettingsPage.showProfileAppsPage(activity);
     }
 
     private static void showPrivacyPasswordPage(final Activity activity) {
         showPrivacyPasswordPage(activity, true);
     }
 
-    private static void showPrivacyPasswordPage(final Activity activity, boolean forward) {
-        try {
-            tuneWindow(activity);
-            final SettingsResourceContext context = createSettingsContext(activity);
-            final Resources resources = context.getResources();
-
-            LinearLayout root = new LinearLayout(context);
-            root.setOrientation(LinearLayout.VERTICAL);
-            setBackground(root, resources, "background");
-
-            View title = inflate(activity, context, "title_layout");
-            bindTitleBar(activity, resources, title,
-                    getString(resources, "privacy_password_title", "隐私密码"),
-                    "PRIVACY_SETTINGS", backToMainAction(activity));
-            root.addView(title, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-            LinearLayout content = new LinearLayout(context);
-            content.setOrientation(LinearLayout.VERTICAL);
-            content.setPadding(0, settingDimen(resources, "settings_section_content_top", dp(activity, 18)), 0, dp(activity, 14));
-            root.addView(content, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-            content.addView(privacySectionLabel(context,
-                    getString(resources, "privacy_password_settings_section", "隐私密码相关设置")));
-            LinearLayout settingsCard = privacyCard(context);
-            settingsCard.addView(privacyRow(activity, context, resources,
-                    getString(resources, "privacy_password_change", "修改密码"),
-                    "selector_setting_sub_item_bg_single",
-                    new View.OnClickListener() {
-                        public void onClick(View v) {
-                            showSettingsPagePasswordSet(activity, true);
-                        }
-                    }), new LinearLayout.LayoutParams(-1, dp(activity, 72)));
-            content.addView(settingsCard, cardLayoutParams(activity));
-
-            Space fill = new Space(activity);
-            content.addView(fill, new LinearLayout.LayoutParams(1, 0, 1f));
-
-            TextView close = new TextView(context);
-            close.setText(getString(resources, "privacy_password_disable", "关闭密码"));
-            close.setTextColor(Color.WHITE);
-            close.setTextSize(21);
-            close.setGravity(Gravity.CENTER);
-            close.setTypeface(Typeface.DEFAULT_BOLD);
-            close.setBackgroundDrawable(roundedDrawable(0xffef5a57, 0xffdc4a47, dp(activity, 8)));
-            close.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    activity.getSharedPreferences("launcher_page_lock", Context.MODE_PRIVATE)
-                            .edit().remove("password_hash").commit();
-                    Toast.makeText(activity, getString(resources,
-                            "privacy_password_disabled", "隐私密码已关闭"),
-                            Toast.LENGTH_SHORT).show();
-                    show(activity, settingsPageScroll("MAIN"));
-                }
-            });
-            LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(-1, dp(activity, 64));
-            closeLp.leftMargin = dp(activity, 12);
-            closeLp.rightMargin = dp(activity, 12);
-            content.addView(close, closeLp);
-
-            setSettingsContentView(activity, context, resources, root, forward);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            Toast.makeText(activity, getString(activity, "privacy_password_page_failed",
-                    "隐私密码页面加载失败"), Toast.LENGTH_SHORT).show();
-            show(activity, settingsPageScroll("MAIN"));
-        }
+    static void showPrivacyPasswordPage(final Activity activity, boolean forward) {
+        PrivacySettingsPage.showPrivacyPasswordPage(activity, forward);
     }
 
-    private static void showDesktopBlockLockInfoPage(final Activity activity) {
-        try {
-            tuneWindow(activity);
-            SettingsResourceContext context = createSettingsContext(activity);
-            Resources resources = context.getResources();
-            LinearLayout root = new LinearLayout(context);
-            root.setOrientation(LinearLayout.VERTICAL);
-            setBackground(root, resources, "background");
-            View title = inflate(activity, context, "title_layout");
-            bindTitleBar(activity, resources, title, "桌面板块锁", "BLOCK_LOCK_INFO", new Runnable() {
-                public void run() { showPrivacyPasswordPage(activity, false); }
-            });
-            root.addView(title, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout content = new LinearLayout(context);
-            content.setOrientation(LinearLayout.VERTICAL);
-            content.setPadding(dp(activity, 28), dp(activity, 36), dp(activity, 28), 0);
-            root.addView(content, new LinearLayout.LayoutParams(-1, -1));
-
-            TextView card = new TextView(context);
-            card.setText("桌面板块锁");
-            card.setTextColor(0xff333333);
-            card.setTextSize(22);
-            card.setGravity(Gravity.LEFT | Gravity.TOP);
-            card.setPadding(dp(activity, 40), dp(activity, 32), dp(activity, 40), 0);
-            SettingsAppearance.setCard(card, SettingsAppearance.Card.SINGLE, isSettingsDarkMode(activity));
-            content.addView(card, new LinearLayout.LayoutParams(-1, dp(activity, 300)));
-
-            TextView desc = new TextView(context);
-            desc.setText("桌面底部由右向左滑动，进入板块编辑模式，可对一个或多个桌面进行加密和解锁");
-            desc.setTextColor(0xff888888);
-            desc.setTextSize(18);
-            desc.setLineSpacing(0, 1.15f);
-            LinearLayout.LayoutParams descLp = new LinearLayout.LayoutParams(-1, -2);
-            descLp.leftMargin = dp(activity, 48);
-            descLp.rightMargin = dp(activity, 48);
-            descLp.topMargin = dp(activity, 24);
-            content.addView(desc, descLp);
-            setSettingsContentView(activity, context, resources, root, true);
-        } catch (Throwable t) {
-            showPrivacyPasswordPage(activity, false);
-        }
+    static void showDesktopBlockLockInfoPage(final Activity activity) {
+        PrivacySettingsPage.showDesktopBlockLockInfoPage(activity);
     }
 
-    private static void bindTitleBar(final Activity activity, Resources resources, View root,
+    static void bindTitleBar(final Activity activity, Resources resources, View root,
             String titleText, String page, Runnable backAction) {
         markSettingsPage(root, page);
         registerSettingsBackActionPublic(activity, page, backAction);
@@ -9409,7 +7845,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static TextView privacySectionLabel(Context context, String text) {
+    static TextView privacySectionLabel(Context context, String text) {
         return settingsSectionHeader(context, context.getResources(), text);
     }
 
@@ -9429,20 +7865,7 @@ public final class MaintainedLauncherSettingsHost {
         LauncherBelowKeyguardCompat.onUnlockSettingChanged(enabled);
     }
 
-    private static LinearLayout privacyCard(Context context) {
-        LinearLayout card = new LinearLayout(context);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setClipToPadding(false);
-        return card;
-    }
-
-    private static LinearLayout.LayoutParams cardLayoutParams(Context context) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.bottomMargin = dp(context, 28);
-        return lp;
-    }
-
-    private static int settingDimen(Resources resources, String name, int fallback) {
+    static int settingDimen(Resources resources, String name, int fallback) {
         try {
             int id = resources.getIdentifier(name, "dimen", SETTINGS_PKG);
             if (id != 0) {
@@ -9451,38 +7874,6 @@ public final class MaintainedLauncherSettingsHost {
         } catch (Throwable ignored) {
         }
         return fallback;
-    }
-
-    private static View privacyRow(Activity activity, Context context, Resources resources, String text,
-            String bgName, View.OnClickListener listener) {
-        RelativeLayout row = new RelativeLayout(context);
-        row.setClickable(true);
-        row.setOnClickListener(listener);
-        setBackground(row, resources, bgName);
-
-        TextView title = new TextView(context);
-        title.setText(text);
-        title.setTextColor(0xff333333);
-        title.setTextSize(22);
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setSingleLine(true);
-        RelativeLayout.LayoutParams titleLp = new RelativeLayout.LayoutParams(-2, -1);
-        titleLp.leftMargin = settingDimen(resources, "setting_item_text_left", dp(activity, 30));
-        titleLp.rightMargin = dp(activity, 72);
-        titleLp.addRule(RelativeLayout.ALIGN_PARENT_LEFT);
-        row.addView(title, titleLp);
-
-        ImageView arrow = new ImageView(context);
-        int arrowId = resources.getIdentifier("setting_next", "drawable", SETTINGS_PKG);
-        if (arrowId != 0) {
-            arrow.setImageDrawable(resources.getDrawable(arrowId));
-        }
-        arrow.setScaleType(ImageView.ScaleType.CENTER);
-        RelativeLayout.LayoutParams arrowLp = new RelativeLayout.LayoutParams(dp(activity, 42), -1);
-        arrowLp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-        arrowLp.rightMargin = dp(activity, 14);
-        row.addView(arrow, arrowLp);
-        return row;
     }
 
     private static boolean isValidPagePassword(String value) {
@@ -9599,7 +7990,7 @@ public final class MaintainedLauncherSettingsHost {
         password.requestFocus();
     }
 
-    private static String launcherPagePasswordHash(String value) {
+    static String launcherPagePasswordHash(String value) {
         try {
             java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
             byte[] bytes = digest.digest(("smartisan-launcher-page:" + value)
@@ -9621,7 +8012,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void finishLauncherPasswordVerification() {
+    static void finishLauncherPasswordVerification() {
         try {
             Class<?> mainViewClass = Class.forName("com.smartisanos.launcher.view.Eb");
             Object mainView = mainViewClass.getMethod("getInstance").invoke(null);
@@ -9630,451 +8021,15 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private interface PasswordPadCallback {
-        void onComplete(String value, Runnable reset);
-    }
-
-    private static void showSettingsPasswordPad(final Activity activity, String titleText,
-            String promptText, final PasswordPadCallback callback) {
-        showSettingsPasswordPad(activity, titleText, promptText, callback, true, false);
-    }
-
-    private static void showSettingsPasswordPad(final Activity activity, String titleText,
-            String promptText, final PasswordPadCallback callback, boolean animate) {
-        showSettingsPasswordPad(activity, titleText, promptText, callback, animate, false);
-    }
-
-    private static void showSettingsPasswordPad(final Activity activity, String titleText,
-            String promptText, final PasswordPadCallback callback, boolean animate,
-            final boolean backToPrivacyPage) {
-        showSettingsPasswordPad(activity, titleText, promptText, callback, animate,
-                backToPrivacyPage, false);
-    }
-
-    private static void showSettingsPasswordPad(final Activity activity, String titleText,
-            String promptText, final PasswordPadCallback callback, boolean animate,
-            final boolean backToPrivacyPage, final boolean originalErrorFeedback) {
-        try {
-            tuneWindow(activity);
-            final SettingsResourceContext context = createSettingsContext(activity);
-            final Resources resources = context.getResources();
-            final StringBuilder input = new StringBuilder(6);
-
-            LinearLayout page = new LinearLayout(context);
-            page.setOrientation(LinearLayout.VERTICAL);
-            setBackground(page, resources, "background");
-
-            View title = inflate(activity, context, "title_layout");
-            bindTitleBar(activity, resources, title, titleText,
-                    backToPrivacyPage ? "PASSWORD_SET" : "PASSWORD_VERIFY", new Runnable() {
-                public void run() {
-                    if (backToPrivacyPage) {
-                        showPrivacyPasswordPage(activity, false);
-                    } else {
-                        show(activity, settingsPageScroll("MAIN"), true);
-                    }
-                }
-            });
-            page.addView(title, new LinearLayout.LayoutParams(-1, -2));
-
-            LinearLayout content = new LinearLayout(context);
-            content.setOrientation(LinearLayout.VERTICAL);
-            content.setGravity(Gravity.CENTER);
-            content.setPadding(0, 0, 0, 0);
-            page.addView(content, new LinearLayout.LayoutParams(-1, 0, 1f));
-
-            TextView prompt = new TextView(context);
-            prompt.setText(promptText);
-            prompt.setTextColor(0xff9d9d9d);
-            prompt.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
-                    originalPasswordDimen(activity, "unlocker_txt_main", dp(activity, 16)));
-            prompt.setTypeface(Typeface.DEFAULT_BOLD);
-            prompt.setGravity(Gravity.CENTER);
-            content.addView(prompt, new LinearLayout.LayoutParams(-1, -2));
-
-            final boolean darkPad = isSettingsDarkMode(activity);
-            final LinearLayout dots = makePasswordDotsView(activity, darkPad);
-            SettingsAppearance.bind(dots, new SettingsAppearance.Palette() {
-                @Override
-                public void apply(View view, boolean dark) {
-                    Object filled = view.getTag();
-                    updatePasswordDots((LinearLayout) view,
-                            filled instanceof Integer ? (Integer) filled : 0, dark);
-                }
-            }, darkPad);
-            LinearLayout.LayoutParams dotsLp = new LinearLayout.LayoutParams(-1,
-                    originalPasswordDimen(activity, "unlocker_pin_dot_size", dp(activity, 15)));
-            dotsLp.topMargin = originalPasswordDimen(activity,
-                    "unlocker_hint_pin_view_margin_top", dp(activity, 20));
-            content.addView(dots, dotsLp);
-
-            final Runnable clear = new Runnable() {
-                @Override
-                public void run() {
-                    input.setLength(0);
-                    updatePasswordDots(dots, 0, isSettingsDarkMode(activity));
-                }
-            };
-            final Runnable reset = new Runnable() {
-                @Override
-                public void run() {
-                    if (originalErrorFeedback) {
-                        showOriginalPasswordError(activity, prompt, dots, clear);
-                        vibrateOriginalPasswordError(activity);
-                    } else {
-                        clear.run();
-                    }
-                }
-            };
-            addPasswordKeypad(activity, page, darkPad, false, input, dots, new PasswordPadCallback() {
-                @Override
-                public void onComplete(String value, Runnable ignored) {
-                    if (callback != null) {
-                        callback.onComplete(value, reset);
-                    }
-                }
-            });
-            setSettingsContentView(activity, context, resources, page, true, animate);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            show(activity, settingsPageScroll("MAIN"));
-        }
-    }
-
     public static void showLauncherPasswordActivity(final Activity activity) {
-        if (activity == null) {
-            return;
-        }
-        activity.setResult(Activity.RESULT_CANCELED, new Intent());
-        Window window = activity.getWindow();
-        if (window != null) {
-            window.setWindowAnimations(0);
-            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.BLACK));
-            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN
-                    | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.BLACK);
-            window.setNavigationBarColor(Color.BLACK);
-            window.getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_FULLSCREEN
-                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-            if (Build.VERSION.SDK_INT >= 28) {
-                window.getAttributes().layoutInDisplayCutoutMode =
-                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            }
-            if (Build.VERSION.SDK_INT >= 30) {
-                window.setDecorFitsSystemWindows(false);
-            }
-        }
-        Intent source = activity.getIntent();
-        if (source != null && source.getBooleanExtra(EXTRA_PASSWORD_SET_MODE, false)) {
-            showLauncherPasswordSetStep(activity, null);
-            return;
-        }
-        if (!hasLauncherPagePassword(activity)) {
-            Intent target = passwordTargetIntent(activity);
-            activity.setResult(Activity.RESULT_OK, new Intent());
-            activity.finish();
-            activity.overridePendingTransition(0, 0);
-            if (target != null) {
-                startPasswordTarget(activity, target);
-            }
-            return;
-        }
-
-        final LinearLayout root = new LinearLayout(activity);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setBackgroundColor(Color.BLACK);
-
-        FrameLayout hintArea = new FrameLayout(activity);
-        root.addView(hintArea, new LinearLayout.LayoutParams(-1, 0, 1f));
-        LinearLayout hint = new LinearLayout(activity);
-        hint.setOrientation(LinearLayout.VERTICAL);
-        hint.setGravity(Gravity.CENTER_HORIZONTAL);
-        hintArea.addView(hint, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
-
-        ImageView icon = new ImageView(activity);
-        icon.setImageDrawable(createLauncherLockIcon(activity));
-        icon.setTranslationY(dp(activity, 8));
-        int logoSize = originalPasswordDimen(activity, "unlocker_hint_logo_size", dp(activity, 72));
-        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(logoSize, logoSize);
-        iconLp.bottomMargin = originalPasswordDimen(activity,
-                "unlocker_hint_text_margin_top", dp(activity, 18));
-        hint.addView(icon, iconLp);
-
-        TextView title = new TextView(activity);
-        title.setText("解锁板块");
-        title.setTextColor(Color.WHITE);
-        title.setGravity(Gravity.CENTER);
-        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
-                originalPasswordDimen(activity, "unlocker_txt_main", dp(activity, 16)));
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        hint.addView(title, titleLp);
-
-        final LinearLayout dots = makePasswordDotsView(activity, true);
-        LinearLayout.LayoutParams dotsLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                originalPasswordDimen(activity, "unlocker_pin_dot_size", dp(activity, 15)));
-        dotsLp.topMargin = originalPasswordDimen(activity,
-                "unlocker_hint_pin_view_margin_top", dp(activity, 20));
-        hint.addView(dots, dotsLp);
-
-        final StringBuilder input = new StringBuilder(6);
-        addPasswordKeypad(activity, root, true, true, input, dots, new PasswordPadCallback() {
-            @Override
-            public void onComplete(String value, Runnable reset) {
-                String saved = activity.getSharedPreferences("launcher_page_lock", Context.MODE_PRIVATE)
-                        .getString("password_hash", "");
-                if (saved.equals(launcherPagePasswordHash(value))) {
-                    final Intent target = passwordTargetIntent(activity);
-                    finishPasswordPage(activity, Activity.RESULT_OK, new Runnable() {
-                        @Override
-                        public void run() {
-                            if (target != null) {
-                                startPasswordTarget(activity, target);
-                            }
-                        }
-                    });
-                } else {
-                    showOriginalPasswordError(activity, title, dots, reset);
-                    vibrateOriginalPasswordError(activity);
-                }
-            }
-        });
-        showPasswordPageContent(activity, root);
-    }
-
-    private static final class PasswordPageExit {
-        final View root;
-        Runnable afterFinish;
-        boolean running;
-        boolean finishCommitted;
-
-        PasswordPageExit(View root) {
-            this.root = root;
-        }
-    }
-
-    private static void showPasswordPageContent(final Activity activity, final View root) {
-        if (activity == null || root == null) return;
-        final PasswordPageExit exit = new PasswordPageExit(root);
-        synchronized (sPasswordPageExits) {
-            sPasswordPageExits.put(activity, exit);
-        }
-        int height = activity.getResources().getDisplayMetrics().heightPixels;
-        root.setTranslationY(Math.max(1, height));
-        activity.setContentView(root);
-        root.post(new Runnable() {
-            @Override
-            public void run() {
-                if (activity.isFinishing() || exit.running) return;
-                root.animate().translationY(0f).setDuration(300L)
-                        .setInterpolator(new DecelerateInterpolator(1.35f)).start();
-            }
-        });
+        PrivacySettingsPage.showLauncherPasswordActivity(activity);
     }
 
     public static boolean interceptLauncherPasswordActivityFinish(final Activity activity) {
-        if (activity == null) return false;
-        final PasswordPageExit exit;
-        synchronized (sPasswordPageExits) {
-            exit = sPasswordPageExits.get(activity);
-            if (exit == null) return false;
-            if (exit.finishCommitted) {
-                sPasswordPageExits.remove(activity);
-                return false;
-            }
-            if (exit.running) return true;
-            exit.running = true;
-        }
-        disablePasswordPageInput(exit.root);
-        final int height = Math.max(1, activity.getResources().getDisplayMetrics().heightPixels);
-        exit.root.animate().translationY(height).setDuration(300L)
-                .setInterpolator(new DecelerateInterpolator(1.35f))
-                .withEndAction(new Runnable() {
-                    @Override
-                    public void run() {
-                        synchronized (sPasswordPageExits) {
-                            exit.finishCommitted = true;
-                        }
-                        activity.finish();
-                        activity.overridePendingTransition(0, 0);
-                        if (exit.afterFinish != null) exit.afterFinish.run();
-                    }
-                }).start();
-        return true;
+        return PrivacySettingsPage.interceptLauncherPasswordActivityFinish(activity);
     }
 
-    private static void finishPasswordPage(Activity activity, int resultCode, Runnable afterFinish) {
-        if (activity == null) return;
-        activity.setResult(resultCode, new Intent());
-        synchronized (sPasswordPageExits) {
-            PasswordPageExit exit = sPasswordPageExits.get(activity);
-            if (exit != null) exit.afterFinish = afterFinish;
-        }
-        activity.finish();
-    }
-
-    private static void disablePasswordPageInput(View view) {
-        if (view == null) return;
-        view.setEnabled(false);
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                disablePasswordPageInput(group.getChildAt(i));
-            }
-        }
-    }
-
-    private static void vibrateOriginalPasswordError(Context context) {
-        if (context == null) return;
-        try {
-            Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
-            if (vibrator == null || !vibrator.hasVibrator()) return;
-            if (Build.VERSION.SDK_INT >= 29) {
-                vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK));
-            } else if (Build.VERSION.SDK_INT >= 26) {
-                vibrator.vibrate(VibrationEffect.createOneShot(10L,
-                        VibrationEffect.DEFAULT_AMPLITUDE));
-            } else {
-                vibrator.vibrate(10L);
-            }
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static void showOriginalPasswordError(final Activity activity, final TextView title,
-            final LinearLayout dots, final Runnable reset) {
-        final CharSequence normalTitle = title.getText();
-        final android.content.res.ColorStateList normalColor = title.getTextColors();
-        final float normalSize = title.getTextSize();
-        int errorColor = 0xffd44d44;
-        int colorId = activity.getResources().getIdentifier(
-                "unlocker_tips_wrong", "color", activity.getPackageName());
-        if (colorId != 0) {
-            errorColor = activity.getResources().getColor(colorId);
-        }
-        int errorTextId = activity.getResources().getIdentifier(
-                "unlocker_invalid_password", "string", activity.getPackageName());
-        title.setText(errorTextId == 0 ? "密码错误" : activity.getString(errorTextId));
-        title.setTextColor(errorColor);
-        int textSizeId = activity.getResources().getIdentifier(
-                "unlocker_txt_main", "dimen", activity.getPackageName());
-        if (textSizeId != 0) {
-            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
-                    activity.getResources().getDimension(textSizeId));
-        }
-        int redDotId = activity.getResources().getIdentifier(
-                "pin_dot_red", "drawable", activity.getPackageName());
-        for (int i = 0; i < dots.getChildCount(); i++) {
-            View dot = dots.getChildAt(i);
-            if (redDotId != 0) {
-                dot.setBackgroundResource(redDotId);
-            } else {
-                GradientDrawable red = new GradientDrawable();
-                red.setShape(GradientDrawable.OVAL);
-                red.setColor(errorColor);
-                dot.setBackgroundDrawable(red);
-            }
-        }
-        float distance = 25f;
-        float[] positions = {0f, -distance, distance, -distance, distance,
-                -distance, distance, 0f};
-        float[] times = {0f, 0.1f, 0.26f, 0.42f, 0.58f, 0.74f, 0.9f, 1f};
-        android.animation.Keyframe[] frames = new android.animation.Keyframe[positions.length];
-        for (int i = 0; i < frames.length; i++) {
-            frames[i] = android.animation.Keyframe.ofFloat(times[i], positions[i]);
-        }
-        android.animation.PropertyValuesHolder movement =
-                android.animation.PropertyValuesHolder.ofKeyframe(View.TRANSLATION_X, frames);
-        android.animation.ObjectAnimator.ofPropertyValuesHolder(dots, movement)
-                .setDuration(400L).start();
-        dots.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                reset.run();
-                title.setText(normalTitle);
-                title.setTextColor(normalColor);
-                title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, normalSize);
-                dots.setTranslationX(0f);
-            }
-        }, 400L);
-    }
-
-    private static void showLauncherPasswordSetStep(final Activity activity, final String firstPassword) {
-        final LinearLayout root = new LinearLayout(activity);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setBackgroundColor(Color.BLACK);
-
-        int height = activity.getResources().getDisplayMetrics().heightPixels;
-        int topPad = Math.max(dp(activity, 48), height / 10);
-        root.setPadding(0, topPad, 0, 0);
-
-        ImageView icon = new ImageView(activity);
-        icon.setImageDrawable(createLauncherLockIcon(activity));
-        root.addView(icon, new LinearLayout.LayoutParams(dp(activity, 76), dp(activity, 96)));
-
-        TextView title = new TextView(activity);
-        title.setText("设置页面密码");
-        title.setTextColor(Color.WHITE);
-        title.setGravity(Gravity.CENTER);
-        title.setTextSize(24);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        titleLp.topMargin = dp(activity, 22);
-        root.addView(title, titleLp);
-
-        TextView prompt = new TextView(activity);
-        prompt.setText(firstPassword == null ? "输入密码" : "再次输入密码");
-        prompt.setTextColor(0xff9d9d9d);
-        prompt.setGravity(Gravity.CENTER);
-        prompt.setTextSize(19);
-        LinearLayout.LayoutParams promptLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        promptLp.topMargin = dp(activity, 22);
-        root.addView(prompt, promptLp);
-
-        final LinearLayout dots = makePasswordDotsView(activity, true);
-        LinearLayout.LayoutParams dotsLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 34));
-        dotsLp.topMargin = dp(activity, 18);
-        root.addView(dots, dotsLp);
-
-        Space spacer = new Space(activity);
-        root.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
-
-        final StringBuilder input = new StringBuilder(6);
-        addPasswordKeypad(activity, root, true, true, input, dots, new PasswordPadCallback() {
-            @Override
-            public void onComplete(String value, Runnable reset) {
-                if (firstPassword == null) {
-                    showLauncherPasswordSetStep(activity, value);
-                    return;
-                }
-                if (!firstPassword.equals(value)) {
-                    Toast.makeText(activity, "两次输入的密码不一致", Toast.LENGTH_SHORT).show();
-                    reset.run();
-                    return;
-                }
-                activity.getSharedPreferences("launcher_page_lock", Context.MODE_PRIVATE)
-                        .edit().putString("password_hash", launcherPagePasswordHash(value)).commit();
-                activity.setResult(Activity.RESULT_OK, new Intent());
-                activity.finish();
-                activity.overridePendingTransition(0, 0);
-            }
-        });
-        activity.setContentView(root);
-    }
-
-    private static Intent passwordTargetIntent(Activity activity) {
+    static Intent passwordTargetIntent(Activity activity) {
         try {
             Intent source = activity.getIntent();
             if (source == null) {
@@ -10108,7 +8063,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void startPasswordTarget(Activity activity, Intent target) {
+    static void startPasswordTarget(Activity activity, Intent target) {
         try {
             int userId = target.getIntExtra(EXTRA_PASSWORD_TARGET_USER, 0);
             long serial = target.getLongExtra(EXTRA_PASSWORD_TARGET_SERIAL, -1L);
@@ -10124,297 +8079,8 @@ public final class MaintainedLauncherSettingsHost {
             }
             startActivityForUser(activity, target, null, userId);
         } catch (Throwable t) {
-            Toast.makeText(activity, "无法启动应用", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "无法启动应用", Toast.LENGTH_SHORT);
         }
-    }
-
-    private static void addPasswordKeypad(final Activity activity, LinearLayout parent, final boolean dark,
-            final boolean includeCancel, final StringBuilder input, final LinearLayout dots,
-            final PasswordPadCallback callback) {
-        int height = activity.getResources().getDisplayMetrics().heightPixels;
-        boolean largeKeys = includeCancel && dark;
-        int keyHeight = Math.max(dp(activity, largeKeys ? 78 : 72),
-                Math.min(dp(activity, largeKeys ? 104 : 98), height / (largeKeys ? 10 : 11)));
-        LinearLayout keypad = new LinearLayout(activity);
-        keypad.setOrientation(LinearLayout.VERTICAL);
-        if (includeCancel) keypad.setBackgroundColor(dark ? Color.rgb(8, 8, 8) : 0xffe9e9e9);
-        else bindSurfaceColor(keypad, 0xffe9e9e9, Color.rgb(8, 8, 8));
-        String[] keys = includeCancel
-                ? new String[]{"1", "2\nABC", "3\nDEF", "4\nGHI", "5\nJKL", "6\nMNO",
-                "7\nPQRS", "8\nTUV", "9\nWXYZ", "取消", "0", "⌫"}
-                : new String[]{"1", "2\nABC", "3\nDEF", "4\nGHI", "5\nJKL", "6\nMNO",
-                "7\nPQRS", "8\nTUV", "9\nWXYZ", "", "0", "⌫"};
-        final Runnable reset = new Runnable() {
-            @Override
-            public void run() {
-                input.setLength(0);
-                updatePasswordDots(dots, 0, includeCancel ? dark : isSettingsDarkMode(activity));
-            }
-        };
-        for (int rowIndex = 0; rowIndex < 4; rowIndex++) {
-            LinearLayout row = new LinearLayout(activity);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            keypad.addView(row, new LinearLayout.LayoutParams(-1, keyHeight));
-            for (int colIndex = 0; colIndex < 3; colIndex++) {
-                final String key = keys[rowIndex * 3 + colIndex];
-                TextView cell = new TextView(activity);
-                cell.setGravity(Gravity.CENTER);
-                SettingsAppearance.Palette keyPalette = new SettingsAppearance.Palette() {
-                    @Override
-                    public void apply(View view, boolean useDark) {
-                        Drawable keyDrawable = launcherKeyboardDrawable(activity, key, useDark);
-                        TextView label = (TextView) view;
-                        label.setText(keyDrawable == null ? keyLabel(key) : "");
-                        SettingsAppearance.background(label,
-                                keyDrawable == null ? keyBackground(useDark) : keyDrawable);
-                        label.setTextColor(useDark ? Color.WHITE : 0xff666666);
-                    }
-                };
-                if (includeCancel) keyPalette.apply(cell, dark);
-                else SettingsAppearance.bind(cell, keyPalette, dark);
-                cell.setTextSize(key.indexOf('\n') >= 0 ? 18 : ("取消".equals(key) ? 20 : 31));
-                cell.setIncludeFontPadding(false);
-                cell.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
-                cell.setSoundEffectsEnabled(true);
-                cell.setHapticFeedbackEnabled(true);
-                cell.setOnTouchListener(new View.OnTouchListener() {
-                    @Override
-                    public boolean onTouch(View v, MotionEvent event) {
-                        if (event == null) {
-                            return true;
-                        }
-                        int action = event.getActionMasked();
-                        if (action == MotionEvent.ACTION_UP
-                                || action == MotionEvent.ACTION_CANCEL) {
-                            v.setPressed(false);
-                            return true;
-                        }
-                        if (action != MotionEvent.ACTION_DOWN) {
-                            return true;
-                        }
-                        if (TextUtils.isEmpty(key)) {
-                            return true;
-                        }
-                        v.setPressed(true);
-                        v.playSoundEffect(android.view.SoundEffectConstants.CLICK);
-                        v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
-                        if ("取消".equals(key)) {
-                            finishPasswordPage(activity, Activity.RESULT_CANCELED, new Runnable() {
-                                @Override
-                                public void run() {
-                                    finishLauncherPasswordVerification();
-                                }
-                            });
-                        } else if ("⌫".equals(key)) {
-                            if (input.length() > 0) {
-                                input.deleteCharAt(input.length() - 1);
-                                updatePasswordDots(dots, input.length(),
-                                        includeCancel ? dark : isSettingsDarkMode(activity));
-                            }
-                        } else if (input.length() < 6) {
-                            input.append(key.charAt(0));
-                            updatePasswordDots(dots, input.length(),
-                                    includeCancel ? dark : isSettingsDarkMode(activity));
-                            if (input.length() == 6 && callback != null) {
-                                callback.onComplete(input.toString(), reset);
-                            }
-                        }
-                        return true;
-                    }
-                });
-                row.addView(cell, new LinearLayout.LayoutParams(0, -1, 1f));
-            }
-        }
-        parent.addView(keypad, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, keyHeight * 4));
-    }
-
-    private static Drawable launcherKeyboardDrawable(Context context, String key, boolean dark) {
-        if (context == null || key == null) {
-            return null;
-        }
-        String name = null;
-        if (key.length() > 0 && key.charAt(0) >= '0' && key.charAt(0) <= '9') {
-            name = "btn_" + key.charAt(0) + (dark ? "_classic_dark" : "_classic_normal");
-        } else if ("⌫".equals(key)) {
-            name = dark ? "btn_delete_classic_dark" : "btn_delete_classic_normal";
-        } else if (TextUtils.isEmpty(key)) {
-            name = dark ? "btn_down_classic_dark" : "btn_down_classic_normal";
-        }
-        if (name == null) {
-            return null;
-        }
-        try {
-            Resources resources = settingsResources(context);
-            int id = resources.getIdentifier(name, "drawable", SETTINGS_PKG);
-        if (id != 0) {
-                Drawable normal = resources.getDrawable(id);
-                return keyboardButtonState(resources, normal);
-            }
-        } catch (Throwable ignored) {
-        }
-        return null;
-    }
-
-    private static Drawable keyboardButtonState(Resources resources, Drawable normal) {
-        if (normal == null) {
-            return null;
-        }
-        StateListDrawable state = new StateListDrawable();
-        Drawable defaultDrawable = normal.getConstantState() == null ? normal
-                : normal.getConstantState().newDrawable(resources);
-        try {
-            int pressedId = resources.getIdentifier("btn_pressed", "drawable", SETTINGS_PKG);
-            if (pressedId != 0) {
-                state.addState(new int[]{android.R.attr.state_pressed},
-                        new android.graphics.drawable.LayerDrawable(new Drawable[]{
-                                normal, resources.getDrawable(pressedId)}));
-            }
-        } catch (Throwable ignored) {
-        }
-        state.addState(new int[]{}, defaultDrawable);
-        return state;
-    }
-
-    private static Drawable keyBackground(boolean dark) {
-        StateListDrawable state = new StateListDrawable();
-        state.addState(new int[]{android.R.attr.state_pressed},
-                colorDrawable(dark ? 0xff3b3b3b : 0xffd5d5d5,
-                        dark ? 0xff202020 : 0xffe6e6e6));
-        state.addState(new int[]{}, colorDrawable(dark ? Color.rgb(12, 12, 12) : Color.WHITE,
-                dark ? 0xff202020 : 0xffe6e6e6));
-        return state;
-    }
-
-    private static Drawable colorDrawable(int color) {
-        return colorDrawable(color, 0);
-    }
-
-    private static Drawable colorDrawable(int color, int strokeColor) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(color);
-        if (strokeColor != 0) {
-            drawable.setStroke(1, strokeColor);
-        }
-        return drawable;
-    }
-
-    private static CharSequence keyLabel(String key) {
-        if (key == null || key.length() <= 1 || "取消".equals(key) || "⌫".equals(key)) {
-            return key == null ? "" : key;
-        }
-        SpannableString text = new SpannableString(key);
-        int split = key.indexOf('\n');
-        if (split >= 0) {
-            text.setSpan(new RelativeSizeSpan(1.65f), 0, split, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            text.setSpan(new RelativeSizeSpan(0.78f), split + 1, key.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        return text;
-    }
-
-    private static String makePasswordDots(int filled) {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < 6; i++) {
-            if (i > 0) out.append("  ");
-            out.append(i < filled ? "●" : "●");
-        }
-        return out.toString();
-    }
-
-    private static int originalPasswordDimen(Context context, String name, int fallback) {
-        if (context == null) return fallback;
-        int id = context.getResources().getIdentifier(name, "dimen", context.getPackageName());
-        return id == 0 ? fallback : context.getResources().getDimensionPixelSize(id);
-    }
-
-    private static LinearLayout makePasswordDotsView(Context context, boolean dark) {
-        LinearLayout row = new LinearLayout(context);
-        row.setGravity(Gravity.CENTER);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        int dotSize = originalPasswordDimen(context, "unlocker_pin_dot_size", dp(context, 15));
-        int dotSpace = originalPasswordDimen(context, "unlocker_pin_space", dp(context, 12));
-        for (int i = 0; i < 6; i++) {
-            View dot = new View(context);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    dotSize, dotSize);
-            if (i > 0) {
-                lp.leftMargin = dotSpace * 2;
-            }
-            row.addView(dot, lp);
-        }
-        updatePasswordDots(row, 0, dark);
-        return row;
-    }
-
-    private static void updatePasswordDots(LinearLayout row, int filled, boolean dark) {
-        if (row == null) {
-            return;
-        }
-        row.setTag(filled);
-        int empty = dark ? Color.rgb(38, 38, 38) : 0xffe4e4e4;
-        int active = dark ? Color.rgb(220, 220, 220) : 0xffffffff;
-        int activeStroke = dark ? Color.rgb(220, 220, 220) : 0xffd8d8d8;
-        int emptyId = dark ? row.getResources().getIdentifier(
-                "pin_dot_empty", "drawable", row.getContext().getPackageName()) : 0;
-        int fullId = dark ? row.getResources().getIdentifier(
-                "pin_dot_full", "drawable", row.getContext().getPackageName()) : 0;
-        for (int i = 0; i < row.getChildCount(); i++) {
-            View dot = row.getChildAt(i);
-            boolean on = i < filled;
-            int originalId = on ? fullId : emptyId;
-            if (originalId != 0) {
-                dot.setBackgroundResource(originalId);
-                continue;
-            }
-            GradientDrawable drawable = new GradientDrawable();
-            drawable.setShape(GradientDrawable.OVAL);
-            drawable.setColor(on ? active : empty);
-            if (on && !dark) {
-                drawable.setStroke(1, activeStroke);
-            }
-            dot.setBackgroundDrawable(drawable);
-        }
-    }
-
-    private static Drawable createLauncherLockIcon(Context context) {
-        try {
-            java.io.InputStream in = context.getAssets().open(
-                    "Textures/1080p/12/lock-anim/lock_icon_0016.png");
-            Bitmap source = BitmapFactory.decodeStream(in);
-            in.close();
-            if (source != null) {
-                return new BitmapDrawable(context.getResources(), source);
-            }
-        } catch (Throwable ignored) {
-        }
-        int w = dp(context, 92);
-        int h = dp(context, 116);
-        Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(Color.rgb(160, 160, 160));
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(context, 6));
-        RectF board = new RectF(dp(context, 14), dp(context, 4), w - dp(context, 14), h - dp(context, 4));
-        canvas.drawRoundRect(board, dp(context, 5), dp(context, 5), paint);
-        canvas.drawLine(board.left, dp(context, 34), board.right, dp(context, 34), paint);
-        paint.setStyle(Paint.Style.FILL);
-        RectF body = new RectF(dp(context, 28), dp(context, 63), w - dp(context, 28), dp(context, 94));
-        canvas.drawRoundRect(body, dp(context, 4), dp(context, 4), paint);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(context, 5));
-        RectF shackle = new RectF(dp(context, 36), dp(context, 50), w - dp(context, 36), dp(context, 75));
-        canvas.drawArc(shackle, 180, -180, false, paint);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.BLACK);
-        canvas.drawCircle(w / 2f, dp(context, 78), dp(context, 4), paint);
-        Path path = new Path();
-        path.moveTo(w / 2f, dp(context, 80));
-        path.lineTo(w / 2f - dp(context, 6), dp(context, 91));
-        path.lineTo(w / 2f + dp(context, 6), dp(context, 91));
-        path.close();
-        canvas.drawPath(path, paint);
-        return new BitmapDrawable(context.getResources(), bitmap);
     }
 
     private static ResolveInfo resolveInfoFromLauncherActivity(PackageManager packageManager,
@@ -10523,7 +8189,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void restoreDefaultWallpaper(final Activity activity) {
+    static void restoreDefaultWallpaper(final Activity activity) {
         logOperation(activity, "ACTION", "restore_default_wallpaper");
         final int generation = WALLPAPER_PICK_GENERATION.incrementAndGet();
         invalidateThemeWallpaperSync();
@@ -10537,8 +8203,7 @@ public final class MaintainedLauncherSettingsHost {
                     @Override public void run() {
                         if (generation != WALLPAPER_PICK_GENERATION.get() || activity.isFinishing()
                                 || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) return;
-                        Toast.makeText(activity, "已恢复默认壁纸", Toast.LENGTH_SHORT).show();
-                        bindWallpaperSettingIcon(activity, activity.getResources(), activity.getWindow().getDecorView());
+                        SmartisanToast.show(activity, "已恢复默认壁纸", Toast.LENGTH_SHORT);
                     }
                 });
             }
@@ -10623,9 +8288,9 @@ public final class MaintainedLauncherSettingsHost {
         Resources resources = getMaintainedResources(activity);
         int current = readLauncherMode(activity);
         if (current == mode) {
-            Toast.makeText(activity, getFormattedString(resources,
+            SmartisanToast.show(activity, getFormattedString(resources,
                     "grid_mode_already_selected", "当前已经是%1$d宫格",
-                    Integer.valueOf(mode)), Toast.LENGTH_SHORT).show();
+                    Integer.valueOf(mode)), Toast.LENGTH_SHORT);
             return;
         }
         String message;
@@ -10659,8 +8324,8 @@ public final class MaintainedLauncherSettingsHost {
         int pageMode = pageModeForLauncherCellCount(mode);
         if (!writeLauncherModePref(context, mode)) {
             logOperation(context, "GRID_MIGRATION", "private_pref_commit_failed mode=" + mode);
-            Toast.makeText(context, getString(context, "grid_mode_save_failed",
-                    "桌面宫格设置保存失败"), Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(context, getString(context, "grid_mode_save_failed",
+                    "桌面宫格设置保存失败"), Toast.LENGTH_SHORT);
             return;
         }
         int multiBlockMode = mode == 20 ? 0x50 : 0x30;
@@ -11251,13 +8916,13 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static ThemeEntry[] allThemeEntries() {
+    static ThemeEntry[] allThemeEntries() {
         ThemeEntry[] entries = Arrays.copyOf(LOCAL_THEMES, LOCAL_THEMES.length + ONLINE_THEMES.length);
         System.arraycopy(ONLINE_THEMES, 0, entries, LOCAL_THEMES.length, ONLINE_THEMES.length);
         return entries;
     }
 
-    private static final class ThemeListState {
+    static final class ThemeListState {
         final java.util.HashSet<String> installed = new java.util.HashSet<String>();
         final java.util.HashMap<String, int[]> downloads = new java.util.HashMap<String, int[]>();
         String currentThemeId;
@@ -11288,7 +8953,7 @@ public final class MaintainedLauncherSettingsHost {
         return state;
     }
 
-    private static List<ThemeEntry> themeEntriesFor(ThemeListState state, boolean local) {
+    static List<ThemeEntry> themeEntriesFor(ThemeListState state, boolean local) {
         ArrayList<ThemeEntry> result = new ArrayList<ThemeEntry>();
         for (int i = 0; i < LOCAL_THEMES.length; i++) {
             if (local) {
@@ -11305,7 +8970,7 @@ public final class MaintainedLauncherSettingsHost {
         return result;
     }
 
-    private static int indexOf(ThemeEntry[] entries, ThemeEntry entry) {
+    static int indexOf(ThemeEntry[] entries, ThemeEntry entry) {
         if (entry == null) {
             return 0;
         }
@@ -11317,7 +8982,7 @@ public final class MaintainedLauncherSettingsHost {
         return 0;
     }
 
-    private static void bindThemeDots(final Activity activity, final SettingsResourceContext context,
+    static void bindThemeDots(final Activity activity, final SettingsResourceContext context,
                                       final Resources resources, final LinearLayout dots,
                                       final ThemeEntry[] entries, final int[] selected,
                                       final ImageView previewImg, final TextView btnOk,
@@ -11377,7 +9042,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void updateThemeDetail(final Activity activity, final Resources resources,
+    static void updateThemeDetail(final Activity activity, final Resources resources,
                                           final ThemeEntry entry, ImageView previewImg,
                                           final TextView btnOk, final View btnDownload, final View statusIcon) {
         if (entry == null) {
@@ -11589,7 +9254,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void showConfirmDialog(final Activity activity, String title, String message, String negative, String positive, final View.OnClickListener positiveClick) {
+    static void showConfirmDialog(final Activity activity, String title, String message, String negative, String positive, final View.OnClickListener positiveClick) {
         showConfirmDialog(activity, title, message, negative, positive, null, positiveClick, null);
     }
 
@@ -11598,7 +9263,7 @@ public final class MaintainedLauncherSettingsHost {
         showConfirmDialog(activity, title, message, negative, positive, positiveClick);
     }
 
-    private static void showDialogWithNavigation(Dialog dialog) {
+    static void showDialogWithNavigation(Dialog dialog) {
         applyNavigationBarToWindow(dialog.getContext(), dialog.getWindow());
         dialog.show();
         Window window = dialog.getWindow();
@@ -11609,20 +9274,20 @@ public final class MaintainedLauncherSettingsHost {
         applyNavigationBarToWindow(dialog.getContext(), window);
     }
 
-    private static void showConfirmDialog(final Activity activity, String title, String message,
+    static void showConfirmDialog(final Activity activity, String title, String message,
             String negative, String positive, final View.OnClickListener positiveClick,
             final Runnable dismissed) {
         showConfirmDialog(activity, title, message, negative, positive, null, positiveClick, dismissed);
     }
 
-    private static void showChoiceDialog(final Activity activity, String title, String message,
+    static void showChoiceDialog(final Activity activity, String title, String message,
             String negative, String positive, final View.OnClickListener negativeClick,
             final View.OnClickListener positiveClick) {
         showConfirmDialog(activity, title, message, negative, positive,
                 negativeClick, positiveClick, null);
     }
 
-    private static void showConfirmDialog(final Activity activity, String title, String message,
+    static void showConfirmDialog(final Activity activity, String title, String message,
             String negative, String positive, final View.OnClickListener negativeClick,
             final View.OnClickListener positiveClick, final Runnable dismissed) {
         final Dialog dialog = new Dialog(activity);
@@ -11707,22 +9372,22 @@ public final class MaintainedLauncherSettingsHost {
             next = 0;
         }
         writePageAnimation(context, next);
-        Toast.makeText(context, "桌面翻页动画：" + animName(next), Toast.LENGTH_SHORT).show();
+        SmartisanToast.show(context, "桌面翻页动画：" + animName(next), Toast.LENGTH_SHORT);
     }
 
-    private static void savePageAnimation(Activity activity, int value) {
+    static void savePageAnimation(Activity activity, int value) {
         int target = isTransparentThemeEnabled(activity) ? 0 : value;
         writePageAnimation(activity, target);
         refreshPageAnimation(target);
-        Toast.makeText(activity, "桌面翻页动画：" + animName(target), Toast.LENGTH_SHORT).show();
+        SmartisanToast.show(activity, "桌面翻页动画：" + animName(target), Toast.LENGTH_SHORT);
     }
 
-    private static void forceDefaultPageAnimation(Context context) {
+    static void forceDefaultPageAnimation(Context context) {
         writePageAnimation(context, 0);
         refreshPageAnimation(0);
     }
 
-    private static int readPageAnimation(Context context) {
+    static int readPageAnimation(Context context) {
         if (isTransparentThemeEnabled(context)) {
             return 0;
         }
@@ -11809,12 +9474,12 @@ public final class MaintainedLauncherSettingsHost {
             if (Boolean.TRUE.equals(handler.getMethod("Xf").invoke(transition))
                     || Boolean.TRUE.equals(handler.getMethod("Wf").invoke(transition))) {
                 Log.i(LOG_TAG, "THEME_SUBMISSION_BUSY theme=" + id);
-                Toast.makeText(activity, "正在切换桌面主题，请稍后再试", Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(activity, "正在切换桌面主题，请稍后再试", Toast.LENGTH_SHORT);
                 return;
             }
         } catch (ReflectiveOperationException error) {
             Log.w(LOG_TAG, "THEME_SUBMISSION_STATE_UNAVAILABLE", error);
-            Toast.makeText(activity, "暂时无法切换桌面主题", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "暂时无法切换桌面主题", Toast.LENGTH_SHORT);
             return;
         }
         invalidateThemeWallpaperSync();
@@ -12225,7 +9890,7 @@ public final class MaintainedLauncherSettingsHost {
             dialogClass.getMethod("setMessage", String.class).invoke(dialog, "正在加载主题");
             dialogClass.getMethod("show").invoke(dialog);
         } catch (Throwable t) {
-            Toast.makeText(activity, "正在加载主题", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "正在加载主题", Toast.LENGTH_SHORT);
         }
     }
 
@@ -12360,7 +10025,7 @@ public final class MaintainedLauncherSettingsHost {
             }
         }
         if (uri == null) {
-            Toast.makeText(activity, "未找到下载的安装包，请重新下载", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "未找到下载的安装包，请重新下载", Toast.LENGTH_SHORT);
             return;
         }
         Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -12373,7 +10038,7 @@ public final class MaintainedLauncherSettingsHost {
                 monitorThemeInstall(activity, entry, btnOk, btnDownload, statusIcon, 0);
             }
         } catch (Throwable t) {
-            Toast.makeText(activity, "无法拉起安装程序: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            SmartisanToast.show(activity, "无法拉起安装程序: " + t.getMessage(), Toast.LENGTH_LONG);
         }
     }
 
@@ -12419,14 +10084,14 @@ public final class MaintainedLauncherSettingsHost {
                     .putLong(String.valueOf(id), id)
                     .putString(String.valueOf(id) + ".path", out.getAbsolutePath())
                     .commit();
-            Toast.makeText(activity, "已开始下载：" + entry.name, Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "已开始下载：" + entry.name, Toast.LENGTH_SHORT);
             return id;
         } catch (Throwable t) {
             if (!LauncherNetworkPolicy.isEnabled()) return -1;
             try {
                 activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             } catch (Throwable ignored) {
-                Toast.makeText(activity, "无法打开主题下载地址", Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(activity, "无法打开主题下载地址", Toast.LENGTH_SHORT);
             }
             return -1;
         }
@@ -12446,7 +10111,7 @@ public final class MaintainedLauncherSettingsHost {
                 DownloadManager manager = (DownloadManager) activity.getSystemService(Context.DOWNLOAD_SERVICE);
                 if (manager == null) {
                     if (btnDownload != null) btnDownload.setEnabled(true);
-                    Toast.makeText(activity, "系统下载服务不可用", Toast.LENGTH_SHORT).show();
+                    SmartisanToast.show(activity, "系统下载服务不可用", Toast.LENGTH_SHORT);
                     return;
                 }
                 Cursor cursor = null;
@@ -12455,7 +10120,7 @@ public final class MaintainedLauncherSettingsHost {
                     if (cursor == null || !cursor.moveToFirst()) {
                         clearThemeDownloadRecord(activity, entry);
                         if (btnDownload != null) btnDownload.setEnabled(true);
-                        Toast.makeText(activity, "下载任务已失效，请重新下载", Toast.LENGTH_SHORT).show();
+                        SmartisanToast.show(activity, "下载任务已失效，请重新下载", Toast.LENGTH_SHORT);
                         updateThemeDetail(activity, getMaintainedResources(activity), entry, null,
                                 btnOk, btnDownload, statusIcon);
                         return;
@@ -12464,7 +10129,7 @@ public final class MaintainedLauncherSettingsHost {
                     int downloaded = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
                     int total = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
                     if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                        Toast.makeText(activity, entry.name + " 下载完成，正在启动安装...", Toast.LENGTH_LONG).show();
+                        SmartisanToast.showCrossApp(activity, entry.name + " 下载完成，正在启动安装...", Toast.LENGTH_LONG);
                         installApk(activity, downloadId, entry, btnOk, btnDownload, statusIcon);
                         if (btnDownload != null) {
                             btnDownload.setEnabled(true);
@@ -12475,7 +10140,7 @@ public final class MaintainedLauncherSettingsHost {
                         return;
                     }
                     if (status == DownloadManager.STATUS_FAILED) {
-                        Toast.makeText(activity, entry.name + " 下载失败", Toast.LENGTH_SHORT).show();
+                        SmartisanToast.show(activity, entry.name + " 下载失败", Toast.LENGTH_SHORT);
                         if (btnDownload != null) {
                             btnDownload.setEnabled(true);
                         }
@@ -12490,7 +10155,7 @@ public final class MaintainedLauncherSettingsHost {
                 } catch (Throwable error) {
                     Log.w(LOG_TAG, "THEME_DOWNLOAD_QUERY_FAILED", error);
                     if (btnDownload != null) btnDownload.setEnabled(true);
-                    Toast.makeText(activity, "无法读取下载状态，请重试", Toast.LENGTH_SHORT).show();
+                    SmartisanToast.show(activity, "无法读取下载状态，请重试", Toast.LENGTH_SHORT);
                     return;
                 } finally {
                     if (cursor != null) {
@@ -12521,7 +10186,7 @@ public final class MaintainedLauncherSettingsHost {
                     return;
                 }
                 if (packageInstalled(activity, entry.pkg)) {
-                    Toast.makeText(activity, "已安装：" + entry.name, Toast.LENGTH_SHORT).show();
+                    SmartisanToast.show(activity, "已安装：" + entry.name, Toast.LENGTH_SHORT);
                     clearThemeDownloadRecord(activity, entry);
                     updateThemeDetail(activity, getMaintainedResources(activity), entry, null, btnOk, btnDownload, statusIcon);
                 } else {
@@ -12558,7 +10223,7 @@ public final class MaintainedLauncherSettingsHost {
             }
             onSettingsExternalLaunch(activity);
             activity.requestPermissions(new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"}, 2301);
-            Toast.makeText(activity, "请允许存储权限后再次下载主题", Toast.LENGTH_SHORT).show();
+            SmartisanToast.showCrossApp(activity, "请允许存储权限后再次下载主题", Toast.LENGTH_SHORT);
             return false;
         } catch (Throwable ignored) {
             return true;
@@ -12671,7 +10336,7 @@ public final class MaintainedLauncherSettingsHost {
         showDefaultHomePage(activity, true);
     }
 
-    private static Dialog showSmartisanProgressDialog(Activity activity, String message) {
+    static Dialog showSmartisanProgressDialog(Activity activity, String message) {
         try {
             Class<?> dialogClass = Class.forName("smartisanos.app.SmartisanProgressDialog");
             Object value = dialogClass.getConstructor(Context.class).newInstance(activity);
@@ -12733,7 +10398,7 @@ public final class MaintainedLauncherSettingsHost {
         return value == null ? 0L : value.longValue();
     }
 
-    private static void dismissDialog(Dialog dialog) {
+    static void dismissDialog(Dialog dialog) {
         if (dialog == null) return;
         try {
             if (dialog.isShowing()) dialog.dismiss();
@@ -12756,7 +10421,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static int readLauncherMode(Context context) {
+    static int readLauncherMode(Context context) {
         try {
             SharedPreferences prefs = context.getSharedPreferences("com.smartisanos.launcher_prefs", 0);
             int mode = prefs.getInt("prefs_key_launcher_mode", -1);
@@ -12790,11 +10455,11 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static boolean readSystemBool(Context context, String key, boolean def) {
+    static boolean readSystemBool(Context context, String key, boolean def) {
         return LauncherSettingBridge.readBool(context, key, def);
     }
 
-    private static void clickToast(Context context, Resources resources, View root, String idName, String message) {
+    static void clickToast(Context context, Resources resources, View root, String idName, String message) {
         click(context, resources, root, idName, toastClick(context, message));
     }
 
@@ -12810,7 +10475,7 @@ public final class MaintainedLauncherSettingsHost {
     private static Runnable sUpdateBadgePoll;
     private static long sUpdateCheckId;
 
-    private static void bindUpdateBadge(Activity activity, View versionView) {
+    static void bindUpdateBadge(Activity activity, View versionView) {
         if (!(versionView instanceof TextView)) return;
         sUpdateBadgeView = new WeakReference<>(versionView);
         renderUpdateBadge(activity);
@@ -12879,11 +10544,150 @@ public final class MaintainedLauncherSettingsHost {
         scheduleUpdateBadgeCheck(context, 0L);
     }
 
-    private static void checkForUpdates(final Activity activity) {
-        checkForUpdates(activity.getApplicationContext(), activity);
+    static void checkForUpdates(final Activity activity) {
+        UpdateSettingsPage.show(activity);
     }
 
-    private static void checkForUpdates(final Context app, final Activity activity) {
+    static void requestInteractiveUpdateCheck(final Activity activity,
+            final Resources resources, final UpdateSettingsPage.CheckCallback callback) {
+        if (activity == null || callback == null) return;
+        final Context app = activity.getApplicationContext();
+        final long networkGeneration = LauncherNetworkPolicy.currentGeneration();
+        if (networkGeneration < 0L) {
+            callback.onOutcome(new UpdateSettingsPage.CheckOutcome(
+                    "桌面联网已关闭",
+                    getString(resources, "launcher_network_required",
+                            "请在「强迫症选项」中开启桌面联网后再检查更新。"),
+                    null, false, null, null, null, null, null));
+            return;
+        }
+        final long checkId = ++sUpdateCheckId;
+        app.getSharedPreferences(UPDATE_BADGE_PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(UPDATE_BADGE_LAST_CHECK, System.currentTimeMillis())
+                .putBoolean(UPDATE_BADGE_LAST_CHECK_SUCCEEDED, false).apply();
+        scheduleUpdateBadgeCheck(app, 0L);
+        logOperation(activity, "ACTION", "check_for_updates");
+        final Handler handler = new Handler(Looper.getMainLooper());
+        new Thread(new Runnable() {
+            public void run() {
+                HttpURLConnection conn = null;
+                try {
+                    URL url = new URL(UPDATE_RELEASE_API);
+                    conn = LauncherNetworkPolicy.open(url, networkGeneration);
+                    conn.setConnectTimeout(8000);
+                    conn.setReadTimeout(10000);
+                    conn.setRequestProperty("Accept", "application/json");
+                    int code = conn.getResponseCode();
+                    if (code == 404) {
+                        postUpdateCheckResult(handler, checkId, networkGeneration, new Runnable() {
+                            public void run() {
+                                rememberUpdateBadge(app, 0);
+                                callback.onOutcome(new UpdateSettingsPage.CheckOutcome(
+                                        "暂无可用更新",
+                                        getFormattedString(resources, "update_no_published_release",
+                                                "当前仓库还没有发布 Release\n当前版本：%1$s\n\n后续发布桌面 APK 后，这里会提示下载更新。",
+                                                appVersion(activity)),
+                                        null, false, null, null, null, null, null));
+                            }
+                        });
+                        return;
+                    }
+                    if (code < 200 || code >= 300) throw new IllegalStateException("HTTP " + code);
+                    String json = readText(conn.getInputStream());
+                    JSONObject release = softwareReleaseFromResponse(json);
+                    final JSONObject latest = release == null ? null : release.optJSONObject("latest");
+                    if (latest == null) {
+                        postUpdateCheckResult(handler, checkId, networkGeneration, new Runnable() {
+                            public void run() {
+                                rememberUpdateBadge(app, 0);
+                                callback.onOutcome(new UpdateSettingsPage.CheckOutcome(
+                                        "暂无可用更新",
+                                        getFormattedString(resources, "update_no_release",
+                                                "当前没有找到桌面软件 Release\n当前版本：%1$s", appVersion(activity)),
+                                        null, false, null, null, null, null, null));
+                            }
+                        });
+                        return;
+                    }
+                    final int latestVersionCode = latest.optInt("version_code", 0);
+                    final String tag = "vc" + latestVersionCode;
+                    final String name = latest.optString("version_name", "");
+                    final String body = latest.optString("changelog", "");
+                    final String apkUrl = latest.optString("apk_url", "");
+                    final String sha256 = latest.optString("sha256", "");
+                    final String apkName = latest.optString("file_name", "smartisan-launcher-update.apk");
+                    final String finalApkUrl = apkUrl.startsWith("/")
+                            ? "https://icon.fangbianmian.fun" + apkUrl : apkUrl;
+                    final String finalName = name.isEmpty() ? tag : name + " (" + latestVersionCode + ")";
+                    final boolean allowedReleaseUrl = isAllowedOtaReleaseUrl(finalApkUrl);
+                    postUpdateCheckResult(handler, checkId, networkGeneration, new Runnable() {
+                        public void run() {
+                            boolean installable = latestVersionCode > 0
+                                    && "com.smartisanos.launcher".equals(latest.optString("package_name", ""))
+                                    && allowedReleaseUrl
+                                    && sha256.length() == 64 && isHexString(sha256);
+                            if (installable) rememberUpdateBadge(app, latestVersionCode);
+                            int versionComparison = latestVersionCode > appVersionCode(activity) ? 1
+                                    : (latestVersionCode < appVersionCode(activity) ? -1 : 0);
+                            if (latestVersionCode <= 0 || !"com.smartisanos.launcher".equals(
+                                    latest.optString("package_name", ""))) {
+                                callback.onOutcome(new UpdateSettingsPage.CheckOutcome(
+                                        "更新信息校验失败", "OTA 信息与锤子桌面不匹配，已停止更新。",
+                                        null, false, null, null, null, null, null));
+                                return;
+                            }
+                            if (!allowedReleaseUrl) {
+                                callback.onOutcome(new UpdateSettingsPage.CheckOutcome(
+                                        "暂无可下载安装包",
+                                        getFormattedString(resources, "update_release_without_apk",
+                                                "已找到线上版本：%1$s\n但该 Release 没有桌面主 APK 安装包\n当前版本：%2$s",
+                                                finalName, appVersion(activity)),
+                                        null, false, null, null, null, null, null));
+                                return;
+                            }
+                            if (versionComparison <= 0) {
+                                callback.onOutcome(new UpdateSettingsPage.CheckOutcome(
+                                        "当前已是最新版本",
+                                        "线上版本与当前版本一致，无需更新。",
+                                        null, false, null, null, null, null, null));
+                                return;
+                            }
+                            if (sha256.length() != 64 || !isHexString(sha256)) {
+                                callback.onOutcome(new UpdateSettingsPage.CheckOutcome(
+                                        "安装包摘要无效", "服务器返回的安装包摘要无效，已停止更新。",
+                                        null, false, null, null, null, null, null));
+                                return;
+                            }
+                            CachedUpdateDownload cached = cachedUpdateDownload(
+                                    activity, tag, apkName, sha256);
+                            callback.onOutcome(new UpdateSettingsPage.CheckOutcome(
+                                    getString(resources, "update_available_title", "发现新版本"),
+                                    getFormattedString(resources, "update_found_message",
+                                            "发现线上版本：%1$s\n当前版本：%2$s",
+                                            finalName, appVersion(activity)),
+                                    body, true, finalApkUrl, apkName, tag, sha256, cached));
+                        }
+                    });
+                } catch (Throwable t) {
+                    final String error = shortError(t);
+                    postUpdateCheckResult(handler, checkId, networkGeneration, new Runnable() {
+                        public void run() {
+                            callback.onOutcome(new UpdateSettingsPage.CheckOutcome(
+                                    "检查更新失败",
+                                    getFormattedString(resources, "update_info_failed",
+                                            "无法获取线上版本信息\n当前版本：%1$s\n\n%2$s",
+                                            appVersion(activity), error),
+                                    null, false, null, null, null, null, null));
+                        }
+                    });
+                } finally {
+                    if (conn != null) LauncherNetworkPolicy.close(conn);
+                }
+            }
+        }, "launcher-update-check").start();
+    }
+
+    static void checkForUpdates(final Context app, final Activity activity) {
         final boolean interactive = activity != null;
         if (interactive && !requireLauncherNetwork(activity)) return;
         final long networkGeneration = LauncherNetworkPolicy.currentGeneration();
@@ -12897,8 +10701,8 @@ public final class MaintainedLauncherSettingsHost {
         final Resources resources = interactive ? getMaintainedResources(activity) : null;
         final String checkTitle = interactive ? getString(resources, "check_update_title", "检查更新") : null;
         if (interactive) {
-            Toast.makeText(activity, getString(resources, "update_checking", "正在检查更新…"),
-                    Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, getString(resources, "update_checking", "正在检查更新…"),
+                    Toast.LENGTH_SHORT);
         }
         final Handler handler = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {
@@ -13018,10 +10822,10 @@ public final class MaintainedLauncherSettingsHost {
                                     }
                                     if (cached != null && (cached.status == DownloadManager.STATUS_RUNNING
                                             || cached.status == DownloadManager.STATUS_PENDING)) {
-                                        Toast.makeText(activity, getString(resources,
+                                        SmartisanToast.show(activity, getString(resources,
                                                 "update_download_in_background",
                                                 "更新包正在后台下载，请稍后安装"),
-                                                Toast.LENGTH_SHORT).show();
+                                                Toast.LENGTH_SHORT);
                                         return;
                                     }
                                     downloadUpdateApk(activity, finalApkUrl, finalApkName, tag, sha256);
@@ -13169,7 +10973,7 @@ public final class MaintainedLauncherSettingsHost {
         return out;
     }
 
-    private static void installVerifiedUpdateApk(Activity activity, long downloadId) {
+    static void installVerifiedUpdateApk(Activity activity, long downloadId) {
         final Activity owner = activity;
         new Thread(new Runnable() {
             public void run() {
@@ -13209,7 +11013,7 @@ public final class MaintainedLauncherSettingsHost {
             String path = prefs.getString(PREF_UPDATE_DOWNLOAD_ID + ".path", "");
             return verifyUpdateApkFile(context, new File(path), false);
         } catch (Throwable error) {
-            Toast.makeText(context, "无法校验更新包，请重新下载", Toast.LENGTH_LONG).show();
+            SmartisanToast.show(context, "无法校验更新包，请重新下载", Toast.LENGTH_LONG);
             return false;
         }
     }
@@ -13224,7 +11028,7 @@ public final class MaintainedLauncherSettingsHost {
                     .getString(PREF_UPDATE_DOWNLOAD_ID + ".sha256", "");
             if (apk == null || !apk.isFile() || expected == null || expected.length() != 64
                     || !isHexString(expected)) {
-                Toast.makeText(context, "缺少有效的更新包校验信息，请重新检查更新", Toast.LENGTH_LONG).show();
+                SmartisanToast.show(context, "缺少有效的更新包校验信息，请重新检查更新", Toast.LENGTH_LONG);
                 return false;
             }
             java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
@@ -13242,12 +11046,12 @@ public final class MaintainedLauncherSettingsHost {
             }
             if (!expected.equalsIgnoreCase(actual.toString())) {
                 if (deleteOnMismatch) apk.delete();
-                Toast.makeText(context, "更新包校验失败，请重新下载", Toast.LENGTH_LONG).show();
+                SmartisanToast.show(context, "更新包校验失败，请重新下载", Toast.LENGTH_LONG);
                 return false;
             }
             return true;
         } catch (Throwable error) {
-            Toast.makeText(context, "更新包校验失败，请重新下载", Toast.LENGTH_LONG).show();
+            SmartisanToast.show(context, "更新包校验失败，请重新下载", Toast.LENGTH_LONG);
             return false;
         }
     }
@@ -13264,6 +11068,11 @@ public final class MaintainedLauncherSettingsHost {
     }
 
     private static void downloadUpdateApk(Activity activity, String url, String name, String tag, String sha256) {
+        downloadUpdateApk(activity, url, name, tag, sha256, showUpdateDownloadProgress(activity));
+    }
+
+    static void downloadUpdateApk(Activity activity, String url, String name, String tag,
+            String sha256, UpdateSettingsPage.UpdateDownloadProgress progressUi) {
         try {
             // App-specific update storage needs no shared-storage permission.
             File dir = activity.getExternalFilesDir(null);
@@ -13283,17 +11092,18 @@ public final class MaintainedLauncherSettingsHost {
             }
             cancelUpdateNotification(activity);
             cancelPreviousUpdateDownload(activity);
-            Toast.makeText(activity, "已开始下载更新包", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "已开始下载更新包", Toast.LENGTH_SHORT);
             activity.getSharedPreferences(THEME_DOWNLOAD_PREFS, Context.MODE_PRIVATE)
                     .edit().putString(PREF_UPDATE_DOWNLOAD_ID + ".sha256", sha256).commit();
             downloadUpdateApkWithDownloadManager(activity, updateDownloadCandidates(tag, name, url), out, tag,
-                    showUpdateDownloadProgress(activity));
+                    progressUi);
         } catch (Throwable t) {
+            dismissUpdateDownloadProgress(progressUi);
             if (!LauncherNetworkPolicy.isEnabled()) return;
             try {
                 activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             } catch (Throwable ignored) {
-                Toast.makeText(activity, "无法下载更新包", Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(activity, "无法下载更新包", Toast.LENGTH_SHORT);
             }
         }
     }
@@ -13314,7 +11124,7 @@ public final class MaintainedLauncherSettingsHost {
 
     private static void downloadUpdateApkWithDownloadManager(final Activity activity, final String[] urls,
                                                              final File out, final String tag,
-                                                             final UpdateDownloadProgress ui) {
+                                                             final UpdateSettingsPage.UpdateDownloadProgress ui) {
         if (!requireLauncherNetwork(activity)) {
             dismissUpdateDownloadProgress(ui);
             return;
@@ -13324,7 +11134,7 @@ public final class MaintainedLauncherSettingsHost {
 
     private static void downloadUpdateApkWithDownloadManager(final Activity activity, final String[] urls,
                                                              final File out, final String tag,
-                                                             final UpdateDownloadProgress ui,
+                                                             final UpdateSettingsPage.UpdateDownloadProgress ui,
                                                              final int index) {
         if (!LauncherNetworkPolicy.isEnabled()) {
             dismissUpdateDownloadProgress(ui);
@@ -13375,12 +11185,12 @@ public final class MaintainedLauncherSettingsHost {
             }
             dismissUpdateDownloadProgress(ui);
             notifyUpdateDownload(activity, "更新包下载失败", 0, true);
-            Toast.makeText(activity, "更新包下载失败", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "更新包下载失败", Toast.LENGTH_SHORT);
         }
     }
 
     private static void downloadUpdateApkDirect(final Activity activity, final String[] urls,
-                                                final File out, final UpdateDownloadProgress ui) {
+                                                final File out, final UpdateSettingsPage.UpdateDownloadProgress ui) {
         final long networkGeneration = LauncherNetworkPolicy.currentGeneration();
         if (networkGeneration < 0) {
             dismissUpdateDownloadProgress(ui);
@@ -13479,7 +11289,7 @@ public final class MaintainedLauncherSettingsHost {
                             dismissUpdateDownloadProgress(ui);
                             notifyUpdateDownload(activity, "下载完成，点击可手动安装", 100, true, out);
                             if (!LauncherNetworkPolicy.isCurrent(networkGeneration)) return;
-                            Toast.makeText(activity, "更新包下载完成，正在启动安装...", Toast.LENGTH_LONG).show();
+                            SmartisanToast.showCrossApp(activity, "更新包下载完成，正在启动安装...", Toast.LENGTH_LONG);
                             installApkFile(activity, out);
                         }
                     });
@@ -13489,7 +11299,7 @@ public final class MaintainedLauncherSettingsHost {
                             dismissUpdateDownloadProgress(ui);
                             String error = "下载失败: " + shortError(t);
                             notifyUpdateDownload(activity, error, 0, true);
-                            Toast.makeText(activity, "更新包" + error, Toast.LENGTH_LONG).show();
+                            SmartisanToast.show(activity, "更新包" + error, Toast.LENGTH_LONG);
                         }
                     });
                 } finally {
@@ -13544,73 +11354,22 @@ public final class MaintainedLauncherSettingsHost {
         throw new IllegalStateException("Too many redirects");
     }
 
-    private static UpdateDownloadProgress showUpdateDownloadProgress(Activity activity) {
-        return showApkDownloadProgress(activity, "检查更新", "正在下载更新包...");
+    private static UpdateSettingsPage.UpdateDownloadProgress showUpdateDownloadProgress(Activity activity) {
+        return UpdateSettingsPage.showApkDownloadProgress(activity, "检查更新", "正在下载更新包...");
     }
 
-    private static UpdateDownloadProgress showApkDownloadProgress(Activity activity, String title, String initialMessage) {
-        final UpdateDownloadProgress ui = new UpdateDownloadProgress();
-        try {
-            final Dialog dialog = new Dialog(activity);
-            LinearLayout root = new LinearLayout(activity);
-            prepareSmartisanDialogRoot(activity, root);
-
-            TextView titleView = smartisanDialogTitle(activity, title);
-            root.addView(titleView, new LinearLayout.LayoutParams(-1, dp(activity, 53)));
-            root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-            int padding = dp(activity, 26);
-            LinearLayout content = new LinearLayout(activity);
-            content.setOrientation(LinearLayout.VERTICAL);
-            content.setPadding(padding, dp(activity, 20), padding, dp(activity, 20));
-
-            TextView message = new TextView(activity);
-            message.setText(initialMessage);
-            message.setTextSize(14);
-            message.setTextColor(0xff666666);
-            message.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-            content.addView(message, new LinearLayout.LayoutParams(-1, -2));
-
-            ProgressBar progress = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
-            progress.setIndeterminate(true);
-            progress.setMax(100);
-            LinearLayout.LayoutParams progressLp = new LinearLayout.LayoutParams(-1, dp(activity, 8));
-            progressLp.topMargin = dp(activity, 18);
-            content.addView(progress, progressLp);
-            root.addView(content, new LinearLayout.LayoutParams(-1, -2));
-            root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-            TextView backgroundButton = smartisanDialogActionButton(activity, "后台下载", false, 0);
-            backgroundButton.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    dialog.dismiss();
-                }
-            });
-            root.addView(backgroundButton, new LinearLayout.LayoutParams(-1, dp(activity, 47)));
-            setSmartisanDialogContent(dialog, root);
-            Window window = dialog.getWindow();
-            if (window != null) window.setBackgroundDrawableResource(android.R.color.transparent);
-            showDialogWithNavigation(dialog);
-            Window shown = dialog.getWindow();
-            if (shown != null) {
-                int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
-                shown.setLayout(Math.min(dp(activity, 380), screenWidth - dp(activity, 32)), -2);
-            }
-            ui.dialog = dialog;
-            ui.message = message;
-            ui.progress = progress;
-        } catch (Throwable ignored) {
-        }
-        return ui;
+    private static UpdateSettingsPage.UpdateDownloadProgress showApkDownloadProgress(
+            Activity activity, String title, String initialMessage) {
+        return UpdateSettingsPage.showApkDownloadProgress(activity, title, initialMessage);
     }
 
     private static void monitorUpdateDownload(final Activity activity, final long downloadId,
-                                              final UpdateDownloadProgress ui) {
+                                              final UpdateSettingsPage.UpdateDownloadProgress ui) {
         monitorUpdateDownload(activity, downloadId, ui, null, null, null, 0);
     }
 
     private static void monitorUpdateDownload(final Activity activity, final long downloadId,
-                                              final UpdateDownloadProgress ui, final String[] urls,
+                                              final UpdateSettingsPage.UpdateDownloadProgress ui, final String[] urls,
                                               final File out, final String tag, final int index) {
         final Handler handler = new Handler(Looper.getMainLooper());
         handler.post(new Runnable() {
@@ -13625,7 +11384,7 @@ public final class MaintainedLauncherSettingsHost {
                     if (cursor == null || !cursor.moveToFirst()) {
                         dismissUpdateDownloadProgress(ui);
                         notifyUpdateDownload(activity, "下载任务已失效，请重新下载", 0, true);
-                        Toast.makeText(activity, "下载任务已失效，请重新下载", Toast.LENGTH_SHORT).show();
+                        SmartisanToast.show(activity, "下载任务已失效，请重新下载", Toast.LENGTH_SHORT);
                         return;
                     }
                     int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
@@ -13635,7 +11394,7 @@ public final class MaintainedLauncherSettingsHost {
                     if (status == DownloadManager.STATUS_SUCCESSFUL) {
                         dismissUpdateDownloadProgress(ui);
                         notifyUpdateDownload(activity, "下载完成，点击可手动安装", 100, true, downloadId);
-                        Toast.makeText(activity, "更新包下载完成，正在启动安装...", Toast.LENGTH_LONG).show();
+                        SmartisanToast.showCrossApp(activity, "更新包下载完成，正在启动安装...", Toast.LENGTH_LONG);
                         installVerifiedUpdateApk(activity, downloadId);
                         return;
                     }
@@ -13651,7 +11410,7 @@ public final class MaintainedLauncherSettingsHost {
                         } else {
                             dismissUpdateDownloadProgress(ui);
                             notifyUpdateDownload(activity, "更新包下载失败", 0, true);
-                            Toast.makeText(activity, "更新包下载失败", Toast.LENGTH_SHORT).show();
+                            SmartisanToast.show(activity, "更新包下载失败", Toast.LENGTH_SHORT);
                         }
                         return;
                     }
@@ -13670,21 +11429,9 @@ public final class MaintainedLauncherSettingsHost {
         });
     }
 
-    private static void updateUpdateProgressUi(Activity activity, UpdateDownloadProgress ui,
-                                               String message, int percent) {
-        if (ui == null || ui.message == null || ui.progress == null) {
-            return;
-        }
-        try {
-            ui.message.setText(message);
-            if (percent >= 0) {
-                ui.progress.setIndeterminate(false);
-                ui.progress.setProgress(percent);
-            } else {
-                ui.progress.setIndeterminate(true);
-            }
-        } catch (Throwable ignored) {
-        }
+    private static void updateUpdateProgressUi(Activity activity,
+            UpdateSettingsPage.UpdateDownloadProgress ui, String message, int percent) {
+        UpdateSettingsPage.updateProgressUi(ui, message, percent);
     }
 
     public static synchronized void prepareLauncherDeferredTasks(Activity activity) {
@@ -13845,7 +11592,7 @@ public final class MaintainedLauncherSettingsHost {
         return enabled && granted;
     }
 
-    private static void bindSearchContactsSwitch(final Activity activity, final Resources resources, View root) {
+    static void bindSearchContactsSwitch(final Activity activity, final Resources resources, View root) {
         View view = find(resources, root, "item_id_search_contacts_enabled");
         if (!(view instanceof SettingItemSwitch)) return;
         final SettingItemSwitch item = (SettingItemSwitch) view;
@@ -13869,11 +11616,11 @@ public final class MaintainedLauncherSettingsHost {
         }});
     }
 
-    private static void qsPerf(long session, String event) {
+    static void qsPerf(long session, String event) {
         qsPerf(session, event, null);
     }
 
-    private static void qsPerf(long session, String event, String detail) {
+    static void qsPerf(long session, String event, String detail) {
         StringBuilder message = new StringBuilder(96)
                 .append("session=").append(session)
                 .append(" event=").append(event)
@@ -13884,7 +11631,7 @@ public final class MaintainedLauncherSettingsHost {
         Log.e(QS_PERF_TAG, message.toString());
     }
 
-    private static void qsShow(long session, String event, String detail) {
+    static void qsShow(long session, String event, String detail) {
         StringBuilder message = new StringBuilder(128)
                 .append(event)
                 .append(" session=").append(session)
@@ -14026,47 +11773,16 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void updateDownloadProgressUi(Activity activity, UpdateDownloadProgress ui,
-                                                 int status, int downloaded, int total) {
-        if (ui == null || ui.message == null || ui.progress == null) {
-            return;
-        }
-        try {
-            if (total > 0 && downloaded >= 0) {
-                int percent = (int) Math.min(100, Math.max(0, (downloaded * 100L) / total));
-                ui.progress.setIndeterminate(false);
-                ui.progress.setProgress(percent);
-                ui.message.setText("正在下载更新包... " + percent + "%");
-            } else {
-                ui.progress.setIndeterminate(status == DownloadManager.STATUS_RUNNING
-                        || status == DownloadManager.STATUS_PENDING);
-                ui.message.setText(status == DownloadManager.STATUS_PENDING
-                        ? "等待开始下载..."
-                        : "正在下载更新包...");
-            }
-        } catch (Throwable ignored) {
-        }
+    private static void updateDownloadProgressUi(Activity activity,
+            UpdateSettingsPage.UpdateDownloadProgress ui, int status, int downloaded, int total) {
+        UpdateSettingsPage.updateDownloadManagerProgressUi(ui, status, downloaded, total);
     }
 
-    private static void dismissUpdateDownloadProgress(UpdateDownloadProgress ui) {
-        if (ui == null || ui.dialog == null) {
-            return;
-        }
-        try {
-            if (ui.dialog.isShowing()) {
-                ui.dialog.dismiss();
-            }
-        } catch (Throwable ignored) {
-        }
+    private static void dismissUpdateDownloadProgress(UpdateSettingsPage.UpdateDownloadProgress ui) {
+        UpdateSettingsPage.dismissProgress(ui);
     }
 
-    private static final class UpdateDownloadProgress {
-        Dialog dialog;
-        TextView message;
-        ProgressBar progress;
-    }
-
-    private static final class CachedUpdateDownload {
+    static final class CachedUpdateDownload {
         final long downloadId;
         final int status;
 
@@ -14078,7 +11794,7 @@ public final class MaintainedLauncherSettingsHost {
 
     private static void installApkFile(Context activity, File file) {
         if (file == null || !file.exists()) {
-            Toast.makeText(activity, "未找到下载的安装包，请重新下载", Toast.LENGTH_SHORT).show();
+            SmartisanToast.show(activity, "未找到下载的安装包，请重新下载", Toast.LENGTH_SHORT);
             return;
         }
         if (Build.VERSION.SDK_INT >= 21 && installApkWithPackageInstaller(activity, file)) {
@@ -14105,7 +11821,7 @@ public final class MaintainedLauncherSettingsHost {
                 if (Build.VERSION.SDK_INT >= 21 && installApkWithPackageInstaller(activity, file)) {
                     return;
                 }
-                Toast.makeText(activity, "无法拉起安装程序，请确认系统有应用安装器", Toast.LENGTH_LONG).show();
+                SmartisanToast.show(activity, "无法拉起安装程序，请确认系统有应用安装器", Toast.LENGTH_LONG);
             }
         }
     }
@@ -14168,7 +11884,7 @@ public final class MaintainedLauncherSettingsHost {
                     Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
                             : PendingIntent.FLAG_UPDATE_CURRENT);
             session.commit(pendingIntent.getIntentSender());
-            Toast.makeText(context, "正在准备安装", Toast.LENGTH_SHORT).show();
+            SmartisanToast.showCrossApp(context, "正在准备安装", Toast.LENGTH_SHORT);
             return true;
         } catch (Throwable ignored) {
             try {
@@ -14215,13 +11931,13 @@ public final class MaintainedLauncherSettingsHost {
                 if (!TextUtils.isEmpty(path)) {
                     installApkFile(context, new File(path));
                 } else {
-                    Toast.makeText(context, "未找到下载的安装包，请重新下载", Toast.LENGTH_SHORT).show();
+                    SmartisanToast.show(context, "未找到下载的安装包，请重新下载", Toast.LENGTH_SHORT);
                 }
                 return;
             }
             int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
             if (status == PackageInstaller.STATUS_SUCCESS) {
-                Toast.makeText(context, "安装完成", Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(context, "安装完成", Toast.LENGTH_SHORT);
                 cancelUpdateNotification(context);
                 return;
             }
@@ -14243,7 +11959,7 @@ public final class MaintainedLauncherSettingsHost {
                 message = "无法拉起安装程序，请确认系统有应用安装器";
             }
             notifyUpdateDownload(context, "安装未完成，点击可重试安装", 100, true, newestDownloadedUpdateApk(context));
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+            SmartisanToast.show(context, message, Toast.LENGTH_LONG);
         }
     }
 
@@ -14340,7 +12056,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void markSettingsPage(View root, String page) {
+    static void markSettingsPage(View root, String page) {
         if (root != null && !TextUtils.isEmpty(page)) {
             root.setTag(page);
         }
@@ -14358,7 +12074,7 @@ public final class MaintainedLauncherSettingsHost {
                 + scrollView.getScrollY());
     }
 
-    private static int settingsPageScroll(String page) {
+    static int settingsPageScroll(String page) {
         synchronized (sSettingsPageScrollStates) {
             Integer saved = sSettingsPageScrollStates.get(page);
             return saved == null ? -1 : saved;
@@ -14419,13 +12135,19 @@ public final class MaintainedLauncherSettingsHost {
             SharedPreferences prefs = context.getSharedPreferences(
                     "launcher_settings", Context.MODE_PRIVATE);
             int effectiveType = originalType;
-            if (prefs.contains(KEY_DOCK_SLIDE_REVERSE_ENABLED)
+            int explicit = prefs.contains(KEY_ONE_HAND_DOCK_FLIP_DIRECTION)
+                    ? prefs.getInt(KEY_ONE_HAND_DOCK_FLIP_DIRECTION, -1) : -1;
+            if (explicit == 0 || explicit == 1) {
+                effectiveType = explicit;
+            } else if (prefs.contains(KEY_DOCK_SLIDE_REVERSE_ENABLED)
                     && prefs.getBoolean(KEY_DOCK_SLIDE_REVERSE_ENABLED, false)) {
                 effectiveType = originalType == 0 ? 1 : 0;
             }
             Class<?> constants = Class.forName("com.smartisanos.launcher.data.Constants");
             constants.getField("SLIDE_DOCK_ACTION_TYPE").setInt(null, effectiveType);
+            applyOneHandHabitPreference(context, prefs, constants);
             Log.i(LOG_TAG, "DOCK_SLIDE_DIRECTION originalType=" + originalType
+                    + " explicit=" + explicit
                     + " reverse=" + prefs.getBoolean(KEY_DOCK_SLIDE_REVERSE_ENABLED, false)
                     + " effectiveType=" + effectiveType);
         } catch (Throwable error) {
@@ -14433,64 +12155,91 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    static void showBackgroundRuntimePage(final Activity activity) {
+    private static void applyOneHandHabitPreference(Context context, SharedPreferences prefs,
+                                                    Class<?> constants) {
+        if (context == null || prefs == null || constants == null) return;
         try {
-            Log.i(LOG_TAG, "BACKGROUND_RUNTIME_PAGE event=RESUME");
-            final SettingsResourceContext context = createSettingsContext(activity);
-            final Resources resources = context.getResources();
-            View root = inflate(activity, context, "setting_background_runtime");
-            sBackgroundRuntimePageRoot = new WeakReference<View>(root);
-            sBackgroundRuntimePageResources = new WeakReference<Resources>(resources);
-            bindBackTitle(activity, resources, root, "view_title",
-                    getString(resources, "background_runtime_title", "后台运行设置"),
-                    "BACKGROUND_RUNTIME", backToMainAction(activity));
-            updateBackgroundRuntimeStatus(activity, resources, root);
-            click(activity, resources, root, "background_runtime_autostart",
-                    new View.OnClickListener() {
-                        public void onClick(View v) {
-                            if (openAutoStartSettings(activity)) {
-                                activity.getSharedPreferences("launcher_settings", Context.MODE_PRIVATE)
-                                        .edit().putBoolean(PREF_BACKGROUND_RUNTIME_AUTOSTART_PENDING, true)
-                                        .apply();
+            boolean largeScreen = false;
+            try {
+                largeScreen = constants.getField("ENABLE_LARGE_SCREEN_MODE").getBoolean(null);
+            } catch (Throwable ignored) {
+            }
+            boolean preferLeft;
+            if (largeScreen) {
+                preferLeft = false;
+            } else if (prefs.contains(KEY_ONE_HAND_PREFER_LEFT)) {
+                preferLeft = prefs.getBoolean(KEY_ONE_HAND_PREFER_LEFT, false);
+            } else {
+                int sysHand = 1;
+                try {
+                    sysHand = Settings.Global.getInt(context.getContentResolver(), "one_hand_mode", 1);
+                } catch (Throwable ignored) {
+                }
+                preferLeft = sysHand == 0;
+            }
+            Class<?> habitClass = Class.forName("com.smartisanos.launcher.data.Constants$HandHabit");
+            Object targetHabit = habitClass.getField(preferLeft ? "LEFT" : "RIGHT").get(null);
+            java.lang.reflect.Field habitField = constants.getField("sHandHabit");
+            Object previousHabit = habitField.get(null);
+            habitField.set(null, targetHabit);
+            if (prefs.contains(KEY_ONE_HAND_PREFER_LEFT)) {
+                try {
+                    Settings.Global.putInt(context.getContentResolver(), "one_hand_mode",
+                            preferLeft ? 0 : 1);
+                } catch (Throwable ignored) {
+                }
+            }
+            if (previousHabit != targetHabit) {
+                // Trigger the original ActivityProxy (J.Xf) -> t.1 -> V.ap() GL dock/gear reposition,
+                // matching ja.1.smali:2960-2984. In overlay mode (Launcher is already resumed),
+                // enqueue t(J, 100).q(0f) immediately onto the GL thread as well.
+                Class<?> activityProxy = Class.forName("com.smartisanos.launcher.J");
+                Object ready = activityProxy.getMethod("Ua").invoke(null);
+                if (Boolean.TRUE.equals(ready)) {
+                    Object instance = activityProxy.getMethod("getInstance").invoke(null);
+                    if (instance != null) {
+                        boolean dispatchedNow = false;
+                        if (context instanceof Activity
+                                && LauncherSettingsOverlayHost.isLauncherActivity((Activity) context)) {
+                            try {
+                                Class<?> taskClass = Class.forName("com.smartisanos.launcher.t");
+                                java.lang.reflect.Constructor<?> ctor =
+                                        taskClass.getDeclaredConstructor(activityProxy, Integer.TYPE);
+                                ctor.setAccessible(true);
+                                Object task = ctor.newInstance(instance, Integer.valueOf(100));
+                                taskClass.getMethod("q", Float.TYPE).invoke(task, Float.valueOf(0f));
+                                dispatchedNow = true;
+                            } catch (Throwable ignored) {
                             }
                         }
-                    });
-            click(activity, resources, root, "background_runtime_power",
-                    new View.OnClickListener() {
-                        public void onClick(View v) {
-                            if (openSystemBatteryRestriction(activity)) {
-                                activity.getSharedPreferences("launcher_settings", Context.MODE_PRIVATE)
-                                        .edit().putBoolean(PREF_BACKGROUND_RUNTIME_POWER_PENDING, true)
-                                        .apply();
-                            }
+                        if (!dispatchedNow) {
+                            activityProxy.getField("Xf").setBoolean(instance, true);
                         }
-                    });
-            tuneScrollBars(root);
-            setSettingsContentView(activity, context, resources, root, true);
+                    }
+                }
+            }
+            Log.i(LOG_TAG, "ONE_HAND_HABIT preferLeft=" + preferLeft
+                    + " changed=" + (previousHabit != targetHabit));
         } catch (Throwable error) {
-            Log.w(LOG_TAG, "BACKGROUND_RUNTIME_PAGE event=DESTROY error", error);
-            showInfoDialog(activity, "后台运行设置", "无法打开后台运行设置");
+            Log.w(LOG_TAG, "ONE_HAND_HABIT_APPLY_FAILED", error);
         }
     }
 
-    private static void updateBackgroundRuntimeStatus(Activity activity, Resources resources,
+    static void showBackgroundRuntimePage(final Activity activity) {
+        RuntimeSettingsPage.showBackgroundRuntimePage(activity);
+    }
+
+    static void trackRuntimeSettings(View root, Resources resources) {
+        sBackgroundRuntimePageRoot = new WeakReference<View>(root);
+        sBackgroundRuntimePageResources = new WeakReference<Resources>(resources);
+    }
+
+    static void updateBackgroundRuntimeStatus(Activity activity, Resources resources,
             View root) {
-        if (activity == null || resources == null || root == null) return;
-        SharedPreferences settings = activity.getSharedPreferences("launcher_settings",
-                Context.MODE_PRIVATE);
-        View autostart = find(resources, root, "background_runtime_autostart_status");
-        View power = find(resources, root, "background_runtime_power_status");
-        if (autostart instanceof TextView) {
-            ((TextView) autostart).setText(settings.getBoolean(
-                    PREF_BACKGROUND_RUNTIME_AUTOSTART_CHECKED, false) ? "已检查" : "未检查");
-        }
-        if (power instanceof TextView) {
-            ((TextView) power).setText(settings.getBoolean(
-                    PREF_BACKGROUND_RUNTIME_POWER_CHECKED, false) ? "已检查" : "未检查");
-        }
+        RuntimeSettingsPage.updateStatus(activity, resources, root);
     }
 
-    private static boolean openAutoStartSettings(Activity activity) {
+    static boolean openAutoStartSettings(Activity activity) {
         if (activity == null) return false;
         final PackageManager packageManager = activity.getPackageManager();
         Intent iqoo = new Intent();
@@ -14509,7 +12258,7 @@ public final class MaintainedLauncherSettingsHost {
         openApplicationDetailsSettings(activity);
         return false;
     }
-    private static boolean openSystemBatteryRestriction(Activity activity) {
+    static boolean openSystemBatteryRestriction(Activity activity) {
         if (activity == null) return false;
         String packageName = activity.getPackageName();
         try {
@@ -14585,27 +12334,6 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static GradientDrawable cardBg(Context context) {
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xffffffff);
-        bg.setStroke(1, 0xffdddddd);
-        bg.setCornerRadius(dp(context, 5));
-        return bg;
-    }
-
-    private static LinearLayout.LayoutParams sectionTitleLp(Context context) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(context, 46));
-        lp.topMargin = dp(context, 18);
-        return lp;
-    }
-
-    private static TextView sectionTitle(Context context, String value) {
-        TextView title = text(context, value, 18, 0xff7d828d, false);
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setPadding(dp(context, 20), 0, 0, 0);
-        return title;
-    }
-
     private static void addAboutAppRow(final Activity activity, LinearLayout parent, String title, String subtitle, int color) {
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -14638,7 +12366,7 @@ public final class MaintainedLauncherSettingsHost {
         install.setBackgroundDrawable(buttonBg);
         install.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                Toast.makeText(activity, "暂无内置安装源", Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(activity, "暂无内置安装源", Toast.LENGTH_SHORT);
             }
         });
         row.addView(install, new LinearLayout.LayoutParams(dp(activity, 118), dp(activity, 48)));
@@ -14748,74 +12476,7 @@ public final class MaintainedLauncherSettingsHost {
     }
 
     static void showDesktopBackupPage(final Activity activity, boolean forward) {
-        try {
-            SettingsResourceContext context = createSettingsContext(activity);
-            Resources resources = context.getResources();
-            View root = inflate(activity, context, "setting_backup_restore");
-            bindBackTitle(activity, resources, root, "backup_title",
-                    getString(resources, "desktop_backup_title", "桌面备份与恢复"),
-                    "DESKTOP_BACKUP", backToMainAction(activity));
-            SharedPreferences prefs = activity.getSharedPreferences(
-                    DesktopBackupController.PREFS, Context.MODE_PRIVATE);
-            TextView locationValue = (TextView) find(resources, root, "backup_location_value");
-            TextView backupNowValue = (TextView) find(resources, root, "backup_now_value");
-            TextView undoValue = (TextView) find(resources, root, "undo_last_restore_value");
-            View undoRow = find(resources, root, "undo_last_restore");
-            String locationName = prefs.getString(DesktopBackupController.KEY_TREE_DISPLAY_NAME, "");
-            String locationUri = prefs.getString(DesktopBackupController.KEY_TREE_URI, "");
-            if (!TextUtils.isEmpty(locationUri)) {
-                locationName = DesktopBackupController.directoryDisplayPath(activity, Uri.parse(locationUri));
-            }
-            if (TextUtils.isEmpty(locationName)) {
-                locationName = getString(resources, "backup_not_selected", "尚未选择");
-            } else if ("已选择目录".equals(locationName)) {
-                locationName = getString(resources, "backup_location_selected", "已选择目录");
-            }
-            if (locationValue != null) locationValue.setText(locationName);
-            long lastBackup = prefs.getLong(DesktopBackupController.KEY_LAST_BACKUP_TIME, 0L);
-            boolean incomplete = prefs.getBoolean("last_backup_incomplete", false);
-            if (backupNowValue != null) backupNowValue.setText(incomplete
-                    ? getString(resources, "backup_last_incomplete", "上次备份未完成")
-                    : (lastBackup == 0L
-                    ? getString(resources, "backup_last_none", "上次备份：暂无")
-                    : getFormattedString(resources, "backup_last_format", "上次备份：%1$s",
-                            backupDate(lastBackup))));
-            boolean canUndo = DesktopRestoreController.hasUndoSnapshot(activity);
-            if (undoValue != null) {
-                undoValue.setText(canUndo ? backupDate(new File(activity.getFilesDir(),
-                        "backup_restore/rollback_latest/archive.slauncherbackup").lastModified())
-                        : getString(resources, "backup_no_undo", "暂无可撤销内容"));
-            }
-            if (undoRow != null) {
-                undoRow.setEnabled(canUndo);
-                undoRow.setAlpha(canUndo ? 1f : 0.55f);
-            }
-            click(activity, resources, root, "backup_location", new View.OnClickListener() {
-                public void onClick(View v) { openBackupTree(activity, false); }
-            });
-            click(activity, resources, root, "backup_now", new View.OnClickListener() {
-                public void onClick(View v) { startBackupFromSavedLocation(activity); }
-            });
-            click(activity, resources, root, "restore_from_backup", new View.OnClickListener() {
-                public void onClick(View v) { startRestoreFromSavedLocation(activity); }
-            });
-            if (canUndo) click(activity, resources, root, "undo_last_restore", new View.OnClickListener() {
-                public void onClick(View v) { confirmUndoRestore(activity); }
-            });
-            setSettingsContentView(activity, context, resources, root, forward);
-            String message = prefs.getString("pending_restore_message", "");
-            if (!TextUtils.isEmpty(message)) {
-                prefs.edit().remove("pending_restore_message").commit();
-                // Older builds used this key to show a delayed full-page dialog.
-                // Current restores report at completion using the original toast.
-            }
-        } catch (Throwable error) {
-            Log.w(LOG_TAG, "Unable to show desktop backup page", error);
-            Resources resources = getMaintainedResources(activity);
-            showInfoDialog(activity,
-                    getString(resources, "desktop_backup_title", "桌面备份与恢复"),
-                    getString(resources, "backup_page_open_failed", "无法打开备份页面"));
-        }
+        BackupSettingsPage.showDesktopBackupPage(activity, forward);
     }
 
     private static SettingItemText settingText(Resources resources, View root, String name) {
@@ -14823,12 +12484,12 @@ public final class MaintainedLauncherSettingsHost {
         return view instanceof SettingItemText ? (SettingItemText) view : null;
     }
 
-    private static String backupDate(long time) {
+    static String backupDate(long time) {
         if (time <= 0L) return "暂无";
         return new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(new Date(time));
     }
 
-    private static void openBackupTree(Activity activity, boolean continueToBackupPreview) {
+    static void openBackupTree(Activity activity, boolean continueToBackupPreview) {
         sBackupPreviewPendingAfterTreeSelection = continueToBackupPreview;
         if (!ensureStoragePermissionForPicker(activity, STORAGE_PICKER_BACKUP_TREE)) return;
         launchBackupTreePicker(activity);
@@ -14911,7 +12572,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void startRestoreFromSavedLocation(Activity activity) {
+    static void startRestoreFromSavedLocation(Activity activity) {
         openRestoreDocument(activity);
     }
 
@@ -14921,7 +12582,7 @@ public final class MaintainedLauncherSettingsHost {
         DesktopRestoreController.validateSelectedFile(activity, source, restoreListener(activity));
     }
 
-    private static void startBackupFromSavedLocation(Activity activity) {
+    static void startBackupFromSavedLocation(Activity activity) {
         SharedPreferences prefs = activity.getSharedPreferences(DesktopBackupController.PREFS, 0);
         String value = prefs.getString(DesktopBackupController.KEY_TREE_URI, "");
         if (TextUtils.isEmpty(value)) {
@@ -14948,161 +12609,8 @@ public final class MaintainedLauncherSettingsHost {
         DesktopBackupController.discardPreparedBackupPreview(activity);
     }
 
-    interface SingleInputListener {
-        boolean onConfirm(EditText input, String value);
-    }
-
     interface SingleChoiceListener {
         void onSelected(int which);
-    }
-
-    static void showSmartisanSingleChoiceDialog(final Activity activity, String title,
-            String[] labels, int checked, final SingleChoiceListener listener) {
-        final Dialog dialog = new Dialog(activity);
-        LinearLayout root = new LinearLayout(activity);
-        prepareSmartisanDialogRoot(activity, root);
-        root.addView(smartisanDialogTitle(activity, title),
-                new LinearLayout.LayoutParams(-1, dp(activity, 53)));
-        root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-        LinearLayout choices = new LinearLayout(activity);
-        choices.setOrientation(LinearLayout.VERTICAL);
-        for (int i = 0; i < labels.length; i++) {
-            final int index = i;
-            LinearLayout row = new LinearLayout(activity);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(activity, 26), 0, dp(activity, 18), 0);
-            TextView label = text(activity, labels[i], 17, 0xff454545, false);
-            label.setGravity(Gravity.CENTER_VERTICAL);
-            row.addView(label, new LinearLayout.LayoutParams(0, dp(activity, 58), 1.0f));
-            SmartisanChoiceDot dot = new SmartisanChoiceDot(activity);
-            dot.setChecked(i == checked);
-            row.addView(dot, new LinearLayout.LayoutParams(dp(activity, 44), dp(activity, 44)));
-            row.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View view) {
-                    dialog.dismiss();
-                    if (listener != null) listener.onSelected(index);
-                }
-            });
-            choices.addView(row, new LinearLayout.LayoutParams(-1, dp(activity, 58)));
-            if (i < labels.length - 1) {
-                choices.addView(smartisanDivider(activity),
-                        new LinearLayout.LayoutParams(-1, 1));
-            }
-        }
-        ScrollView scroll = new ScrollView(activity);
-        scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        scroll.addView(choices, new ScrollView.LayoutParams(-1, -2));
-        int choiceHeight = Math.min(dp(activity, 348),
-                labels.length * dp(activity, 59));
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, choiceHeight));
-        root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-        TextView cancel = smartisanDialogActionButton(activity, "取消", false, -1);
-        cancel.setGravity(Gravity.CENTER);
-        cancel.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View view) { dialog.dismiss(); }
-        });
-        root.addView(cancel, new LinearLayout.LayoutParams(-1, dp(activity, 47)));
-
-        setSmartisanDialogContent(dialog, root);
-        showDialogWithNavigation(dialog);
-        Window shown = dialog.getWindow();
-        if (shown != null) {
-            shown.setBackgroundDrawableResource(android.R.color.transparent);
-            int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
-            shown.setLayout(Math.min(dp(activity, 380), screenWidth - dp(activity, 32)), -2);
-        }
-    }
-
-    private static final class SmartisanChoiceDot extends View {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private boolean checked;
-
-        SmartisanChoiceDot(Context context) {
-            super(context);
-            setClickable(false);
-        }
-
-        void setChecked(boolean value) {
-            checked = value;
-            invalidate();
-        }
-
-        protected void onDraw(Canvas canvas) {
-            super.onDraw(canvas);
-            float density = getResources().getDisplayMetrics().density;
-            float radius = 11f * density;
-            float cx = getWidth() * 0.5f;
-            float cy = getHeight() * 0.5f;
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(3f * density);
-            paint.setColor(0xffeeeeee);
-            canvas.drawCircle(cx, cy, radius, paint);
-            if (checked) {
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(0xffa98270);
-                canvas.drawCircle(cx, cy, radius * 0.52f, paint);
-            }
-        }
-    }
-
-    /** Shared by application rename and backup naming to keep their Smartisan UI identical. */
-    static void showSingleInputDialog(final Activity activity, String title, String initialValue,
-            final SingleInputListener listener) {
-        final Dialog dialog = new Dialog(activity);
-        LinearLayout root = new LinearLayout(activity);
-        prepareSmartisanDialogRoot(activity, root);
-
-        TextView heading = smartisanDialogTitle(activity, title);
-        root.addView(heading, new LinearLayout.LayoutParams(-1, dp(activity, 53)));
-        root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-        LinearLayout content = new LinearLayout(activity);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(activity, 26), dp(activity, 20), dp(activity, 26), dp(activity, 20));
-        final EditText input = new EditText(activity);
-        input.setSingleLine(true);
-        input.setSelectAllOnFocus(true);
-        input.setTextSize(17);
-        input.setTextColor(0xff454545);
-        input.setText(initialValue);
-        input.setSelection(input.length());
-        input.setPadding(dp(activity, 14), 0, dp(activity, 14), 0);
-        input.setBackgroundDrawable(roundedDrawable(0xffffffff, 0xffc8c8c8, dp(activity, 4)));
-        content.addView(input, new LinearLayout.LayoutParams(-1, dp(activity, 48)));
-        root.addView(content, new LinearLayout.LayoutParams(-1, -2));
-
-        root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-        LinearLayout buttons = new LinearLayout(activity);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        TextView cancel = smartisanDialogActionButton(activity, "取消", false, -1);
-        cancel.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { dialog.dismiss(); }
-        });
-        TextView confirm = smartisanDialogActionButton(activity, "确定", true, 1);
-        confirm.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                String value = input.getText() == null ? "" : input.getText().toString().trim();
-                if (listener != null && listener.onConfirm(input, value)) dialog.dismiss();
-            }
-        });
-        buttons.addView(cancel, new LinearLayout.LayoutParams(0, dp(activity, 47), 1.0f));
-        buttons.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(1, dp(activity, 47)));
-        buttons.addView(confirm, new LinearLayout.LayoutParams(0, dp(activity, 47), 1.0f));
-        root.addView(buttons, new LinearLayout.LayoutParams(-1, dp(activity, 47)));
-
-        setSmartisanDialogContent(dialog, root);
-        showDialogWithNavigation(dialog);
-        Window shown = dialog.getWindow();
-        if (shown != null) {
-            shown.setBackgroundDrawableResource(android.R.color.transparent);
-            int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
-            shown.setLayout(Math.min(dp(activity, 380), screenWidth - dp(activity, 32)), -2);
-            shown.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
-                    | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        }
-        input.requestFocus();
     }
 
     private static DesktopBackupController.Listener backupListener(final Activity activity,
@@ -15130,20 +12638,7 @@ public final class MaintainedLauncherSettingsHost {
 
     private static void showBackupFailureDialog(final Activity activity, Resources resources,
             BackupRestoreResult result) {
-        if ("BACKUP_LOCATION_PERMISSION_LOST".equals(result.errorCode)) {
-            showChoiceDialog(activity,
-                    getString(resources, "backup_location_unavailable", "备份位置不可用"),
-                    backupResultMessage(resources, result),
-                    getString(resources, "cancel", "取消"), "重新选择目录",
-                    null, new View.OnClickListener() {
-                        public void onClick(View view) { openBackupTree(activity, false); }
-                    });
-        } else {
-            String title = "BACKUP_LOCATION_READ_ONLY".equals(result.errorCode)
-                    ? getString(resources, "backup_location_unavailable", "备份位置不可用")
-                    : getString(resources, "backup_dialog_title", "桌面备份");
-            showInfoDialog(activity, title, backupResultMessage(resources, result));
-        }
+        BackupPreviewPage.showFailureDialog(activity, resources, result);
     }
 
     private static boolean onBackupActivityResult(Activity activity, int requestCode,
@@ -15185,7 +12680,7 @@ public final class MaintainedLauncherSettingsHost {
                 backupListener(activity, resources));
     }
 
-    private static void confirmStartBackup(final Activity activity, String name) {
+    static void confirmStartBackup(final Activity activity, String name) {
         Resources resources = getMaintainedResources(activity);
         String fileName = DesktopBackupController.normalizeBackupFileName(name);
         if (TextUtils.isEmpty(fileName)) {
@@ -15291,393 +12786,16 @@ public final class MaintainedLauncherSettingsHost {
     private static View showBackupPreviewPage(final Activity activity,
             final BackupArchiveReader.ValidatedBackup backup, RestoreMergePlanner.Plan plan,
             final boolean creatingBackup, String displayName) {
-        return showBackupPreviewPage(activity, backup, plan, creatingBackup, displayName, null);
+        return BackupPreviewPage.show(activity, backup, plan, creatingBackup, displayName, null, true);
     }
 
     private static View showBackupPreviewPage(final Activity activity,
             final BackupArchiveReader.ValidatedBackup backup, RestoreMergePlanner.Plan plan,
             final boolean creatingBackup, String displayName, View existingRoot) {
-        try {
-            SettingsResourceContext context = createSettingsContext(activity);
-            Resources resources = context.getResources();
-            View root = existingRoot == null ? inflate(activity, context,
-                    "setting_backup_restore_preview") : existingRoot;
-            bindBackTitle(activity, resources, root, "restore_preview_title",
-                    getString(resources, creatingBackup ? "backup_preview_title" : "restore_preview_title",
-                            creatingBackup ? "备份桌面" : "恢复桌面备份"),
-                    creatingBackup ? "BACKUP_PREVIEW" : "RESTORE_PREVIEW", new Runnable() {
-                        public void run() {
-                            if (creatingBackup) {
-                                if (sPendingBackupPreviewRoot == root) {
-                                    cancelPendingBackupPreview(activity);
-                                }
-                                DesktopBackupController.discardPreparedBackupPreview(activity);
-                            }
-                            else DesktopRestoreController.discardPreparedRestore(activity);
-                            showDesktopBackupPage(activity, false);
-                        }
-                    });
-            View titleView = find(resources, root, "restore_preview_title");
-            if (titleView instanceof Title) {
-                Title title = (Title) titleView;
-                title.setOkButtonText(getString(resources,
-                        creatingBackup ? "backup_preview_start" : "restore_start",
-                        creatingBackup ? "开始备份" : "开始恢复"));
-                title.setOkButtonListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        if (creatingBackup) {
-                            View nameView = find(resources, root, "preview_backup_time_value");
-                            confirmStartBackup(activity,
-                                    nameView instanceof TextView ? ((TextView) nameView).getText().toString() : "");
-                        } else confirmStartRestore(activity);
-                    }
-                });
-                if (creatingBackup && title.getOkButton() != null) {
-                    SettingsAppearance.bind(title.getOkButton(), new SettingsAppearance.Palette() {
-                        @Override
-                        public void apply(View view, boolean dark) {
-                            SettingsAppearance.applyBackupButtonColor(view, dark);
-                        }
-                    }, isSettingsDarkMode(activity));
-                }
-                title.updateOkButtonEnableState(backup != null);
-            }
-            View nameRow = find(resources, root, "preview_backup_time");
-            if (nameRow instanceof ViewGroup && ((ViewGroup) nameRow).getChildCount() > 0
-                    && ((ViewGroup) nameRow).getChildAt(0) instanceof TextView) {
-                ((TextView) ((ViewGroup) nameRow).getChildAt(0)).setText(
-                        getString(resources, "backup_name_title", "备份名称"));
-            }
-            String shownName = displayBackupName(displayName);
-            if (TextUtils.isEmpty(shownName) && backup != null) {
-                shownName = backupDate(backup.manifest.createdAt);
-            }
-            setBackupValue(resources, root, "preview_backup_time", shownName);
-            if (creatingBackup && backup != null) {
-                final TextView nameValue = (TextView) find(resources, root, "preview_backup_time_value");
-                if (nameRow != null) nameRow.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        showSingleInputDialog(activity,
-                                getString(getMaintainedResources(activity), "backup_name_title", "备份名称"),
-                                nameValue.getText().toString(), new SingleInputListener() {
-                                    public boolean onConfirm(EditText input, String value) {
-                                        String normalized = DesktopBackupController.normalizeBackupFileName(value);
-                                        if (TextUtils.isEmpty(normalized)) {
-                                            input.setError(getString(getMaintainedResources(activity),
-                                                    "backup_name_empty", "请输入备份名称。"));
-                                            return false;
-                                        }
-                                        nameValue.setText(displayBackupName(normalized));
-                                        return true;
-                                    }
-                                });
-                    }
-                });
-            }
-            if (backup == null) {
-                bindBackupExcludedSwitches(activity, resources, root, null, creatingBackup);
-                String[] values = {"preview_source_version", "preview_format_version",
-                        "preview_grid_mode", "preview_page_count", "preview_folder_count",
-                        "preview_app_count", "preview_shortcut_count", "preview_custom_icon_count",
-                        "preview_quick_desktop_component_count", "preview_theme_name",
-                        "preview_page_animation", "preview_icon_pack", "preview_icon_size", "preview_default_icon_shape",
-                        "preview_desktop_text_size", "preview_icon_illumination", "preview_status_height", "preview_dock_height"};
-                for (String id : values) setBackupValue(resources, root, id, "…");
-                hidePreviewRow(resources, root, "preview_preserved_count");
-                hidePreviewRow(resources, root, "preview_preserved_shortcut_count");
-                hidePreviewRow(resources, root, "preview_missing_app_count");
-                hidePreviewRow(resources, root, "preview_missing_icon_pack_count");
-                hidePreviewRow(resources, root, "preview_missing_theme_count");
-                View tips = find(resources, root, "restore_preview_tips");
-                if (tips instanceof TextView) ((TextView) tips).setText(getString(resources,
-                        "backup_preview_preparing", "正在准备备份预览…"));
-                if (existingRoot == null) {
-                    setSettingsContentView(activity, context, resources, root, true);
-                }
-                return root;
-            }
-            setBackupValue(resources, root, "preview_source_version", backup.manifest.launcherVersionName);
-            setBackupValue(resources, root, "preview_format_version", String.valueOf(backup.manifest.formatVersion));
-            setBackupValue(resources, root, "preview_grid_mode", backup.manifest.gridMode == 20
-                    ? getString(resources, "grid_mode_20", "二十宫格")
-                    : getString(resources, "grid_mode_12", "十二宫格"));
-            setBackupValue(resources, root, "preview_page_count", String.valueOf(backup.pageCount()));
-            setBackupValue(resources, root, "preview_folder_count", String.valueOf(plan.folderCount));
-            setBackupValue(resources, root, "preview_app_count", String.valueOf(Math.max(0,
-                    backup.itemCount() - plan.folderCount - plan.shortcutCount)));
-            setBackupValue(resources, root, "preview_shortcut_count", String.valueOf(plan.shortcutCount));
-            setBackupValue(resources, root, "preview_custom_icon_count", String.valueOf(backup.customIconCount()));
-            setBackupValue(resources, root, "preview_quick_desktop_component_count",
-                    quickDesktopBackupSummary(resources, backup.settings));
-            setBackupValue(resources, root, "preview_theme_name", backupThemeDisplayName(resources,
-                    backup.theme.optString("themeId", "")));
-            setBackupValue(resources, root, "preview_preserved_count", String.valueOf(plan.preservedNewAppCount));
-            setBackupValue(resources, root, "preview_preserved_shortcut_count", String.valueOf(plan.preservedNewShortcutCount));
-            setBackupValue(resources, root, "preview_missing_app_count", String.valueOf(plan.missingAppCount));
-            setBackupValue(resources, root, "preview_missing_icon_pack_count", String.valueOf(plan.missingIconPackCount));
-            setBackupValue(resources, root, "preview_missing_theme_count", String.valueOf(plan.missingThemePackageCount));
-
-            bindBackupExcludedSwitches(activity, resources, root, backup.settings, creatingBackup);
-            setBackupPreviewDetails(activity, resources, root, backup.settings, creatingBackup);
-            if (creatingBackup) {
-                hidePreviewRow(resources, root, "preview_preserved_count");
-                hidePreviewRow(resources, root, "preview_preserved_shortcut_count");
-                hidePreviewRow(resources, root, "preview_missing_app_count");
-                hidePreviewRow(resources, root, "preview_missing_icon_pack_count");
-                hidePreviewRow(resources, root, "preview_missing_theme_count");
-            }
-            View tips = find(resources, root, "restore_preview_tips");
-            if (tips instanceof TextView) {
-                String summary = getString(resources,
-                        creatingBackup ? "backup_preview_tips" : "restore_preview_tips",
-                        creatingBackup ? "以上内容来自本次待保存的备份文件。未列出的权限功能需在新设备上检查并手动开启。"
-                                : "恢复将替换当前桌面布局和备份中已有的桌面设置。");
-                ((TextView) tips).setText(summary);
-            }
-
-            if (existingRoot == null) {
-                setSettingsContentView(activity, context, resources, root, true);
-            }
-            return root;
-        } catch (Throwable error) {
-            Log.w(LOG_TAG, "Unable to show backup preview", error);
-            Resources resources = getMaintainedResources(activity);
-            showInfoDialog(activity,
-                    getString(resources, creatingBackup ? "backup_preview_title" : "restore_preview_title",
-                            creatingBackup ? "备份桌面" : "恢复桌面备份"),
-                    getString(resources, "restore_preview_failed", "无法显示恢复预览"));
-            if (creatingBackup) DesktopBackupController.discardPreparedBackupPreview(activity);
-            return null;
-        }
+        return BackupPreviewPage.show(activity, backup, plan, creatingBackup, displayName, existingRoot, true);
     }
 
-    private static void bindBackupExcludedSwitches(final Activity activity, final Resources resources,
-            View root, org.json.JSONObject settings, final boolean creatingBackup) {
-        final java.util.List<String> keys = com.smartisanos.launcher.backup.PreferenceBackupCodec
-                .excludedSwitchKeys(settings);
-        final String title = getString(resources, creatingBackup
-                ? "backup_excluded_switches_title" : "permission_count",
-                creatingBackup ? "无法备份的开关" : "需要重新授权的功能");
-        View row = find(resources, root, "preview_permission_count");
-        View label = find(resources, root, "preview_permission_count_label");
-        if (label instanceof TextView) ((TextView) label).setText(title);
-        setBackupValue(resources, root, "preview_permission_count", keys.size()
-                + getString(resources, "backup_switch_count_suffix", " 项"));
-        if (row != null) row.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View view) {
-                StringBuilder message = new StringBuilder(getString(resources, creatingBackup
-                        ? "backup_excluded_switches_intro" : "restore_excluded_switches_intro",
-                        creatingBackup ? "以下开关依赖系统权限，无法随备份迁移："
-                                : "以下开关未随备份迁移，请在对应设置中手动开启，并按提示授予权限："));
-                for (String key : keys) {
-                    String name = "automatic_location".equals(key) ? "backup_excluded_location"
-                            : "launcher_dynamic_weather_calendar_enabled".equals(key) ? "backup_excluded_dynamic_icons"
-                            : "launcher_hide_badge".equals(key) ? "backup_excluded_badges"
-                            : "launcher_badge_swipe_clean".equals(key) ? "backup_excluded_badge_clean"
-                            : "search_contacts_enabled".equals(key) ? "backup_excluded_contacts"
-                            : "backup_excluded_system_panels";
-                    message.append("\n• ").append(getString(resources, name, key));
-                }
-                showInfoDialog(activity, title, message.toString());
-            }
-        });
-    }
-
-    private static String displayBackupName(String value) {
-        if (value == null) return "";
-        String name = value.trim();
-        String extension = ".slauncherbackup";
-        if (name.toLowerCase(Locale.US).endsWith(extension)) {
-            name = name.substring(0, name.length() - extension.length());
-        }
-        return name;
-    }
-
-    private static String backupThemeDisplayName(Resources resources, String themeId) {
-        if (TextUtils.isEmpty(themeId)) {
-            return getString(resources, "backup_default_theme", "默认主题");
-        }
-        for (ThemeEntry entry : allThemeEntries()) {
-            if (themeId.equals(entry.id)) return themeDisplayName(resources, entry);
-        }
-        if ("smartisan_theme_trans".equals(themeId)) {
-            return getString(resources, "transparent_theme_title", "透明主题");
-        }
-        return getString(resources, themeId.toLowerCase(Locale.US) + "_name", themeId);
-    }
-
-    private static void hidePreviewRow(Resources resources, View root, String id) {
-        View row = find(resources, root, id);
-        if (row != null) row.setVisibility(View.GONE);
-    }
-
-    private static void setBackupValue(Resources resources, View root, String id, String value) {
-        TextView item = (TextView) find(resources, root, id + "_value");
-        if (item != null) item.setText(value == null ? "" : value);
-    }
-
-    private static void setBackupPreviewDetails(Context activity, Resources resources, View root,
-            org.json.JSONObject settings, boolean creatingBackup) {
-        Object pageAnimation = backupSetting(settings, "launcher_page_animation");
-        String pageAnimationName = getString(resources, "backup_archive_value_missing", "此备份未记录");
-        if (pageAnimation instanceof Number) {
-            int animation = ((Number) pageAnimation).intValue();
-            String name = animation == 0 ? "flip_anim_default"
-                    : animation == 3 ? "flip_anim_grid_flip"
-                    : animation == 4 ? "flip_anim_shutter"
-                    : animation == 6 ? "flip_anim_cut_card" : null;
-            if (name != null) pageAnimationName = getString(resources, name, pageAnimationName);
-        }
-        setBackupValue(resources, root, "preview_page_animation", pageAnimationName);
-        setBackupValue(resources, root, "preview_icon_pack",
-                backupIconPackLabel(activity, settings, resources));
-        setBackupValue(resources, root, "preview_icon_size",
-                formatIconSizePercent(backupSetting(settings, "launcher_icon_size"),
-                        getString(resources, "backup_archive_value_missing", "此备份未记录")));
-        Object iconShape = backupSetting(settings, "launcher_default_icon_shape_v1");
-        String shapeValue = getString(resources, "backup_archive_value_missing", "此备份未记录");
-        if ("circle".equals(iconShape)) {
-            shapeValue = getString(resources, "default_icon_shape_circle", "圆形");
-        } else if ("follow_app".equals(iconShape)) {
-            shapeValue = getString(resources, "default_icon_shape_follow_app", "跟随应用");
-        }
-        setBackupValue(resources, root, "preview_default_icon_shape", shapeValue);
-        setBackupValue(resources, root, "preview_desktop_text_size",
-                formatDesktopTextSize(backupSetting(settings, "launcher_desktop_text_size"),
-                        getString(resources, "backup_archive_value_missing", "此备份未记录"),
-                        getString(resources, "adjustment_default_value", "默认")));
-        Boolean illumination = backupSettingBooleanValue(
-                backupSetting(settings, "launcher_icon_illumination_enabled"));
-        setBackupValue(resources, root, "preview_icon_illumination",
-                getString(resources, illumination == null ? "backup_archive_value_missing"
-                        : illumination ? "backup_switch_on" : "backup_switch_off",
-                        illumination == null ? "此备份未记录" : illumination ? "开启" : "关闭"));
-        Object autoStatusValue = backupSetting(settings, "status_bar_auto_enabled");
-        Object statusExtraValue = backupSetting(settings, "status_bar_extra_dp");
-        Boolean autoStatus = backupSettingBooleanValue(autoStatusValue);
-        String statusSetting = autoStatus != null
-                ? getString(resources, autoStatus.booleanValue()
-                        ? "backup_status_auto_value" : "backup_status_manual_value",
-                        autoStatus.booleanValue() ? "自动适配" : "手动")
-                : getString(resources, "backup_archive_value_missing", "此备份未记录");
-        if (statusExtraValue instanceof Number) {
-            statusSetting += " · " + formatDp(resources, ((Number) statusExtraValue).intValue());
-        }
-        setBackupValue(resources, root, "preview_status_height", statusSetting);
-        Object dockExtraValue = backupSetting(settings, "dock_extra_dp");
-        setBackupValue(resources, root, "preview_dock_height",
-                dockExtraValue instanceof Number
-                        ? formatDp(resources, ((Number) dockExtraValue).intValue())
-                        : getString(resources, "backup_archive_value_missing", "此备份未记录"));
-        if (!creatingBackup) {
-            setBackground(find(resources, root, "preview_dock_height"), resources,
-                    "setting_item_down");
-        }
-    }
-
-    private static Object backupSetting(org.json.JSONObject settings, String key) {
-        org.json.JSONObject files = settings == null ? null : settings.optJSONObject("files");
-        if (files == null) return null;
-        org.json.JSONObject launcherSettings = files.optJSONObject("launcher_settings");
-        org.json.JSONObject canonical = launcherSettings == null
-                ? null : launcherSettings.optJSONObject(key);
-        if (canonical != null && canonical.has("value")) return canonical.opt("value");
-        java.util.Iterator<String> names = files.keys();
-        while (names.hasNext()) {
-            org.json.JSONObject values = files.optJSONObject(names.next());
-            org.json.JSONObject typed = values == null ? null : values.optJSONObject(key);
-            if (typed != null && typed.has("value")) return typed.opt("value");
-        }
-        return null;
-    }
-
-    private static Boolean backupSettingBooleanValue(Object value) {
-        if (value instanceof Boolean) return (Boolean) value;
-        if (value instanceof Number) return Boolean.valueOf(((Number) value).intValue() != 0);
-        if (value instanceof String) return Boolean.valueOf(Boolean.parseBoolean((String) value));
-        return null;
-    }
-
-    private static String formatDp(Resources resources, int value) {
-        return value == 0 ? getString(resources, "backup_default_value", "默认")
-                : (value > 0 ? "+" : "") + value + " dp";
-    }
-
-    private static String formatIconSizePercent(Object value, String fallback) {
-        if (!(value instanceof Number)) return fallback;
-        int percent = ((Number) value).intValue();
-        if (percent == 0) percent = 100;
-        else if (percent == 1) percent = 110;
-        else if (percent == 2) percent = 120;
-        percent = Math.max(50, Math.min(150, percent));
-        return percent + "%";
-    }
-
-    private static String formatDesktopTextSize(Object value, String fallback,
-            String defaultLabel) {
-        if (!(value instanceof Number)) return fallback;
-        int adjustment = Math.max(0, Math.min(10, ((Number) value).intValue()));
-        adjustment = ((adjustment + 1) / 2) * 2;
-        return adjustment == 0 ? defaultLabel : "+" + adjustment;
-    }
-
-    private static String backupIconPackLabel(Context context, org.json.JSONObject settings,
-            Resources resources) {
-        String source = String.valueOf(backupSetting(settings, "launcher_global_icon_source_v2"));
-        String packageName = source.startsWith("pack:") ? source.substring(5) : "";
-        if ("improved".equals(source)) {
-            return getString(resources, "backup_icon_source_improved", "改进版图标");
-        }
-        if ("default".equals(source)) {
-            return getString(resources, "backup_icon_source_default", "默认图标");
-        }
-        if (packageName.length() == 0 && (source.length() == 0 || "null".equals(source))) {
-            Object selected = backupSetting(settings, "prefs_key_selected_icon_pack");
-            if (selected instanceof String) packageName = (String) selected;
-        }
-        if (TextUtils.isEmpty(packageName) || "disabled".equals(packageName)
-                || "__disabled__".equals(packageName)) {
-            if (source.length() == 0 || "null".equals(source)) {
-                return getString(resources, "backup_archive_value_missing", "此备份未记录");
-            }
-            return getString(resources, "backup_icon_source_default", "默认图标");
-        }
-        try {
-            return com.smartisanos.home.settings.icons.IconPackManager
-                    .getIconPackLabel(context, packageName) + " (" + packageName + ")";
-        } catch (Throwable ignored) {
-            return packageName;
-        }
-    }
-
-    private static String quickDesktopBackupSummary(Resources resources,
-            org.json.JSONObject settings) {
-        org.json.JSONObject files = settings == null ? null : settings.optJSONObject("files");
-        org.json.JSONObject quickDesktop = files == null
-                ? null : files.optJSONObject("quick_desktop_private");
-        String[] componentKeys = {
-                "card_music_payment", "card_shortcuts", "card_calendar", "card_life"
-        };
-        if (quickDesktop == null || !quickDesktop.has("enabled")) {
-            return getString(resources, "quick_desktop_backup_not_included", "旧备份未包含");
-        }
-        int enabledCount = 0;
-        for (String key : componentKeys) {
-            org.json.JSONObject value = quickDesktop.optJSONObject(key);
-            if (value == null || !value.has("value")) {
-                return getString(resources, "quick_desktop_backup_not_included", "旧备份未包含");
-            }
-            if (value.optBoolean("value", false)) enabledCount++;
-        }
-        org.json.JSONObject enabled = quickDesktop.optJSONObject("enabled");
-        boolean featureEnabled = enabled != null && enabled.optBoolean("value", false);
-        return enabledCount + " / " + componentKeys.length + " · "
-                + getString(resources, featureEnabled
-                        ? "quick_desktop_backup_enabled" : "quick_desktop_backup_disabled",
-                        featureEnabled ? "已开启" : "已关闭");
-    }
-
-    private static void confirmStartRestore(final Activity activity) {
+    static void confirmStartRestore(final Activity activity) {
         final Resources resources = getMaintainedResources(activity);
         showConfirmDialog(activity,
                 getString(resources, "restore_preview_title", "恢复桌面备份"),
@@ -15692,7 +12810,7 @@ public final class MaintainedLauncherSettingsHost {
                 });
     }
 
-    private static void confirmUndoRestore(final Activity activity) {
+    static void confirmUndoRestore(final Activity activity) {
         final Resources resources = getMaintainedResources(activity);
         showConfirmDialog(activity,
                 getString(resources, "undo_last_restore", "撤销上次恢复"),
@@ -15735,7 +12853,7 @@ public final class MaintainedLauncherSettingsHost {
         return getString(resources, "restore_preparing", "正在准备恢复…");
     }
 
-    private static String backupResultMessage(Resources resources, BackupRestoreResult result) {
+    static String backupResultMessage(Resources resources, BackupRestoreResult result) {
         if (result != null && result.success) {
             return getString(resources, "backup_success", "桌面备份已完成");
         }
@@ -15870,7 +12988,7 @@ public final class MaintainedLauncherSettingsHost {
                     .invoke(null, message, Integer.valueOf(Toast.LENGTH_SHORT));
         } catch (Throwable ignored) {
             try {
-                Toast.makeText(context.getApplicationContext(), message, Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(context.getApplicationContext(), message, Toast.LENGTH_SHORT);
             } catch (Throwable ignoredAgain) {
             }
         }
@@ -15878,87 +12996,19 @@ public final class MaintainedLauncherSettingsHost {
 
     private static void showBackupProgress(final Activity activity, String message,
             final boolean cancellableBeforeTransition) {
-        dismissBackupProgress();
-        sBackupProgressDialog = showSmartisanProgressDialog(activity, message);
-        if (sBackupProgressDialog != null && cancellableBeforeTransition) {
-            sBackupProgressDialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
-                public boolean onKey(DialogInterface dialog, int keyCode, android.view.KeyEvent event) {
-                    if (keyCode == android.view.KeyEvent.KEYCODE_BACK
-                            && event.getAction() == android.view.KeyEvent.ACTION_UP) {
-                        Resources resources = getMaintainedResources(activity);
-                        showConfirmDialog(activity,
-                                getString(resources, "cancel_operation_title", "取消操作"),
-                                getString(resources, "cancel_operation_message", "是否取消本次操作？"),
-                                getString(resources, "continue_operation", "继续"),
-                                getString(resources, "cancel_operation_action", "取消"),
-                                new View.OnClickListener() {
-                                    public void onClick(View v) {
-                                        DesktopBackupController.cancelRunningBackup();
-                                        DesktopRestoreController.cancelBeforeTransition();
-                                    }
-                                });
-                    }
-                    return keyCode == android.view.KeyEvent.KEYCODE_BACK;
-                }
-            });
-        }
+        BackupPreviewPage.showProgress(activity, message, cancellableBeforeTransition);
     }
 
     private static void updateBackupProgressMessage(String message) {
-        Dialog dialog = sBackupProgressDialog;
-        if (dialog == null) return;
-        try { dialog.getClass().getMethod("setMessage", String.class).invoke(dialog, message); }
-        catch (Throwable ignored) {}
+        BackupPreviewPage.updateProgressMessage(message);
     }
 
     private static void dismissBackupProgress() {
-        dismissDialog(sBackupProgressDialog);
-        sBackupProgressDialog = null;
+        BackupPreviewPage.dismissProgress();
     }
 
-    private static void showDynamicWeatherPage(final Activity activity) {
-        try {
-            final SettingsResourceContext context = createSettingsContext(activity);
-            final Resources resources = context.getResources();
-            final View root = inflate(activity, context, "setting_dynamic_weather");
-            bindBackTitle(activity, resources, root, "view_title", "动态天气",
-                    "DYNAMIC_WEATHER", backToMainAction(activity));
-            View automaticView = find(resources, root, "weather_auto_location");
-            final SettingItemSwitch automatic = automaticView instanceof SettingItemSwitch
-                    ? (SettingItemSwitch) automaticView : null;
-            if (automatic != null) {
-                automatic.setChecked(WeatherBridge.isAutomaticLocation(activity));
-                bindWeatherAutomaticSwitch(activity, resources, root, automatic);
-            }
-            View manual = find(resources, root, "weather_manual_city");
-            if (manual != null) manual.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    showCitySearchDialog(activity, resources, root, automatic);
-                }
-            });
-            View refresh = find(resources, root, "weather_refresh");
-            if (refresh != null) refresh.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    if (!requireLauncherNetwork(activity)) return;
-                    if (WeatherBridge.isAutomaticLocation(activity)
-                            && !WeatherBridge.hasLocationPermissionForSettings(activity)) {
-                        WeatherBridge.requestLocationPermission(activity);
-                        Toast.makeText(activity, "请允许粗略位置后再刷新", Toast.LENGTH_SHORT).show();
-                    } else {
-                        WeatherBridge.scheduleRefresh(activity, true);
-                        Toast.makeText(activity, "正在刷新天气", Toast.LENGTH_SHORT).show();
-                    }
-                }
-            });
-            updateDynamicWeatherStatus(activity, resources, root);
-            bindWeatherStatusUpdates(activity, resources, root);
-            tuneScrollBars(root);
-            setSettingsContentView(activity, context, resources, root, true);
-            WeatherBridge.scheduleCityResolution(activity);
-        } catch (Throwable failure) {
-            Log.w(LOG_TAG, "Unable to open dynamic weather settings", failure);
-            showInfoDialog(activity, "动态天气", "无法打开动态天气设置");
-        }
+    static void showDynamicWeatherPage(final Activity activity) {
+        WeatherSettingsPage.showDynamicWeatherPage(activity);
     }
 
     private static void writeDiagnosticSnapshot(Context context, String reason) {
@@ -16034,223 +13084,10 @@ public final class MaintainedLauncherSettingsHost {
                 + ", settings=" + settings + ", system=" + system + ", global=" + global;
     }
 
-    private static void bindWeatherAutomaticSwitch(final Activity activity,
-            final Resources resources, final View root, final SettingItemSwitch automatic) {
-        bindSwitchControlOnly(automatic, new View.OnClickListener() {
-            public void onClick(View button) {
-                boolean checked = !automatic.isChecked();
-                automatic.setCheckedAnimated(checked);
-                WeatherBridge.setAutomaticLocation(activity, checked);
-                if (checked && !WeatherBridge.hasLocationPermissionForSettings(activity)) {
-                    WeatherBridge.requestLocationPermission(activity);
-                }
-                updateDynamicWeatherStatus(activity, resources, root);
-            }
-        });
-    }
-
-    private static void bindWeatherStatusUpdates(final Activity activity,
-            final Resources resources, final View root) {
-        final Runnable update = new Runnable() {
-            @Override public void run() {
-                if (root.isAttachedToWindow() && !activity.isFinishing()
-                        && !activity.isDestroyed()) {
-                    updateDynamicWeatherStatus(activity, resources, root);
-                }
-            }
-        };
-        final SharedPreferences.OnSharedPreferenceChangeListener listener =
-                new SharedPreferences.OnSharedPreferenceChangeListener() {
-                    @Override public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
-                        if (!root.isAttachedToWindow()) return;
-                        root.removeCallbacks(update);
-                        root.post(update);
-                    }
-                };
-        root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override public void onViewAttachedToWindow(View view) {
-                WeatherBridge.registerStatusListener(activity, listener);
-                root.post(update);
-            }
-            @Override public void onViewDetachedFromWindow(View view) {
-                WeatherBridge.unregisterStatusListener(activity, listener);
-                root.removeCallbacks(update);
-            }
-        });
-    }
-
-    private static void updateDynamicWeatherStatus(Activity activity, Resources resources,
-            View root) {
-        TextView location = (TextView) find(resources, root, "weather_location_status");
-        if (location != null) location.setText("天气位置：" + WeatherBridge.getLocationLabel(activity));
-        WeatherBridge.scheduleCityResolution(activity);
-        TextView manualSubtitle = (TextView) find(resources, root,
-                "weather_manual_city_subtitle");
-        if (manualSubtitle != null) manualSubtitle.setText(
-                WeatherBridge.isAutomaticLocation(activity)
-                        ? "搜索城市并改用固定位置"
-                        : "当前：" + WeatherBridge.getLocationLabel(activity));
-        TextView update = (TextView) find(resources, root, "weather_update_status");
-        if (update != null) {
-            long time = WeatherBridge.getWeatherUpdatedAt(activity);
-            String when = time <= 0L ? "尚未更新"
-                    : new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-                            .format(new Date(time));
-            String provider = WeatherBridge.getWeatherProvider(activity);
-            String error = WeatherBridge.getWeatherLastError(activity);
-            update.setText("当前温度：" + WeatherBridge.getTemperatureLabel(activity)
-                    + "\n最近更新：" + when
-                    + (provider.length() == 0 ? "" : "\n数据源：" + provider)
-                    + (error.length() == 0 ? "" : "\n刷新失败：" + error));
-        }
-    }
-
-    private static void showCitySearchDialog(final Activity activity, final Resources resources,
-            final View pageRoot, final SettingItemSwitch automatic) {
-        final Dialog dialog = new Dialog(activity);
-        LinearLayout panel = new LinearLayout(activity);
-        prepareSmartisanDialogRoot(activity, panel);
-
-        TextView title = smartisanDialogTitle(activity, "手动选择城市");
-        panel.addView(title, new LinearLayout.LayoutParams(-1, dp(activity, 53)));
-        panel.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-        LinearLayout content = new LinearLayout(activity);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(activity, 24), dp(activity, 20), dp(activity, 24), dp(activity, 22));
-        final EditText input = new EditText(activity);
-        input.setSingleLine(true);
-        input.setTextSize(16);
-        input.setHint("输入城市名称，例如北京、深圳");
-        input.setPadding(dp(activity, 14), 0, dp(activity, 14), 0);
-        SettingsAppearance.bind(input, new SettingsAppearance.Palette() {
-            @Override
-            public void apply(View target, boolean dark) {
-                EditText field = (EditText) target;
-                field.setTextColor(dark ? 0xffe8e8ec : 0xff454a55);
-                field.setHintTextColor(dark ? 0xff8a8a92 : 0xff9a9da3);
-                GradientDrawable background = new GradientDrawable();
-                background.setColor(dark ? 0xff1b1b20 : 0xffffffff);
-                background.setCornerRadius(SettingsAppearance.cornerRadius(activity));
-                background.setStroke(1, dark ? 0xff3c3c46 : 0xffc8c8c8);
-                SettingsAppearance.background(field, background);
-            }
-        }, isSettingsDarkMode(activity));
-        content.addView(input, new LinearLayout.LayoutParams(-1, dp(activity, 48)));
-        TextView hint = text(activity, "可输入中文或英文城市名，下一步选择准确地区", 13,
-                0xff888888, false);
-        hint.setPadding(dp(activity, 2), dp(activity, 10), 0, 0);
-        content.addView(hint, new LinearLayout.LayoutParams(-1, dp(activity, 38)));
-        panel.addView(content, new LinearLayout.LayoutParams(-1, -2));
-        panel.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-        LinearLayout buttons = new LinearLayout(activity);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        TextView cancel = smartisanDialogActionButton(activity, "取消", false, -1);
-        final TextView search = smartisanDialogActionButton(activity, "搜索", true, 1);
-        cancel.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { dialog.dismiss(); }
-        });
-        search.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                final String query = input.getText().toString().trim();
-                if (query.length() < 2) { input.setError("请输入至少两个字"); return; }
-                search.setEnabled(false);
-                search.setText("搜索中…");
-                WeatherBridge.searchCities(activity, query, new WeatherBridge.CitySearchCallback() {
-                    public void onResult(final List<WeatherBridge.CityResult> cities,
-                            final String error) {
-                        activity.runOnUiThread(new Runnable() { public void run() {
-                            if (activity.isFinishing()) return;
-                            dialog.dismiss();
-                            if (error != null) Toast.makeText(activity, error,
-                                    Toast.LENGTH_LONG).show();
-                            else if (cities == null || cities.isEmpty()) Toast.makeText(activity,
-                                    "没有找到这个城市", Toast.LENGTH_SHORT).show();
-                            else showCityResultDialog(activity, resources, pageRoot,
-                                    automatic, cities);
-                        }});
-                    }
-                });
-            }
-        });
-        buttons.addView(cancel, new LinearLayout.LayoutParams(0, dp(activity, 47), 1f));
-        buttons.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(1, dp(activity, 47)));
-        buttons.addView(search, new LinearLayout.LayoutParams(0, dp(activity, 47), 1f));
-        panel.addView(buttons, new LinearLayout.LayoutParams(-1, dp(activity, 47)));
-        setSmartisanDialogContent(dialog, panel);
-        Window window = dialog.getWindow();
-        if (window != null) window.setBackgroundDrawableResource(android.R.color.transparent);
-        showDialogWithNavigation(dialog);
-        Window shown = dialog.getWindow();
-        if (shown != null) shown.setLayout(Math.min(dp(activity, 380),
-                activity.getResources().getDisplayMetrics().widthPixels - dp(activity, 32)), -2);
-        input.requestFocus();
-        if (shown != null) shown.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-    }
-
-    private static void showCityResultDialog(final Activity activity, final Resources resources,
-            final View pageRoot, final SettingItemSwitch automatic,
-            final List<WeatherBridge.CityResult> cities) {
-        final Dialog dialog = new Dialog(activity);
-        LinearLayout panel = new LinearLayout(activity);
-        prepareSmartisanDialogRoot(activity, panel);
-        TextView title = smartisanDialogTitle(activity, "选择准确地区");
-        panel.addView(title, new LinearLayout.LayoutParams(-1, dp(activity, 53)));
-        panel.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-        LinearLayout rows = new LinearLayout(activity);
-        rows.setOrientation(LinearLayout.VERTICAL);
-        int count = Math.min(cities.size(), 8);
-        for (int i = 0; i < count; i++) {
-            final int which = i;
-            TextView row = text(activity, cities.get(i).displayName(), 15, 0xff454a55, false);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(activity, 22), 0, dp(activity, 18), 0);
-            SettingsAppearance.bind(row, new SettingsAppearance.Palette() {
-                @Override
-                public void apply(View target, boolean dark) {
-                    ((TextView) target).setTextColor(dark ? 0xffe8e8ec : 0xff454a55);
-                    SettingsAppearance.background(target, new android.graphics.drawable.ColorDrawable(
-                            dark ? 0xff222228 : 0xfffafafa));
-                }
-            }, isSettingsDarkMode(activity));
-            row.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    dialog.dismiss();
-                    WeatherBridge.setManualLocation(activity, cities.get(which));
-                    if (automatic != null) automatic.setCheckedAnimated(false);
-                    updateDynamicWeatherStatus(activity, resources, pageRoot);
-                    Toast.makeText(activity, "已切换到 " + cities.get(which).displayName(),
-                            Toast.LENGTH_SHORT).show();
-                }
-            });
-            rows.addView(row, new LinearLayout.LayoutParams(-1, dp(activity, 54)));
-            if (i + 1 < count) rows.addView(smartisanDivider(activity),
-                    new LinearLayout.LayoutParams(-1, 1));
-        }
-        ScrollView scroll = new ScrollView(activity);
-        scroll.addView(rows, new ScrollView.LayoutParams(-1, -2));
-        panel.addView(scroll, new LinearLayout.LayoutParams(-1,
-                Math.min(dp(activity, count * 54), dp(activity, 360))));
-        panel.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-        TextView cancel = smartisanDialogActionButton(activity, "取消", false, 0);
-        cancel.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { dialog.dismiss(); }
-        });
-        panel.addView(cancel, new LinearLayout.LayoutParams(-1, dp(activity, 47)));
-        setSmartisanDialogContent(dialog, panel);
-        Window window = dialog.getWindow();
-        if (window != null) window.setBackgroundDrawableResource(android.R.color.transparent);
-        showDialogWithNavigation(dialog);
-        Window shown = dialog.getWindow();
-        if (shown != null) shown.setLayout(Math.min(dp(activity, 380),
-                activity.getResources().getDisplayMetrics().widthPixels - dp(activity, 32)), -2);
-    }
-
-    private static boolean requireLauncherNetwork(Context context) {
+    static boolean requireLauncherNetwork(Context context) {
         if (LauncherNetworkPolicy.isEnabled()) return true;
-        Toast.makeText(context, getString(context, "launcher_network_required",
-                "Enable Launcher network access in OCD Settings"), Toast.LENGTH_SHORT).show();
+        SmartisanToast.show(context, getString(context, "launcher_network_required",
+                "Enable Launcher network access in OCD Settings"), Toast.LENGTH_SHORT);
         return false;
     }
 
@@ -16258,246 +13095,24 @@ public final class MaintainedLauncherSettingsHost {
         showOcdOptionsPage(activity, true);
     }
 
-    private static void showOcdOptionsPage(final Activity activity, final boolean forward) {
-        try {
-            final SettingsResourceContext context = createSettingsContext(activity);
-            Resources resources = context.getResources();
-            View root = inflate(activity, context, "setting_ocd_options");
-            bindBackTitle(activity, resources, root, "view_title",
-                    getString(resources, "obsession_header_title", "OCD Settings"), "OCD_OPTIONS", backToMainAction(activity));
-            bindSwitch(activity, resources, root, "item_id_hide_lable", "launcher_hide_lable", false);
-            bindDesktopPreferenceSwitch(activity, resources, root, "item_id_hide_dock_labels",
-                    LauncherSettingBridge.KEY_HIDE_DOCK_LABELS, false, true);
-            bindDesktopPreferenceSwitch(activity, resources, root, "item_id_theme_auto_fallback",
-                    LauncherSettingBridge.KEY_FILL_THEME_GRID, true, false);
-            bindSwitch(activity, resources, root, "item_id_hide_navigation_bar", "launcher_hide_navigation_bar", false);
-            bindBadgeVisibilitySwitch(activity, resources, root);
-            bindBadgeSwipeCleanSwitch(activity, resources, root);
-            bindSwitch(activity, resources, root, "item_id_unlock_anim", "launcher_unlock_animation_enabled", false);
-            bindUnlockCompatibilitySwitch(activity, resources, root);
-            View networkView = find(resources, root, "item_id_launcher_network");
-            if (networkView instanceof SettingItemSwitch) {
-                final SettingItemSwitch item = (SettingItemSwitch) networkView;
-                item.setChecked(LauncherNetworkPolicy.isEnabled());
-                bindSwitchControlOnly(item, new View.OnClickListener() {
-                    public void onClick(View view) {
-                        boolean enabled = !LauncherNetworkPolicy.isEnabled();
-                        if (enabled) {
-                            applyLauncherNetworkSetting(activity, item, true);
-                            return;
-                        }
-                        showConfirmDialog(activity,
-                                getString(resources, "launcher_network_disable_title", "关闭桌面联网？"),
-                                getString(resources, "launcher_network_disable_message",
-                                        "关闭后，桌面无法检查或下载更新、下载在线主题及刷新动态天气，正在进行的桌面下载也会取消。Smartisan Icon 使用自己的联网设置。"),
-                                getString(resources, "cancel", "取消"),
-                                getString(resources, "launcher_network_disable_action", "关闭"),
-                                new View.OnClickListener() {
-                                    @Override public void onClick(View button) {
-                                        applyLauncherNetworkSetting(activity, item, false);
-                                    }
-                                });
-                    }
-                });
-            }
-            migrateSearchGestureSetting(activity);
-            synchronizeBadgeSettingsWithNotificationAccess(activity,
-                    com.smartisanos.launcher.badge.BadgeBridge.hasNotificationAccess(activity));
-            tuneScrollBars(root);
-            setSettingsContentView(activity, context, resources, root, forward);
-        } catch (Throwable t) {
-            showInfoDialog(activity, "OCD Settings", "Unable to open OCD settings");
-        }
+    static void showOcdOptionsPage(final Activity activity, final boolean forward) {
+        OcdSettingsPage.showOcdOptionsPage(activity, forward);
     }
 
-    private static void bindDesktopPreferenceSwitch(final Activity activity, Resources resources,
-            View root, String idName, final String key, boolean defaultValue, final boolean reload) {
-        View view = find(resources, root, idName);
-        if (!(view instanceof SettingItemSwitch)) return;
-        final SettingItemSwitch item = (SettingItemSwitch) view;
-        final SharedPreferences prefs = activity.getSharedPreferences("launcher_settings", Context.MODE_PRIVATE);
-        item.setChecked(prefs.getBoolean(key, defaultValue));
-        bindSwitchControlOnly(item, new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                boolean enabled = !item.isChecked();
-                if (!prefs.edit().putBoolean(key, enabled).commit()) return;
-                if (reload && !LauncherColdReloadCoordinator.beginDockLabelReload(activity)) {
-                    prefs.edit().putBoolean(key, !enabled).commit();
-                    return;
-                }
-                item.setCheckedAnimated(enabled);
-            }
-        });
-    }
-
-    private static void applyLauncherNetworkSetting(Activity activity, SettingItemSwitch item, boolean enabled) {
+    static void applyLauncherNetworkSetting(Activity activity, SettingItemSwitch item, boolean enabled) {
         LauncherNetworkPolicy.setEnabled(activity.getApplicationContext(), enabled);
         scheduleUpdateBadgeCheck(activity, 0L);
         item.setCheckedAnimated(enabled);
     }
 
-    static void showSmartisanConfirmedSingleChoiceDialog(final Activity activity, String title,
-            String[] labels, int checked, String cancelText, String confirmText,
-            final SingleChoiceListener listener) {
-        final Dialog dialog = new Dialog(activity);
-        LinearLayout root = new LinearLayout(activity);
-        prepareSmartisanDialogRoot(activity, root);
-        root.addView(smartisanDialogTitle(activity, title),
-                new LinearLayout.LayoutParams(-1, dp(activity, 53)));
-        root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-        final int[] selected = {Math.max(0, Math.min(checked, labels.length - 1))};
-        final ArrayList<SmartisanChoiceDot> dots = new ArrayList<SmartisanChoiceDot>();
-        LinearLayout choices = new LinearLayout(activity);
-        choices.setOrientation(LinearLayout.VERTICAL);
-        for (int i = 0; i < labels.length; i++) {
-            final int index = i;
-            LinearLayout row = new LinearLayout(activity);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(activity, 26), 0, dp(activity, 18), 0);
-            TextView label = text(activity, labels[i], 17, 0xff454545, false);
-            label.setGravity(Gravity.CENTER_VERTICAL);
-            row.addView(label, new LinearLayout.LayoutParams(0, dp(activity, 58), 1.0f));
-            final SmartisanChoiceDot dot = new SmartisanChoiceDot(activity);
-            dot.setChecked(i == selected[0]);
-            dots.add(dot);
-            row.addView(dot, new LinearLayout.LayoutParams(dp(activity, 44), dp(activity, 44)));
-            row.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View view) {
-                    selected[0] = index;
-                    for (int j = 0; j < dots.size(); j++) dots.get(j).setChecked(j == index);
-                }
-            });
-            choices.addView(row, new LinearLayout.LayoutParams(-1, dp(activity, 58)));
-            if (i < labels.length - 1) {
-                choices.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-            }
-        }
-        ScrollView scroll = new ScrollView(activity);
-        scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        scroll.addView(choices, new ScrollView.LayoutParams(-1, -2));
-        root.addView(scroll, new LinearLayout.LayoutParams(-1,
-                Math.min(dp(activity, 348), labels.length * dp(activity, 59))));
-        root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-        LinearLayout buttons = new LinearLayout(activity);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        TextView cancel = smartisanDialogActionButton(activity, cancelText, false, -1);
-        TextView confirm = smartisanDialogActionButton(activity, confirmText, true, 1);
-        cancel.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View view) { dialog.dismiss(); }
-        });
-        confirm.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View view) {
-                dialog.dismiss();
-                if (listener != null) listener.onSelected(selected[0]);
-            }
-        });
-        buttons.addView(cancel, new LinearLayout.LayoutParams(0, dp(activity, 47), 1));
-        buttons.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(1, dp(activity, 47)));
-        buttons.addView(confirm, new LinearLayout.LayoutParams(0, dp(activity, 47), 1));
-        root.addView(buttons, new LinearLayout.LayoutParams(-1, dp(activity, 47)));
-
-        setSmartisanDialogContent(dialog, root);
-        showDialogWithNavigation(dialog);
-        Window shown = dialog.getWindow();
-        if (shown != null) {
-            shown.setBackgroundDrawableResource(android.R.color.transparent);
-            int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
-            shown.setLayout(Math.min(dp(activity, 380), screenWidth - dp(activity, 32)), -2);
-        }
-    }
-
-    private static void bindUnlockCompatibilitySwitch(final Activity activity,
-            Resources resources, View root) {
-        View view = find(resources, root, "item_id_unlock_wait_for_focus");
-        if (!(view instanceof SettingItemSwitch)) return;
-        final SettingItemSwitch item = (SettingItemSwitch) view;
-        final SharedPreferences preferences = activity.getSharedPreferences(
-                "launcher_settings", Context.MODE_PRIVATE);
-        item.setChecked(preferences.getBoolean(LauncherBelowKeyguardCompat.KEY_WAIT_FOR_FOCUS, false));
-        bindSwitchControlOnly(item, new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                boolean enabled = !item.isChecked();
-                item.setCheckedAnimated(enabled);
-                // Sampled at the next lock session; do not reload original settings
-                // or interrupt an animation that is already in progress.
-                preferences.edit().putBoolean(LauncherBelowKeyguardCompat.KEY_WAIT_FOR_FOCUS,
-                        enabled).apply();
-            }
-        });
-    }
-
-    private static void showQuickDesktopSettingsPage(final Activity activity) {
+    static void showQuickDesktopSettingsPage(final Activity activity) {
         QuickDesktopSettingsHost.show(activity);
     }
     static void showStatusBarSettingsPage(final Activity activity) {
         StatusBarSettingsHost.show(activity);
     }
     static void showSearchVerticalGesturesPage(final Activity activity) {
-        try {
-            final SettingsResourceContext context = createSettingsContext(activity);
-            final Resources resources = context.getResources();
-            View root = inflate(activity, context, "setting_search_vertical_gestures");
-            bindBackTitle(activity, resources, root, "view_title",
-                    getString(resources, "search_vertical_gestures_title",
-                            "搜索与桌面手势"), "SEARCH_VERTICAL_GESTURES",
-                    backToMainAction(activity));
-            migrateSearchGestureSetting(activity);
-            bindSwitch(activity, resources, root, "item_id_search_page_enabled",
-                    KEY_SWIPE_UP_SEARCH_ENABLED, true);
-            bindSwitch(activity, resources, root, "item_id_search_t9_enabled",
-                    KEY_SEARCH_T9_ENABLED, false);
-            bindSearchCommonAppsSwitch(activity, resources, root);
-            bindSearchContactsSwitch(activity, resources, root);
-            bindSwitch(activity, resources, root, "item_id_swipe_down_system_panels",
-                    KEY_SWIPE_DOWN_SYSTEM_PANELS_ENABLED, true);
-            bindVerticalGestureDirectionSwitch(activity, resources, root);
-            bindSwitch(activity, resources, root, "item_id_dock_slide_reverse",
-                    KEY_DOCK_SLIDE_REVERSE_ENABLED, false);
-            updateVerticalGestureDirectionText(resources, root,
-                    readSystemBool(activity, KEY_VERTICAL_GESTURE_DIRECTION_REVERSED, false));
-            tuneScrollBars(root);
-            setSettingsContentView(activity, context, resources, root, true);
-        } catch (Throwable t) {
-            showInfoDialog(activity, "搜索与桌面手势", "无法打开搜索与桌面手势设置");
-        }
-    }
-
-    private static void styleNotificationAccessLink(final Activity activity, Resources resources, View root) {
-        try {
-            int viewId = resources.getIdentifier("item_id_badge_notification_access", "id", SETTINGS_PKG);
-            View candidate = root.findViewById(viewId);
-            if (!(candidate instanceof TextView)) {
-                return;
-            }
-            TextView view = (TextView) candidate;
-            String full = String.valueOf(view.getText());
-            String action = getString(resources, "obsession_badge_notification_access_action",
-                    "Tap to configure");
-            int start = full.lastIndexOf(action);
-            if (start < 0) {
-                return;
-            }
-            SpannableString styled = new SpannableString(full);
-            int end = start + action.length();
-            styled.setSpan(new android.text.style.ClickableSpan() {
-                public void onClick(View widget) {
-                    com.smartisanos.launcher.badge.BadgeBridge.openNotificationAccessSettings(activity);
-                }
-
-                public void updateDrawState(android.text.TextPaint paint) {
-                    paint.setColor(0xff4f7edc);
-                    paint.setUnderlineText(true);
-                }
-            }, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            view.setText(styled);
-            view.setOnClickListener(null);
-            view.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
-            view.setHighlightColor(Color.TRANSPARENT);
-        } catch (Throwable ignored) {
-        }
+        GestureSettingsPage.showSearchVerticalGesturesPage(activity);
     }
 
     static void showInfoDialog(final Activity activity, String title, String message) {
@@ -16556,7 +13171,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static String appVersion(Context context) {
+    static String appVersion(Context context) {
         try {
             android.content.pm.PackageInfo info = context.getPackageManager()
                     .getPackageInfo(context.getPackageName(), 0);
@@ -16569,7 +13184,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static String appVersionName(Context context) {
+    static String appVersionName(Context context) {
         try {
             android.content.pm.PackageInfo info = context.getPackageManager()
                     .getPackageInfo(context.getPackageName(), 0);
@@ -16599,7 +13214,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void armSettingsClickGuard() {
+    static void armSettingsClickGuard() {
         sSettingsClickBlockedUntil = android.os.SystemClock.uptimeMillis() + SETTINGS_CLICK_GUARD_MS;
     }
 
@@ -16640,7 +13255,7 @@ public final class MaintainedLauncherSettingsHost {
     private static View.OnClickListener toastClick(final Context context, final String message) {
         return new View.OnClickListener() {
             public void onClick(View v) {
-                Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(context, message, Toast.LENGTH_SHORT);
             }
         };
     }
@@ -16732,7 +13347,7 @@ public final class MaintainedLauncherSettingsHost {
         };
     }
 
-    private static Bitmap cachedThemePreviewBitmap(Context context, String themeId) {
+    static Bitmap cachedThemePreviewBitmap(Context context, String themeId) {
         String[] candidates = themePreviewCandidates(context, themeId);
         for (int i = 0; i < candidates.length; i++) {
             String key = candidates[i] + "#180x210";
@@ -16746,7 +13361,7 @@ public final class MaintainedLauncherSettingsHost {
         return null;
     }
 
-    private static void requestThemePreview(final Context context, final String themeId,
+    static void requestThemePreview(final Context context, final String themeId,
                                             final ImageView preview) {
         if (context != null) ensureThemeMemoryCallbacks(context);
         if (context == null || TextUtils.isEmpty(themeId)) {
@@ -17298,80 +13913,15 @@ public final class MaintainedLauncherSettingsHost {
         return "smartisan_theme_black";
     }
 
-    private static View iconPageHeader(final Activity activity, SettingsResourceContext context, Resources resources) {
-        LinearLayout root = new LinearLayout(context);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setLayoutParams(new AbsListView.LayoutParams(-1, -2));
-
-        root.addView(iconHeaderRow(activity, context, resources,
-                getString(resources, "icon_style_title", "图标样式"), iconSourceSubtitle(activity),
-                "selector_setting_sub_item_bg_top", new View.OnClickListener() {
-            public void onClick(View v) {
-                showGlobalIconSourceDialog(activity);
-            }
-        }, false, 1),
-                new LinearLayout.LayoutParams(-1, dp(context, 56)));
-
-        root.addView(iconHeaderRow(activity, context, resources,
-                getString(resources, "default_icon_shape_title", "默认应用图标框"),
-                defaultIconShapeSubtitle(activity),
-                "selector_setting_sub_item_bg_middle", new View.OnClickListener() {
-            public void onClick(View v) {
-                showDefaultIconShapeDialog(activity);
-            }
-        }, false, 4), new LinearLayout.LayoutParams(-1, dp(context, 56)));
-
-        View.OnClickListener iconSizeClick = new View.OnClickListener() {
-            public void onClick(View v) {
-                showIconSizeDialog(activity);
-            }
-        };
-        View iconSizeRow = iconHeaderRow(activity, context, resources,
-                getString(resources, "desktop_icon_size_title", "桌面图标调整"),
-                iconSizeSubtitle(activity),
-                "selector_setting_sub_item_bg_middle", iconSizeClick, false, 2);
-        iconSizeRow.setClickable(true);
-        iconSizeRow.setOnClickListener(iconSizeClick);
-        root.addView(iconSizeRow, new LinearLayout.LayoutParams(-1, dp(context, 56)));
-
-        View.OnClickListener textSizeClick = new View.OnClickListener() {
-            public void onClick(View v) {
-                showDesktopTextSizeDialog(activity);
-            }
-        };
-        View textSizeRow = iconHeaderRow(activity, context, resources,
-                getString(resources, "desktop_text_size_title", "桌面文字调整"),
-                desktopTextSizeSubtitle(activity),
-                "selector_setting_sub_item_bg_middle", textSizeClick, false, 3);
-        textSizeRow.setClickable(true);
-        textSizeRow.setOnClickListener(textSizeClick);
-        root.addView(textSizeRow, new LinearLayout.LayoutParams(-1, dp(context, 56)));
-
-        final SettingItemSwitch illumination = new SettingItemSwitch(context);
-        illumination.setTitle(getString(resources, "icon_illumination_title", "图标感应光影"));
-        illumination.setChecked(IconIlluminationCompat.enabled(activity));
-        setBackground(illumination, resources, "selector_setting_sub_item_bg_bottom");
-        bindSwitchControlOnly(illumination, new View.OnClickListener() {
-            public void onClick(View view) { toggleIconIllumination(activity, illumination); }
-        });
-        root.addView(illumination, new LinearLayout.LayoutParams(-1, dp(context, 56)));
-        com.smartisanos.home.widget.sys.TipsView tips =
-                new com.smartisanos.home.widget.sys.TipsView(context);
-        tips.setText(getString(resources, "icon_illumination_summary",
-                "开启后，桌面图标的投影会跟随当前环境的天气、光照情况以及手机握持视角动态变化。开启此功能会增加桌面耗电"));
-        root.addView(tips, new LinearLayout.LayoutParams(-1, -2));
-        return root;
-    }
-
-    private static void toggleIconIllumination(final Activity activity, SettingItemSwitch item) {
+    static void toggleIconIllumination(final Activity activity, SettingItemSwitch item) {
         boolean previous = IconIlluminationCompat.enabled(activity);
         boolean selected = !previous;
         if (selected && !IconIlluminationCompat.supported(activity)) {
-            Toast.makeText(activity, "此设备不支持图标感应光影", Toast.LENGTH_LONG).show();
+            SmartisanToast.show(activity, "此设备不支持图标感应光影", Toast.LENGTH_LONG);
             return;
         }
         if (!IconIlluminationCompat.setEnabled(activity, selected)) {
-            Toast.makeText(activity, "设置保存失败，请重试", Toast.LENGTH_LONG).show();
+            SmartisanToast.show(activity, "设置保存失败，请重试", Toast.LENGTH_LONG);
             return;
         }
         item.setCheckedAnimated(selected);
@@ -17381,91 +13931,11 @@ public final class MaintainedLauncherSettingsHost {
         } else {
             IconIlluminationCompat.setEnabled(activity, previous);
             item.setCheckedAnimated(previous);
-            Toast.makeText(activity, "桌面重载未启动，请返回桌面后重试", Toast.LENGTH_LONG).show();
+            SmartisanToast.show(activity, "桌面重载未启动，请返回桌面后重试", Toast.LENGTH_LONG);
         }
     }
 
-    private static View iconHeaderRow(final Activity activity, Context context, Resources resources, String titleText,
-                                      String subtitleText, String bgName, View.OnClickListener click,
-                                      boolean switchRow, int rowType) {
-        if (switchRow) {
-            final SettingItemSwitch item = new SettingItemSwitch(context);
-            item.setTitle(titleText);
-            item.setChecked(isImprovedIconEnabled(context));
-            setBackground(item, resources, bgName);
-            View.OnClickListener listener = new View.OnClickListener() {
-                public void onClick(View v) {
-                    toggleImprovedIcon(activity, item);
-                }
-            };
-            bindSwitchControlOnly(item, listener);
-            return item;
-        }
-        RelativeLayout row = new RelativeLayout(context);
-        setBackground(row, resources, bgName);
-        row.setClickable(click != null);
-        row.setOnClickListener(click);
-
-        LinearLayout texts = new LinearLayout(context);
-        texts.setGravity(Gravity.CENTER_VERTICAL);
-        texts.setOrientation(LinearLayout.HORIZONTAL);
-        RelativeLayout.LayoutParams textsLp = new RelativeLayout.LayoutParams(-2, -1);
-        textsLp.leftMargin = dp(context, 30);
-        textsLp.addRule(RelativeLayout.CENTER_VERTICAL);
-        row.addView(texts, textsLp);
-
-        TextView title = new TextView(context);
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setSingleLine(true);
-        title.setText(titleText);
-        title.setTextColor(0xff454a5c);
-        title.setTextSize(18);
-        texts.addView(title, new LinearLayout.LayoutParams(-2, -1));
-
-        boolean iconSourceRow = rowType == 1;
-        boolean iconSizeRow = rowType == 2;
-        boolean textSizeRow = rowType == 3;
-        boolean defaultIconShapeRow = rowType == 4;
-        if (rowType == 0 || iconSizeRow || iconSourceRow || textSizeRow || defaultIconShapeRow) {
-            ImageView arrow = new ImageView(context);
-            int arrowId = resources.getIdentifier("setting_next", "drawable", SETTINGS_PKG);
-            if (arrowId != 0) {
-                arrow.setImageDrawable(resources.getDrawable(arrowId));
-            }
-            arrow.setScaleType(ImageView.ScaleType.CENTER);
-            RelativeLayout.LayoutParams arrowLp = new RelativeLayout.LayoutParams(dp(context, 42), -1);
-            arrowLp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-            arrowLp.addRule(RelativeLayout.CENTER_VERTICAL);
-            arrowLp.rightMargin = dp(context, 8);
-            row.addView(arrow, arrowLp);
-        }
-
-        if (subtitleText != null && subtitleText.length() > 0) {
-            TextView subtitle = new TextView(context);
-            subtitle.setGravity(Gravity.CENTER_VERTICAL);
-            subtitle.setSingleLine(true);
-            subtitle.setText(subtitleText);
-            subtitle.setTextColor(0xff9d9fa6);
-            subtitle.setTextSize(14);
-            RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(-2, -1);
-            lp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-            lp.addRule(RelativeLayout.CENTER_VERTICAL);
-            lp.rightMargin = (iconSizeRow || iconSourceRow || textSizeRow
-                    || defaultIconShapeRow) ? dp(context, 58) : dp(context, 24);
-            row.addView(subtitle, lp);
-            if (iconSizeRow) {
-                subtitle.setTag(TAG_ICON_SIZE_SUBTITLE);
-            } else if (textSizeRow) {
-                subtitle.setTag(TAG_DESKTOP_TEXT_SIZE_SUBTITLE);
-            } else if (iconSourceRow) {
-                subtitle.setTag(TAG_ICON_PACK_SUBTITLE);
-            }
-            subtitle.setContentDescription(subtitleText);
-        }
-        return row;
-    }
-
-    private static String iconSourceSubtitle(Context context) {
+    static String iconSourceSubtitle(Context context) {
         IconSourceManager.Selection selection = IconSourceManager.get(context);
         if (selection.type == IconSourceManager.Type.IMPROVED) {
             return getString(context, "improved_icon_text", "改进版图标");
@@ -17476,246 +13946,19 @@ public final class MaintainedLauncherSettingsHost {
         return getString(context, "default_icon_text", "默认图标");
     }
 
-    private static String defaultIconShapeSubtitle(Context context) {
+    static String defaultIconShapeSubtitle(Context context) {
         return DefaultIconCircleRenderer.isCircleEnabled(context)
                 ? getString(context, "default_icon_shape_circle", "圆形")
                 : getString(context, "default_icon_shape_follow_app", "跟随应用");
     }
 
-    private static void showDefaultIconShapeDialog(final Activity activity) {
-        if (activity == null || activity.isFinishing()) return;
-        final Resources resources = getMaintainedResources(activity);
-        final boolean oldCircle = DefaultIconCircleRenderer.isCircleEnabled(activity);
-        String[] labels = {
-                getString(resources, "default_icon_shape_follow_app", "跟随应用"),
-                getString(resources, "default_icon_shape_circle", "圆形")
-        };
-        showSmartisanConfirmedSingleChoiceDialog(activity,
-                getString(resources, "default_icon_shape_title", "默认应用图标框"),
-                labels, oldCircle ? 1 : 0, getString(resources, "cancel", "取消"),
-                getString(resources, "activity_title_confirm", "确定"),
-                new SingleChoiceListener() {
-                    public void onSelected(int which) {
-                        boolean circle = which == 1;
-                        if (circle == oldCircle) return;
-                        if (!DefaultIconCircleRenderer.setCircleEnabled(activity, circle)) {
-                            Toast.makeText(activity, "图标框设置保存失败，请重试", Toast.LENGTH_LONG).show();
-                            return;
-                        }
-                        if (LauncherColdReloadCoordinator.beginDefaultIconShapeReload(activity)) {
-                            activity.finish();
-                            activity.overridePendingTransition(0, 0);
-                        } else {
-                            DefaultIconCircleRenderer.setCircleEnabled(activity, oldCircle);
-                            Toast.makeText(activity, "桌面重载未启动，请返回桌面后重试", Toast.LENGTH_LONG).show();
-                        }
-                    }
-                });
-    }
-
-    /** Shows a transactional global-source chooser. Nothing is persisted until Apply is tapped. */
-    private static void showGlobalIconSourceDialog(final Activity activity) {
-        if (activity == null || activity.isFinishing()) return;
-        final SettingsResourceContext context;
-        try {
-            context = createSettingsContext(activity);
-        } catch (Exception error) {
-            Log.w(LOG_TAG, "GLOBAL_ICON_SOURCE_DIALOG_CONTEXT_FAILED", error);
-            return;
-        }
-        final Resources resources = context.getResources();
-        final IconSourceManager.Selection[] temporary = new IconSourceManager.Selection[]{IconSourceManager.get(activity)};
-        final Dialog dialog = new Dialog(activity);
-        final LinearLayout root = new LinearLayout(context);
-        root.setOrientation(LinearLayout.VERTICAL);
-        prepareSmartisanDialogRoot(activity, root);
-
-        TextView title = smartisanDialogTitle(context,
-                getString(resources, "choose_icon_style_title", "选择图标样式"));
-        root.addView(title, new LinearLayout.LayoutParams(-1, dp(context, 53)));
-        root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-        final LinearLayout preview = new LinearLayout(context);
-        preview.setGravity(Gravity.CENTER);
-        preview.setOrientation(LinearLayout.HORIZONTAL);
-        preview.setPadding(smartisanDialogContentPadding(context), dp(context, 12),
-                smartisanDialogContentPadding(context), dp(context, 12));
-        root.addView(preview, new LinearLayout.LayoutParams(-1, dp(context, 104)));
-
-        final LinearLayout choices = new LinearLayout(context);
-        choices.setOrientation(LinearLayout.VERTICAL);
-        final ScrollView choiceScroll = new ScrollView(context);
-        choiceScroll.setFillViewport(false);
-        choiceScroll.setVerticalScrollBarEnabled(false);
-        choiceScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        choiceScroll.addView(choices, new ScrollView.LayoutParams(-1, -2));
-        root.addView(choiceScroll, new LinearLayout.LayoutParams(-1, dp(context, 113)));
-        final TextView scanning = text(context,
-                getString(resources, "icon_pack_scanning", "正在读取图标包…"),
-                14, 0xff9d9fa6, false);
-        scanning.setGravity(Gravity.CENTER);
-        root.addView(scanning, new LinearLayout.LayoutParams(-1, dp(context, 42)));
-
-        final ArrayList<IconSourceOption> options = new ArrayList<IconSourceOption>();
-        options.add(new IconSourceOption(IconSourceManager.Selection.defaultIcon(),
-                getString(resources, "default_icon_text", "默认图标")));
-        options.add(new IconSourceOption(IconSourceManager.Selection.improved(),
-                getString(resources, "improved_icon_text", "改进版图标")));
-        rebuildGlobalIconSourceOptions(activity, context, resources, choices, choiceScroll, preview,
-                temporary, options);
-        refreshGlobalIconPreview(activity, context, resources, preview, temporary[0]);
-
-        root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-        LinearLayout buttons = new LinearLayout(context);
-        buttons.setGravity(Gravity.CENTER);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        TextView cancel = smartisanDialogActionButton(context,
-                getString(resources, "cancel", "取消"), false, -1);
-        cancel.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { dialog.dismiss(); } });
-        TextView apply = smartisanDialogActionButton(context,
-                getString(resources, "apply", "应用"), true, 1);
-        apply.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (temporary[0].type == IconSourceManager.Type.IMPROVED
-                        && !requireIconHub(activity)) return;
-                dialog.dismiss();
-                applyGlobalIconSource(activity, temporary[0]);
-            }
-        });
-        buttons.addView(cancel, new LinearLayout.LayoutParams(0, dp(context, 47), 1));
-        buttons.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(1, dp(context, 47)));
-        buttons.addView(apply, new LinearLayout.LayoutParams(0, dp(context, 47), 1));
-        root.addView(buttons, new LinearLayout.LayoutParams(-1, dp(context, 47)));
-        setSmartisanDialogContent(dialog, root);
-        Window window = dialog.getWindow();
-        if (window != null) window.setBackgroundDrawableResource(android.R.color.transparent);
-        showDialogWithNavigation(dialog);
-        window = dialog.getWindow();
-        if (window != null) {
-            window.setLayout(Math.min(dp(context, 420),
-                    activity.getResources().getDisplayMetrics().widthPixels - dp(context, 32)),
-                    WindowManager.LayoutParams.WRAP_CONTENT);
-        }
-
-        new Thread(new Runnable() {
-            public void run() {
-                final ArrayList<String> packs = IconPackManager.getIconPackPackages(activity.getApplicationContext());
-                new Handler(Looper.getMainLooper()).post(new Runnable() {
-                    public void run() {
-                        if (activity.isFinishing() || !dialog.isShowing()) return;
-                        scanning.setVisibility(View.GONE);
-                        for (int i = 0; i < packs.size(); i++) {
-                            String packageName = packs.get(i);
-                            options.add(new IconSourceOption(IconSourceManager.Selection.pack(packageName),
-                                    IconPackManager.getIconPackLabel(activity, packageName)));
-                        }
-                        rebuildGlobalIconSourceOptions(activity, context, resources, choices, choiceScroll,
-                                preview, temporary, options);
-                    }
-                });
-            }
-        }, "icon-source-pack-scan").start();
-    }
-
-    private static void rebuildGlobalIconSourceOptions(final Activity activity, final Context context,
-                                                        final Resources resources, LinearLayout choices,
-                                                        ScrollView choiceScroll, final LinearLayout preview,
-                                                        final IconSourceManager.Selection[] temporary,
-                                                        final List<IconSourceOption> options) {
-        choices.removeAllViews();
-        for (int i = 0; i < options.size(); i++) {
-            final IconSourceOption option = options.get(i);
-            final boolean selected = sameIconSource(temporary[0], option.selection);
-            RelativeLayout row = new RelativeLayout(context);
-            SettingsAppearance.bind(row, new SettingsAppearance.Palette() {
-                @Override
-                public void apply(View target, boolean dark) {
-                    SettingsAppearance.background(
-                        target, smartisanDialogListRowBackground(dark));
-                }
-            }, isSettingsDarkMode(context));
-            row.setClickable(true);
-            row.setFocusable(true);
-            row.setClipChildren(false);
-            row.setClipToPadding(false);
-
-            TextView label = new TextView(context);
-            label.setText(option.label);
-            label.setTextSize(17);
-            bindLabelColor(label, 0xff454545, 0xffe8e8ec);
-            label.setGravity(Gravity.CENTER_VERTICAL);
-            label.setSingleLine(true);
-            label.setEllipsize(TextUtils.TruncateAt.END);
-            RelativeLayout.LayoutParams labelLp = new RelativeLayout.LayoutParams(-1, -1);
-            labelLp.leftMargin = dp(context, 20);
-            labelLp.rightMargin = dp(context, 52);
-            row.addView(label, labelLp);
-
-            SmartisanChoiceDot selectedMark = new SmartisanChoiceDot(activity);
-            selectedMark.setChecked(selected);
-            RelativeLayout.LayoutParams markLp = new RelativeLayout.LayoutParams(dp(context, 26), dp(context, 26));
-            markLp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-            markLp.addRule(RelativeLayout.CENTER_VERTICAL);
-            markLp.rightMargin = dp(context, 20);
-            row.addView(selectedMark, markLp);
-
-            final IconSourceManager.Selection selection = option.selection;
-            row.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                temporary[0] = selection;
-                if (selection.type == IconSourceManager.Type.PACK) {
-                    IconPackManager.preloadIconPackAsync(activity, selection.packageName);
-                }
-                rebuildGlobalIconSourceOptions(activity, context, resources, choices, choiceScroll,
-                        preview, temporary, options);
-                refreshGlobalIconPreview(activity, context, resources, preview, selection);
-                for (int attempt = 1; attempt <= 4; attempt++) {
-                    preview.postDelayed(new Runnable() {
-                        public void run() {
-                            if (sameIconSource(temporary[0], selection)) {
-                                refreshGlobalIconPreview(activity, context, resources, preview, selection);
-                            }
-                        }
-                    }, attempt * 260L);
-                }
-            }
-            });
-            if (i < options.size() - 1) {
-                View divider = smartisanDivider(context);
-                RelativeLayout.LayoutParams dividerLp = new RelativeLayout.LayoutParams(-1, 1);
-                dividerLp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-                dividerLp.leftMargin = dp(context, 24);
-                dividerLp.rightMargin = dp(context, 24);
-                row.addView(divider, dividerLp);
-            }
-            choices.addView(row, new LinearLayout.LayoutParams(-1, dp(context, 60)));
-        }
-        ViewGroup.LayoutParams current = choiceScroll.getLayoutParams();
-        if (current instanceof LinearLayout.LayoutParams) {
-            int available = activity.getResources().getDisplayMetrics().heightPixels - dp(context, 300);
-            int max = Math.max(dp(context, 112), Math.min(dp(context, 280), available));
-            current.height = Math.min(max, Math.max(dp(context, 60), options.size() * dp(context, 60)));
-            choiceScroll.setLayoutParams(current);
-        }
-    }
-
-    private static final class IconSourceOption {
-        final IconSourceManager.Selection selection;
-        final String label;
-
-        IconSourceOption(IconSourceManager.Selection selection, String label) {
-            this.selection = selection;
-            this.label = label;
-        }
-    }
-
-    private static boolean sameIconSource(IconSourceManager.Selection one, IconSourceManager.Selection two) {
+    static boolean sameIconSource(IconSourceManager.Selection one, IconSourceManager.Selection two) {
         if (one == null || two == null || one.type != two.type) return false;
         return one.type != IconSourceManager.Type.PACK
                 || TextUtils.equals(one.packageName, two.packageName);
     }
 
-    private static void refreshGlobalIconPreview(final Activity activity, final Context context, final Resources resources,
+    static void refreshGlobalIconPreview(final Activity activity, final Context context, final Resources resources,
                                                  final LinearLayout preview, final IconSourceManager.Selection temporary) {
         preview.removeAllViews();
         final int generation = ++sIconPreviewGeneration;
@@ -17837,7 +14080,7 @@ public final class MaintainedLauncherSettingsHost {
         NETWORK_RECOVERED
     }
 
-    private static void applyGlobalIconSource(final Activity context, final IconSourceManager.Selection selection) {
+    static void applyGlobalIconSource(final Activity context, final IconSourceManager.Selection selection) {
         if (context == null) return;
         final Context app = context.getApplicationContext() == null ? context : context.getApplicationContext();
         final IconSourceManager.Selection previousSelection = IconSourceManager.get(app);
@@ -17941,13 +14184,13 @@ public final class MaintainedLauncherSettingsHost {
         }).start();
     }
 
-    private static String iconSizeSubtitle(Context context) {
+    static String iconSizeSubtitle(Context context) {
         int adjustment = normalizeIconSizePercent(readIconSizePercent(context)) - 100;
         return adjustment == 0 ? adjustmentDefaultLabel(context)
                 : (adjustment > 0 ? "+" : "") + adjustment;
     }
 
-    private static int readIconSizePercent(Context context) {
+    static int readIconSizePercent(Context context) {
         int percent = 100;
         try {
             SharedPreferences prefs = context.getSharedPreferences("launcher_settings", Context.MODE_PRIVATE);
@@ -17971,7 +14214,7 @@ public final class MaintainedLauncherSettingsHost {
         return normalizeIconSizePercent(percent);
     }
 
-    private static int normalizeIconSizePercent(int percent) {
+    static int normalizeIconSizePercent(int percent) {
         if (percent == 0) {
             return 100;
         }
@@ -17990,185 +14233,13 @@ public final class MaintainedLauncherSettingsHost {
         return percent;
     }
 
-    private static void showIconSizeDialog(final Activity activity) {
-        final int[] values = {-20, -10, 0, 10, 20, 30, 40, 50};
-        String[] labels = new String[values.length];
-        int currentPercent = normalizeIconSizePercent(readIconSizePercent(activity));
-        int currentValue = currentPercent - 100;
-        int selected = 0;
-        for (int i = 0; i < values.length; i++) {
-            labels[i] = values[i] == 0 ? adjustmentDefaultLabel(activity)
-                    : (values[i] > 0 ? "+" : "") + values[i];
-            if (values[i] == currentValue) selected = i;
-        }
-        final int oldPercent = currentPercent;
-        final Resources resources = getMaintainedResources(activity);
-        showSmartisanConfirmedSingleChoiceDialog(activity,
-                getString(resources, "desktop_icon_size_title", "桌面图标调整"),
-                labels, selected, getString(resources, "cancel", "取消"),
-                getString(resources, "activity_title_confirm", "确定"),
-                new SingleChoiceListener() {
-                    public void onSelected(int which) {
-                        if (which < 0 || which >= values.length) return;
-                        int percent = values[which] + 100;
-                        if (percent != oldPercent) saveIconSizePercent(activity, oldPercent, percent);
-                    }
-                });
-    }
-
-    private static void showLegacyIconSizeDialog(final Activity activity) {
-        final int current = normalizeIconSizePercent(readIconSizePercent(activity));
-        final Resources resources = getMaintainedResources(activity);
-        final Dialog dialog = new Dialog(activity);
-        LinearLayout root = new LinearLayout(activity);
-        prepareSmartisanDialogRoot(activity, root);
-
-        TextView title = smartisanDialogTitle(activity,
-                getString(resources, "desktop_icon_size_title", "桌面图标大小"));
-        root.addView(title, new LinearLayout.LayoutParams(-1, dp(activity, 53)));
-        root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-        LinearLayout content = new LinearLayout(activity);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setGravity(Gravity.CENTER_HORIZONTAL);
-        bindSurfaceColor(content, 0xfffafafa, 0xff222228);
-        int dialogPadding = smartisanDialogContentPadding(activity);
-        content.setPadding(dialogPadding, dp(activity, 16), dialogPadding, dp(activity, 16));
-
-        final TextView percentText = new TextView(activity);
-        percentText.setGravity(Gravity.CENTER);
-        bindLabelColor(percentText, 0xff454a5c, 0xffe8e8ec);
-        percentText.setTextSize(24);
-        percentText.setText(current + "%");
-        LinearLayout.LayoutParams percentLp = new LinearLayout.LayoutParams(-1, dp(activity, 44));
-        content.addView(percentText, percentLp);
-
-        LinearLayout previewPanel = new LinearLayout(activity);
-        previewPanel.setOrientation(LinearLayout.VERTICAL);
-        previewPanel.setPadding(0, dp(activity, 6), 0, 0);
-        LinearLayout.LayoutParams previewPanelLp = new LinearLayout.LayoutParams(-1, -2);
-        previewPanelLp.topMargin = dp(activity, 4);
-        content.addView(previewPanel, previewPanelLp);
-
-        LinearLayout preview = new LinearLayout(activity);
-        preview.setGravity(Gravity.CENTER);
-        preview.setOrientation(LinearLayout.HORIZONTAL);
-        final TextView smallPreview = iconSizePreviewText(activity,
-                getString(resources, "size_small", "小"), 15);
-        final TextView standardPreview = iconSizePreviewText(activity,
-                getString(resources, "size_medium", "中"), 22);
-        final TextView largePreview = iconSizePreviewText(activity,
-                getString(resources, "size_large", "大"), 29);
-        preview.addView(smallPreview, new LinearLayout.LayoutParams(0, dp(activity, 72), 1));
-        preview.addView(standardPreview, new LinearLayout.LayoutParams(0, dp(activity, 72), 1));
-        preview.addView(largePreview, new LinearLayout.LayoutParams(0, dp(activity, 72), 1));
-        previewPanel.addView(preview, new LinearLayout.LayoutParams(-1, dp(activity, 72)));
-
-        final SeekBar seekBar = new SeekBar(activity);
-        seekBar.setMax(100);
-        seekBar.setProgress(current - 50);
-        seekBar.setProgressDrawable(iconSizeSeekBarProgress(activity));
-        seekBar.setThumb(iconSizeSeekBarThumb(activity));
-        LinearLayout.LayoutParams seekLp = new LinearLayout.LayoutParams(-1, dp(activity, 42));
-        seekLp.leftMargin = dp(activity, 8);
-        seekLp.rightMargin = dp(activity, 8);
-        previewPanel.addView(seekBar, seekLp);
-
-        LinearLayout labels = new LinearLayout(activity);
-        labels.setOrientation(LinearLayout.HORIZONTAL);
-        labels.setGravity(Gravity.CENTER_VERTICAL);
-        TextView small = iconSizeLabel(activity, "50%");
-        TextView standard = iconSizeLabel(activity, "100%");
-        TextView large = iconSizeLabel(activity, "150%");
-        labels.setPadding(dp(activity, 2), 0, dp(activity, 2), 0);
-        labels.addView(small, new LinearLayout.LayoutParams(0, dp(activity, 30), 1));
-        labels.addView(standard, new LinearLayout.LayoutParams(0, dp(activity, 30), 1));
-        labels.addView(large, new LinearLayout.LayoutParams(0, dp(activity, 30), 1));
-        previewPanel.addView(labels, new LinearLayout.LayoutParams(-1, dp(activity, 31)));
-        root.addView(content, new LinearLayout.LayoutParams(-1, -2));
-        root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-        LinearLayout buttons = new LinearLayout(activity);
-        buttons.setGravity(Gravity.CENTER);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        TextView cancel = smartisanDialogActionButton(activity,
-                getString(resources, "cancel", "取消"), false, -1);
-        TextView ok = smartisanDialogActionButton(activity,
-                getString(resources, "activity_title_confirm", "确定"), true, 1);
-        buttons.addView(cancel, new LinearLayout.LayoutParams(0, dp(activity, 47), 1));
-        buttons.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(1, dp(activity, 47)));
-        buttons.addView(ok, new LinearLayout.LayoutParams(0, dp(activity, 47), 1));
-        root.addView(buttons, new LinearLayout.LayoutParams(-1, dp(activity, 47)));
-
-        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
-                percentText.setText((progress + 50) + "%");
-            }
-
-            public void onStartTrackingTouch(SeekBar bar) {
-            }
-
-            public void onStopTrackingTouch(SeekBar bar) {
-            }
-        });
-        smallPreview.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                seekBar.setProgress(0);
-                percentText.setText("50%");
-            }
-        });
-        standardPreview.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                seekBar.setProgress(50);
-                percentText.setText("100%");
-            }
-        });
-        largePreview.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                seekBar.setProgress(100);
-                percentText.setText("150%");
-            }
-        });
-
-        cancel.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                dialog.dismiss();
-            }
-        });
-        ok.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                int percent = normalizeIconSizePercent(seekBar.getProgress() + 50);
-                if (percent != current) {
-                    saveIconSizePercent(activity, current, percent);
-                } else {
-                    com.smartisanos.launcher.reload.LauncherColdReloadCoordinator
-                            .beginIconSizeReload(activity, current, percent);
-                }
-                dialog.dismiss();
-            }
-        });
-
-        setSmartisanDialogContent(dialog, root);
-        Window window = dialog.getWindow();
-        if (window != null) {
-            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        }
-        showDialogWithNavigation(dialog);
-        window = dialog.getWindow();
-        if (window != null) {
-            int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
-            window.setLayout(Math.min(dp(activity, 380), screenWidth - dp(activity, 32)),
-                    WindowManager.LayoutParams.WRAP_CONTENT);
-        }
-    }
-
-    private static String desktopTextSizeSubtitle(Context context) {
+    static String desktopTextSizeSubtitle(Context context) {
         int adjustment = readDesktopTextSize(context);
         return adjustment == 0 ? adjustmentDefaultLabel(context)
                 : (adjustment > 0 ? "+" : "") + adjustment;
     }
 
-    private static int readDesktopTextSize(Context context) {
+    static int readDesktopTextSize(Context context) {
         try {
             int value = Math.max(0, Math.min(10, context.getSharedPreferences(
                     "launcher_settings", Context.MODE_PRIVATE)
@@ -18179,36 +14250,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void showDesktopTextSizeDialog(final Activity activity) {
-        final int oldValue = readDesktopTextSize(activity);
-        final int[] values = {0, 2, 4, 6, 8, 10};
-        final String[] labels = {adjustmentDefaultLabel(activity), "+2", "+4", "+6", "+8", "+10"};
-        int selected = 0;
-        for (int i = 0; i < values.length; i++) {
-            if (values[i] == oldValue) selected = i;
-        }
-        final Resources resources = getMaintainedResources(activity);
-        showSmartisanConfirmedSingleChoiceDialog(activity,
-                getString(resources, "desktop_text_size_title", "桌面文字调整"),
-                labels, selected, getString(resources, "cancel", "取消"),
-                getString(resources, "activity_title_confirm", "确定"),
-                new SingleChoiceListener() {
-                    public void onSelected(int which) {
-                        if (which < 0 || which >= values.length) return;
-                        int newValue = values[which];
-                        if (newValue == oldValue) return;
-                        boolean saved = activity.getSharedPreferences(
-                                "launcher_settings", Context.MODE_PRIVATE).edit()
-                                .putInt(KEY_DESKTOP_TEXT_SIZE, newValue).commit();
-                        if (saved) {
-                            LauncherColdReloadCoordinator.beginDesktopTextSizeReload(
-                                    activity, oldValue, newValue);
-                        }
-                    }
-                });
-    }
-
-    private static String adjustmentDefaultLabel(Context context) {
+    static String adjustmentDefaultLabel(Context context) {
         Resources resources;
         try {
             resources = createSettingsContext(context).getResources();
@@ -18245,7 +14287,7 @@ public final class MaintainedLauncherSettingsHost {
         return view;
     }
 
-    private static void bindSurfaceColor(View view, int light, int darkColor) {
+    static void bindSurfaceColor(View view, int light, int darkColor) {
         SettingsAppearance.bind(view, new SettingsAppearance.Palette() {
             @Override
             public void apply(View target, boolean dark) {
@@ -18288,7 +14330,7 @@ public final class MaintainedLauncherSettingsHost {
         panel.setClipToOutline(true);
     }
 
-    private static void setSmartisanDialogContent(Dialog dialog, LinearLayout panel) {
+    static void setSmartisanDialogContent(Dialog dialog, LinearLayout panel) {
         Context context = panel.getContext();
         FrameLayout surface = new FrameLayout(context);
         surface.setClipChildren(false);
@@ -18518,7 +14560,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static boolean saveIconSizePercent(Context context, int oldPercent, int percent) {
+    static boolean saveIconSizePercent(Context context, int oldPercent, int percent) {
         percent = normalizeIconSizePercent(percent);
         boolean persisted = false;
         try {
@@ -18645,7 +14687,7 @@ public final class MaintainedLauncherSettingsHost {
         }
         SettingsAppearance.Card card = SettingsAppearance.Card.fromBackground(drawableName);
         if (card != null) {
-            SettingsAppearance.setCard(view, card, isSettingsDarkMode(view.getContext()));
+            SettingsAppearance.setCard(view, resources, card, isSettingsDarkMode(view.getContext()));
             return;
         }
         try {
@@ -18657,7 +14699,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void setFirstChildText(Resources resources, View root, String idName, String value) {
+    static void setFirstChildText(Resources resources, View root, String idName, String value) {
         View row = find(resources, root, idName);
         if (!(row instanceof ViewGroup)) {
             return;
@@ -19171,14 +15213,14 @@ public final class MaintainedLauncherSettingsHost {
                         } catch (ActivityNotFoundException | SecurityException error) {
                             Log.w(LOG_TAG, "ICONHUB_OPEN_FAILED", error);
                         }
-                        Toast.makeText(activity, "暂时无法打开 Smartisan Icon", Toast.LENGTH_SHORT).show();
+                        SmartisanToast.show(activity, "暂时无法打开 Smartisan Icon", Toast.LENGTH_SHORT);
                     }
                 });
     }
 
-    private static boolean requireIconHub(Context context) {
+    static boolean requireIconHub(Context context) {
         if (IconHubSource.isAvailable(context)) return true;
-        Toast.makeText(context, "请安装支持桌面对接的 Smartisan Icon", Toast.LENGTH_SHORT).show();
+        SmartisanToast.show(context, "请安装支持桌面对接的 Smartisan Icon", Toast.LENGTH_SHORT);
         return false;
     }
 
@@ -19366,109 +15408,6 @@ public final class MaintainedLauncherSettingsHost {
             return label == null || label.length() == 0 ? "未使用" : label;
         } catch (Throwable ignored) {
             return "未使用";
-        }
-    }
-
-    private static void chooseIconPack(final Context context) {
-        if (!(context instanceof Activity)) {
-            return;
-        }
-        final Activity activity = (Activity) context;
-        try {
-            final Class<?> cls = Class.forName("com.smartisanos.home.settings.icons.IconPackManager");
-            final ArrayList<String> packs = (ArrayList<String>) cls.getMethod("getIconPackPackages", Context.class)
-                    .invoke(null, activity);
-            final String[] labels = new String[packs.size() + 2];
-            labels[0] = "自动选择";
-            labels[1] = "不使用图标包";
-            for (int i = 0; i < packs.size(); i++) {
-                labels[i + 2] = (String) cls.getMethod("getIconPackLabel", Context.class, String.class)
-                        .invoke(null, activity, packs.get(i));
-            }
-            final String selected = (String) cls.getMethod("getSelectedIconPackPackage", Context.class)
-                    .invoke(null, activity);
-            final Dialog dialog = new Dialog(activity);
-            LinearLayout root = new LinearLayout(activity);
-            prepareSmartisanDialogRoot(activity, root);
-
-            TextView title = smartisanDialogTitle(activity, "选择图标包");
-            root.addView(title, new LinearLayout.LayoutParams(-1, dp(activity, 53)));
-            root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-            LinearLayout list = new LinearLayout(activity);
-            list.setOrientation(LinearLayout.VERTICAL);
-            list.setBackgroundColor(0xfffafafa);
-            for (int i = 0; i < labels.length; i++) {
-                final int which = i;
-                final String value = which == 0 ? "" :
-                        (which == 1 ? "__disabled__" : packs.get(which - 2));
-                boolean current = value.equals(selected == null ? "" : selected);
-                TextView row = new TextView(activity);
-                row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setSingleLine(true);
-                row.setEllipsize(TextUtils.TruncateAt.END);
-                row.setPadding(dp(activity, 24), 0, dp(activity, 24), 0);
-                row.setText(labels[i] + (current ? "    当前" : ""));
-                row.setTextSize(16);
-                SettingsAppearance.bind(row, new SettingsAppearance.Palette() {
-                    @Override
-                    public void apply(View target, boolean dark) {
-                        ((TextView) target).setTextColor(current ? (dark ? 0xff7ca0f8 : 0xff4f8fe8)
-                                : (dark ? 0xffe8e8ec : 0xff333333));
-                        SettingsAppearance.background(target, smartisanDialogListRowBackground(dark));
-                    }
-                }, isSettingsDarkMode(activity));
-                row.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        try {
-                            cls.getMethod("setSelectedIconPackPackage", Context.class, String.class)
-                                    .invoke(null, activity, value);
-                        } catch (Throwable ignored) {
-                        }
-                        dialog.dismiss();
-                        refreshIconPackSubtitle(activity);
-                        warmAndApplyIconPack(activity);
-                        Toast.makeText(activity, "已切换图标包，正在刷新桌面", Toast.LENGTH_SHORT).show();
-                    }
-                });
-                list.addView(row, new LinearLayout.LayoutParams(-1, dp(activity, 52)));
-                if (i < labels.length - 1) {
-                    LinearLayout.LayoutParams dividerLp = new LinearLayout.LayoutParams(-1, 1);
-                    dividerLp.leftMargin = dp(activity, 24);
-                    list.addView(smartisanDivider(activity), dividerLp);
-                }
-            }
-
-            ScrollView scroll = new ScrollView(activity);
-            scroll.setFillViewport(false);
-            scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-            scroll.addView(list, new ScrollView.LayoutParams(-1, -2));
-            int maxListHeight = Math.min(dp(activity, 312),
-                    activity.getResources().getDisplayMetrics().heightPixels - dp(activity, 300));
-            root.addView(scroll, new LinearLayout.LayoutParams(-1,
-                    Math.min(maxListHeight, dp(activity, labels.length * 52))));
-            root.addView(smartisanDivider(activity), new LinearLayout.LayoutParams(-1, 1));
-
-            TextView cancel = smartisanDialogActionButton(activity, "取消", false, 0);
-            cancel.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    dialog.dismiss();
-                }
-            });
-            root.addView(cancel, new LinearLayout.LayoutParams(-1, dp(activity, 47)));
-
-            setSmartisanDialogContent(dialog, root);
-            Window window = dialog.getWindow();
-            if (window != null) window.setBackgroundDrawableResource(android.R.color.transparent);
-            showDialogWithNavigation(dialog);
-            window = dialog.getWindow();
-            if (window != null) {
-                int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
-                window.setLayout(Math.min(dp(activity, 380), screenWidth - dp(activity, 32)),
-                        WindowManager.LayoutParams.WRAP_CONTENT);
-            }
-        } catch (Throwable t) {
-            Toast.makeText(activity, "未发现可用图标包", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -19732,12 +15671,12 @@ public final class MaintainedLauncherSettingsHost {
                 fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 activity.startActivityForResult(fallback, REQUEST_PICK_CUSTOM_ICON);
             } catch (Throwable second) {
-                Toast.makeText(activity, "没有可用的图片选择器", Toast.LENGTH_SHORT).show();
+                SmartisanToast.show(activity, "没有可用的图片选择器", Toast.LENGTH_SHORT);
             }
         }
     }
 
-    private static int currentScrollY(Activity activity) {
+    static int currentScrollY(Activity activity) {
         try {
             ScrollView scroll = firstScrollView(activity.getWindow().getDecorView());
             return scroll == null ? 0 : scroll.getScrollY();
@@ -19770,7 +15709,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static void updateDesktopItemTitle(Context context, String packageName,
+    static void updateDesktopItemTitle(Context context, String packageName,
                                                String componentName, String displayName) {
         if (context == null || TextUtils.isEmpty(packageName)
                 || TextUtils.isEmpty(componentName) || TextUtils.isEmpty(displayName)) {
@@ -19884,7 +15823,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static int currentIconListPosition(Activity activity) {
+    static int currentIconListPosition(Activity activity) {
         try {
             ListView list = firstListView(activity.getWindow().getDecorView());
             return list == null ? 0 : list.getFirstVisiblePosition();
@@ -20060,7 +15999,7 @@ public final class MaintainedLauncherSettingsHost {
         return tv;
     }
 
-    private static TextView settingsSectionHeader(Context context, Resources resources, String value) {
+    static TextView settingsSectionHeader(Context context, Resources resources, String value) {
         try {
             int layoutId = resources == null ? 0
                     : resources.getIdentifier("settings_section_header", "layout", SETTINGS_PKG);
@@ -20084,7 +16023,7 @@ public final class MaintainedLauncherSettingsHost {
         return (int) (value * context.getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private static void showFailure(Activity activity, Throwable t) {
+    static void showFailure(Activity activity, Throwable t) {
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
@@ -20102,10 +16041,10 @@ public final class MaintainedLauncherSettingsHost {
         } else {
             activity.setContentView(root);
         }
-        Toast.makeText(activity, "maintained 设置页加载失败：" + t.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
+        SmartisanToast.show(activity, "maintained 设置页加载失败：" + t.getClass().getSimpleName(), Toast.LENGTH_LONG);
     }
 
-    private static String shortError(Throwable t) {
+    static String shortError(Throwable t) {
         StringBuilder sb = new StringBuilder();
         Throwable cur = t;
         int depth = 0;
@@ -20121,108 +16060,7 @@ public final class MaintainedLauncherSettingsHost {
         return sb.toString();
     }
 
-    private static final class PageFlipAdapter extends BaseAdapter {
-        private final Activity activity;
-        private final SettingsResourceContext context;
-        private final Resources resources;
-        private final String[] names;
-        private final int[] values = new int[]{0, 3, 4, 6};
-        private final String[] thumbnails = new String[]{
-                "flip_animation_thumbnail_default",
-                "flip_animation_thumbnail_grid_flip",
-                "flip_animation_thumbnail_shutter",
-                "flip_animation_thumbnail_cut_card"
-        };
-        private final String[] previews = new String[]{
-                "flip_animation_default",
-                "flip_animation_grid_flip",
-                "flip_animation_shutter",
-                "flip_animation_cut_card"
-        };
-        private int selected;
-
-        PageFlipAdapter(Activity activity, SettingsResourceContext context, Resources resources) {
-            this.activity = activity;
-            this.context = context;
-            this.resources = resources;
-            int arrayId = resources.getIdentifier("page_flip_anim_name", "array", SETTINGS_PKG);
-            this.names = arrayId == 0
-                    ? new String[]{"默认动画", "立体翻转", "百叶窗", "切牌"}
-                    : resources.getStringArray(arrayId);
-            int current = readPageAnimation(activity);
-            this.selected = 0;
-            for (int i = 0; i < values.length; i++) {
-                if (values[i] == current) {
-                    this.selected = i;
-                    break;
-                }
-            }
-        }
-
-        public int getCount() {
-            return Math.min(names.length, values.length);
-        }
-
-        public Object getItem(int position) {
-            return names[position];
-        }
-
-        public long getItemId(int position) {
-            return position;
-        }
-
-        public View getView(int position, View convertView, android.view.ViewGroup parent) {
-            if (convertView == null) {
-                int layoutId = resources.getIdentifier("gridview_chooser_item_layout", "layout", SETTINGS_PKG);
-                convertView = LayoutInflater.from(activity).cloneInContext(context).inflate(layoutId, parent, false);
-            }
-            ImageView icon = (ImageView) byId(convertView, resources, "icon");
-            ImageView checked = (ImageView) byId(convertView, resources, "checked_image");
-            TextView name = (TextView) byId(convertView, resources, "name");
-            TextView current = (TextView) byId(convertView, resources, "current");
-            
-            if (icon != null) {
-                int thumbId = drawable(resources, thumbnails[position]);
-                if (thumbId != 0) {
-                    icon.setImageResource(thumbId);
-                }
-            }
-            if (name != null) {
-                name.setText(names[position]);
-            }
-            if (checked != null) {
-                checked.setVisibility(position == selected ? View.VISIBLE : View.GONE);
-            }
-            if (current != null) {
-                current.setVisibility(position == selected ? View.VISIBLE : View.GONE);
-            }
-            bindGridCellAppearance(convertView, position, getCount());
-            return convertView;
-        }
-
-        void setSelected(int position) {
-            selected = position;
-            notifyDataSetChanged();
-        }
-
-        int getSelected() {
-            return selected;
-        }
-
-        int valueAt(int position) {
-            return values[position];
-        }
-
-        String nameAt(int position) {
-            return names[position];
-        }
-        
-        String previewAt(int position) {
-            return previews[position];
-        }
-    }
-
-    private static final class ThemeEntry {
+    static final class ThemeEntry {
         final String id;
         final String pkg;
         final String name;
@@ -20236,218 +16074,9 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static final class ThemePreviewAdapter extends BaseAdapter {
-        private final Activity activity;
-        private final SettingsResourceContext context;
-        private final Resources resources;
-        private final boolean local;
-        private final ArrayList<ThemeEntry> entries;
-        private String currentThemeId;
-        private final int itemLayoutId, previewId, nameId, downloadingId, progressId, checkedId, fallbackId;
-        private ThemeListState state;
-
-        ThemePreviewAdapter(Activity activity, SettingsResourceContext context, Resources resources, boolean local,
-                            ThemeListState initialState) {
-            this.activity = activity;
-            this.context = context;
-            this.resources = resources;
-            this.local = local;
-            this.entries = new ArrayList<ThemeEntry>(themeEntriesFor(initialState, local));
-            this.state = initialState;
-            this.currentThemeId = initialState.currentThemeId;
-            itemLayoutId = resources.getIdentifier("theme_preview_block", "layout", SETTINGS_PKG);
-            previewId = resources.getIdentifier("theme_preview_block", "id", SETTINGS_PKG);
-            nameId = resources.getIdentifier("theme_name_preview", "id", SETTINGS_PKG);
-            downloadingId = resources.getIdentifier("theme_downloading_text", "id", SETTINGS_PKG);
-            progressId = resources.getIdentifier("theme_block_downloading_progress", "id", SETTINGS_PKG);
-            checkedId = resources.getIdentifier("checked_image", "id", SETTINGS_PKG);
-            fallbackId = drawable(resources, "theme_preview_phone_black");
-        }
-
-        public int getCount() {
-            int size = entries.size();
-            return state.fillThemeGrid ? size + (size & 1) : size;
-        }
-
-        public Object getItem(int position) {
-            return entryAt(position);
-        }
-
-        public long getItemId(int position) {
-            return position;
-        }
-
-        ThemeEntry entryAt(int position) {
-            if (position < 0 || position >= getCount() || entries.isEmpty()) return null;
-            return entries.get(position == entries.size() ? 0 : position);
-        }
-
-        void applyState(ThemeListState updated) {
-            state = updated;
-            currentThemeId = updated.currentThemeId;
-            entries.clear();
-            entries.addAll(themeEntriesFor(updated, local));
-            super.notifyDataSetChanged();
-        }
-
-        public View getView(int position, View convertView, android.view.ViewGroup parent) {
-            if (convertView == null) {
-                convertView = LayoutInflater.from(activity).cloneInContext(context).inflate(itemLayoutId, parent, false);
-            }
-            ThemeEntry entry = entryAt(position);
-            if (entry == null) {
-                return convertView;
-            }
-            ImageView preview = (ImageView) convertView.findViewById(previewId);
-            TextView name = (TextView) convertView.findViewById(nameId);
-            TextView downloading = (TextView) convertView.findViewById(downloadingId);
-            View progress = convertView.findViewById(progressId);
-            if (preview != null) {
-                String previewKey = entry.id + "#" + readLauncherMode(activity);
-                Bitmap bitmap = cachedThemePreviewBitmap(activity, entry.id);
-                if (bitmap != null) {
-                    preview.setImageBitmap(bitmap);
-                    preview.setTag("loaded:" + previewKey);
-                } else if (!("loaded:" + previewKey).equals(preview.getTag())) {
-                    preview.setTag("pending:" + previewKey);
-                    if (fallbackId != 0) {
-                        preview.setImageResource(fallbackId);
-                    }
-                    requestThemePreview(activity, entry.id, preview);
-                }
-            }
-            if (name != null) {
-                name.setText(themeDisplayName(resources, entry));
-            }
-            
-            boolean installed = state.installed.contains(entry.pkg);
-            int[] prog = state.downloads.get(entry.pkg);
-            
-            boolean current = entry.id.equals(currentThemeId);
-            if (installed) {
-                if (downloading != null) {
-                    downloading.setText(current
-                            ? getString(resources, "current_theme_tag", "当前") : "");
-                    downloading.setVisibility(current ? View.VISIBLE : View.GONE);
-                }
-                if (progress != null) {
-                    progress.setVisibility(View.GONE);
-                }
-            } else if (prog != null) {
-                if (prog != null) {
-                    int status = prog[0];
-                    int downloadedBytes = prog[1];
-                    int totalBytes = prog[2];
-                    if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                        if (downloading != null) {
-                            downloading.setText("待安装");
-                            downloading.setVisibility(View.VISIBLE);
-                        }
-                        if (progress != null) {
-                            progress.setVisibility(View.GONE);
-                        }
-                    } else if (status == DownloadManager.STATUS_RUNNING || status == DownloadManager.STATUS_PENDING) {
-                        if (downloading != null) {
-                            int percent = totalBytes > 0 ? Math.max(1, Math.min(99, downloadedBytes * 100 / totalBytes)) : 1;
-                            downloading.setText("下载中: " + percent + "%");
-                            downloading.setVisibility(View.VISIBLE);
-                        }
-                        if (progress != null) {
-                            progress.setVisibility(View.VISIBLE);
-                        }
-                    } else {
-                        if (downloading != null) {
-                            downloading.setText("");
-                            downloading.setVisibility(View.GONE);
-                        }
-                        if (progress != null) {
-                            progress.setVisibility(View.GONE);
-                        }
-                    }
-                } else {
-                    if (downloading != null) {
-                        downloading.setText("");
-                        downloading.setVisibility(View.GONE);
-                    }
-                    if (progress != null) {
-                        progress.setVisibility(View.GONE);
-                    }
-                }
-            } else {
-                if (downloading != null) {
-                    downloading.setText("");
-                    downloading.setVisibility(View.GONE);
-                }
-                if (progress != null) {
-                    progress.setVisibility(View.GONE);
-                }
-            }
-            
-            ImageView checked = (ImageView) convertView.findViewById(checkedId);
-            if (checked != null) {
-                checked.setVisibility(current ? View.VISIBLE : View.GONE);
-            }
-            bindGridCellAppearance(convertView, position, getCount());
-            return convertView;
-        }
-    }
-
-    private static void bindGridCellAppearance(View view, int position, int count) {
+    static void bindGridCellAppearance(View view, int position, int count) {
         SettingsAppearance.setCard(view, SettingsAppearance.Card.grid(position, count),
                 isSettingsDarkMode(view.getContext()));
-    }
-
-    private static final class SimpleTextAdapter extends BaseAdapter {
-        private final Context context;
-        private final Resources resources;
-        private final String[] titles;
-        private final String[] subtitles;
-
-        SimpleTextAdapter(Context context, Resources resources, String[] titles, String[] subtitles) {
-            this.context = context;
-            this.resources = resources;
-            this.titles = titles;
-            this.subtitles = subtitles;
-        }
-
-        public int getCount() {
-            return titles.length;
-        }
-
-        public Object getItem(int position) {
-            return titles[position];
-        }
-
-        public long getItemId(int position) {
-            return position;
-        }
-
-        public View getView(int position, View convertView, android.view.ViewGroup parent) {
-            LinearLayout row;
-            if (convertView instanceof LinearLayout) {
-                row = (LinearLayout) convertView;
-            } else {
-                row = new LinearLayout(context);
-                row.setOrientation(LinearLayout.VERTICAL);
-                row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setPadding(dp(context, 30), 0, dp(context, 30), 0);
-                row.setLayoutParams(new AbsListView.LayoutParams(-1, dp(context, 86)));
-            }
-            row.removeAllViews();
-            TextView title = text(context, titles[position], 20, 0xff333333, false);
-            TextView subtitle = text(context, subtitles[position], 14, 0xff999999, false);
-            row.addView(title, new LinearLayout.LayoutParams(-1, -2));
-            row.addView(subtitle, new LinearLayout.LayoutParams(-1, -2));
-            row.setBackgroundColor(0xfff7f7f7);
-            return row;
-        }
-
-        private String backgroundFor(int position, int count) {
-            if (count == 1) return "selector_setting_sub_item_bg_single";
-            if (position == 0) return "selector_setting_sub_item_bg_top";
-            if (position == count - 1) return "selector_setting_sub_item_bg_bottom";
-            return "selector_setting_sub_item_bg_middle";
-        }
     }
 
     private static Drawable loadChoiceLibraryIcon(Context context, Resources resources,
@@ -20455,7 +16084,7 @@ public final class MaintainedLauncherSettingsHost {
         return loadChoiceLibraryIcon(context, resources, sourceId, cachedOnly, null);
     }
 
-    private static Drawable loadChoiceLibraryIcon(Context context, Resources resources,
+    static Drawable loadChoiceLibraryIcon(Context context, Resources resources,
             String sourceId, boolean cachedOnly, java.util.concurrent.atomic.AtomicReference<String> verifiedDigest) {
         if (isImprovedIconEnabled(context) && IconHubSource.isAvailable(context)) {
             if (IconHubSource.isUnavailable(sourceId)) return null;
@@ -20706,6 +16335,7 @@ public final class MaintainedLauncherSettingsHost {
         private final List<RedirectIconInfo> apps = new ArrayList<RedirectIconInfo>();
         private final List<Object> rows = new ArrayList<Object>();
         private final LayoutInflater inflater;
+        private final AppIconRowRenderer rowRenderer;
         private final IconPreviewRepository.RequestSession requestSession;
         private long iconDataGeneration;
         private long publishedIconDataGeneration = -1L;
@@ -20728,6 +16358,7 @@ public final class MaintainedLauncherSettingsHost {
             this.context = context;
             this.resources = resources;
             this.inflater = LayoutInflater.from(activity).cloneInContext(context);
+            this.rowRenderer = createRowRenderer();
             this.iconManager = new IconManager(activity);
             this.apps.addAll(loadEntries(activity, this.iconManager));
             rebuildRows();
@@ -20745,11 +16376,31 @@ public final class MaintainedLauncherSettingsHost {
             this.context = context;
             this.resources = resources;
             this.inflater = LayoutInflater.from(activity).cloneInContext(context);
+            this.rowRenderer = createRowRenderer();
             this.iconManager = iconManager == null ? new IconManager(activity) : iconManager;
             if (entries != null) {
                 this.apps.addAll(entries);
             }
             // The page seeds matching published rows before deciding whether to refresh.
+        }
+
+        private AppIconRowRenderer createRowRenderer() {
+            return new AppIconRowRenderer(activity, context, resources, inflater,
+                    new AppIconRowRenderer.Callbacks() {
+                        public Drawable loadOfficialIcon(ResolveInfo resolveInfo) {
+                            return resolveInfo == null ? null
+                                    : loadApkIcon(resolveInfo, activity.getApplicationContext().getPackageManager());
+                        }
+                        public Drawable loadManagedIcon(ResolveInfo resolveInfo) {
+                            return resolveManagedIcon(activity.getApplicationContext(), resolveInfo, resources, null);
+                        }
+                        public void onSelectOriginal(View rowView, RedirectIconInfo info) {
+                            selectOriginal(rowView, info);
+                        }
+                        public void onOpenIconChoice(View rowView, RedirectIconInfo info) {
+                            showIconChoiceDialog(rowView, info);
+                        }
+                    });
         }
 
         static List<RedirectIconInfo> loadEntries(Context context) {
@@ -20852,24 +16503,10 @@ public final class MaintainedLauncherSettingsHost {
         public View getView(int position, View convertView, android.view.ViewGroup parent) {
             Object item = rows.get(position);
             if (item instanceof IconSection) {
-                LinearLayout header = convertView instanceof LinearLayout ? (LinearLayout) convertView
-                        : createSectionHeader();
-                ((TextView) header.getChildAt(0)).setText(((IconSection) item).title);
-                updateAttachedAppearance(activity, resources, parent, header);
-                return header;
+                return rowRenderer.bindSectionHeader(convertView, parent, ((IconSection) item).title);
             }
-            if (convertView == null) {
-                convertView = createIconRow(parent);
-            }
-            final View rowView = convertView;
-            IconRowHolder existingHolder = convertView.getTag() instanceof IconRowHolder
-                    ? (IconRowHolder) convertView.getTag() : null;
-            final IconRowHolder holder = existingHolder == null ? new IconRowHolder(convertView) : existingHolder;
-            if (existingHolder == null) convertView.setTag(holder);
             // Rows are the worker-published DB snapshot. Binding must not read custom PNGs or query PM.
             final RedirectIconInfo info = (RedirectIconInfo) item;
-            SettingsAppearance.restore(convertView);
-            setBackground(convertView, resources, cardBackgroundFor(position));
             final ResolveInfo resolveInfo = iconManager.getResolveInfo(info.packageName, info.componentName);
             final int iconPx = dp(activity, 52);
             final long versionStamp = rowVersion(info.packageName);
@@ -20877,92 +16514,15 @@ public final class MaintainedLauncherSettingsHost {
             final IconPreviewRepository.IconRenderKey officialKey = new IconPreviewRepository.IconRenderKey(
                     info.packageName, info.componentName, info.ownerId, "DEFAULT", "", versionStamp,
                     iconPx, activity.getResources().getDisplayMetrics().densityDpi, 1);
-            holder.boundOfficialKey = officialKey;
-            holder.boundPackageName = info.packageName;
-            holder.boundComponentName = info.componentName;
-            holder.bindGeneration = (int) iconDataGeneration;
-            final int bindGeneration = holder.bindGeneration;
-            previews.request(requestSession, officialKey, IconPreviewRepository.Priority.P0_VISIBLE,
-                    new IconPreviewRepository.DrawableLoader() {
-                        public Drawable load() {
-                            return resolveInfo == null ? null
-                                    : resolveInfo.loadIcon(activity.getApplicationContext().getPackageManager());
-                        }
-                    },
-                    new IconPreviewRepository.Callback() {
-                        public void onIconReady(String key, Bitmap bitmap) {
-                            if (!key.equals(String.valueOf(holder.boundOfficialKey))
-                                    || bindGeneration != holder.bindGeneration) return;
-                            if (holder.officialIcon != null && bitmap != null) holder.officialIcon.setImageBitmap(bitmap);
-                        }
-                    });
-            Drawable official = previews.cachedDrawable(officialKey);
-            if (holder.officialIcon != null) holder.officialIcon.setImageDrawable(official);
-
             // The list's selected preview must use the identical decision as the
             // launcher icon and the single-app header; candidate tiles are choices,
             // not a second rendering policy.
             final boolean hasCandidate = managedRows.contains(rowIdentity(info));
-            final boolean isRightSelected = hasCandidate;
-            final IconPreviewRepository.IconRenderKey effectiveKey = managedRowKey(info, versionStamp, iconPx);
-            holder.boundEffectiveKey = hasCandidate ? effectiveKey : null;
-            if (holder.unofficialIcon != null) holder.unofficialIcon.setImageDrawable(
-                    hasCandidate ? previews.cachedDrawable(effectiveKey) : null);
-            if (hasCandidate) previews.request(requestSession, effectiveKey,
-                    IconPreviewRepository.Priority.P0_VISIBLE, new IconPreviewRepository.DrawableLoader() {
-                        public Drawable load() {
-                            return resolveManagedIcon(activity.getApplicationContext(), resolveInfo, resources, null);
-                        }
-                    }, new IconPreviewRepository.Callback() {
-                        public void onIconReady(String key, Bitmap bitmap) {
-                            if (!key.equals(String.valueOf(holder.boundEffectiveKey))
-                                    || bindGeneration != holder.bindGeneration) return;
-                            if (holder.unofficialIcon != null) holder.unofficialIcon.setImageBitmap(bitmap);
-                        }
-                    });
-
-            View officialFrame = byId(convertView, resources, "official_icon_frame");
-            View unofficialFrame = byId(convertView, resources, "unofficial_icon_frame");
-            View unofficialLayout = byId(convertView, resources, "unofficial_icon_layout");
-
-            if (hasCandidate) {
-                if (unofficialLayout != null) unofficialLayout.setVisibility(View.VISIBLE);
-                if (officialFrame != null) officialFrame.setVisibility(isRightSelected ? View.GONE : View.VISIBLE);
-                if (unofficialFrame != null) unofficialFrame.setVisibility(isRightSelected ? View.VISIBLE : View.GONE);
-            } else {
-                if (unofficialLayout != null) unofficialLayout.setVisibility(View.GONE);
-                if (officialFrame != null) officialFrame.setVisibility(View.VISIBLE);
-                if (unofficialFrame != null) unofficialFrame.setVisibility(View.GONE);
-            }
-
-            bindIconClick(convertView, info, "official_icon_layout", new View.OnClickListener() {
-                public void onClick(View v) {
-                    selectOriginal(rowView, info);
-                }
-            });
-            bindIconClick(convertView, info, "unofficial_icon_layout", new View.OnClickListener() {
-                public void onClick(View v) {
-                    showIconChoiceDialog(rowView, info);
-                }
-            });
-            convertView.setClickable(true);
-            convertView.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    showIconChoiceDialog(rowView, info);
-                }
-            });
-            TextView name = (TextView) byId(convertView, resources, "app_name");
-            TextView author = (TextView) byId(convertView, resources, "icon_author_name");
-            if (name != null) {
-                String label = rowLabels.get(rowIdentity(info));
-                name.setText(label == null ? info.packageName : label);
-            }
-            if (author != null) {
-                author.setText(isRightSelected ? getString(resources, "unofficial_icon", "改进版图标")
-                        : getString(resources, "official_icon", "默认图标"));
-            }
-            updateAttachedAppearance(activity, resources, parent, convertView);
-            return convertView;
+            final IconPreviewRepository.IconRenderKey effectiveKey = hasCandidate
+                    ? managedRowKey(info, versionStamp, iconPx) : null;
+            return rowRenderer.bindAppRow(convertView, parent, info, resolveInfo, previews, requestSession,
+                    officialKey, effectiveKey, hasCandidate, rowLabels.get(rowIdentity(info)),
+                    cardBackgroundFor(position), (int) iconDataGeneration);
         }
 
         public int getViewTypeCount() {
@@ -21111,65 +16671,10 @@ public final class MaintainedLauncherSettingsHost {
             }
         }
 
-        private LinearLayout createSectionHeader() {
-            LinearLayout header = new LinearLayout(context);
-            header.setGravity(Gravity.CENTER_VERTICAL);
-            header.setOrientation(LinearLayout.VERTICAL);
-            header.setClickable(false);
-            header.setFocusable(false);
-            header.setBackgroundColor(0x00ffffff);
-            header.setPadding(0, 0, 0, 0);
-            header.setLayoutParams(new AbsListView.LayoutParams(-1, dp(activity, 42)));
-            TextView title = settingsSectionHeader(context, resources, "");
-            title.setClickable(false);
-            header.addView(title, new LinearLayout.LayoutParams(-1, -1));
-            return header;
-        }
-
         private String cardBackgroundFor(int position) {
             boolean first = position == 0 || rows.get(position - 1) instanceof IconSection;
             boolean last = position == rows.size() - 1 || rows.get(position + 1) instanceof IconSection;
-            if (first && last) return "selector_setting_sub_item_bg_single";
-            if (first) return "selector_setting_sub_item_bg_top";
-            if (last) return "selector_setting_sub_item_bg_bottom";
-            return "selector_setting_sub_item_bg_middle";
-        }
-
-        private View createIconRow(android.view.ViewGroup parent) {
-            int layoutId = resources.getIdentifier("app_icon_settings_item_layout", "layout", SETTINGS_PKG);
-            View row = layoutId == 0 ? new LinearLayout(activity) : inflater.inflate(layoutId, parent, false);
-            row.setLayoutParams(new AbsListView.LayoutParams(-1, dp(activity, 92)));
-            View officialFrame = byId(row, resources, "official_icon_frame");
-            View unofficialFrame = byId(row, resources, "unofficial_icon_frame");
-            if (officialFrame != null) {
-                officialFrame.setVisibility(View.INVISIBLE);
-            }
-            if (unofficialFrame != null) {
-                unofficialFrame.setVisibility(View.INVISIBLE);
-            }
-            if (row instanceof RelativeLayout) {
-                RelativeLayout relative = (RelativeLayout) row;
-                ImageView arrow = new ImageView(context);
-                arrow.setId(View.generateViewId());
-                int arrowId = resources.getIdentifier("setting_next", "drawable", SETTINGS_PKG);
-                if (arrowId != 0) {
-                    arrow.setImageDrawable(resources.getDrawable(arrowId));
-                }
-                arrow.setScaleType(ImageView.ScaleType.CENTER);
-                RelativeLayout.LayoutParams arrowLp = new RelativeLayout.LayoutParams(dp(activity, 38), -1);
-                arrowLp.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-                arrowLp.addRule(RelativeLayout.CENTER_VERTICAL);
-                arrowLp.rightMargin = dp(activity, 10);
-                relative.addView(arrow, arrowLp);
-                View author = byId(row, resources, "author_info_layout");
-                if (author != null && author.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
-                    RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams) author.getLayoutParams();
-                    lp.addRule(RelativeLayout.LEFT_OF, arrow.getId());
-                    lp.rightMargin = dp(activity, 8);
-                    author.setLayoutParams(lp);
-                }
-            }
-            return row;
+            return AppIconRowRenderer.cardBackgroundFor(first, last);
         }
 
         private long rowVersion(String pkg) {
@@ -21200,7 +16705,7 @@ public final class MaintainedLauncherSettingsHost {
                         info.packageName, info.componentName, info.ownerId, "DEFAULT", "", version, px,
                         activity.getResources().getDisplayMetrics().densityDpi, 1);
                 previews.request(requestSession, official, priority, new IconPreviewRepository.DrawableLoader() {
-                    public Drawable load() { return resolved.loadIcon(activity.getPackageManager()); }
+                    public Drawable load() { return loadApkIcon(resolved, activity.getPackageManager()); }
                 }, null);
                 if (!managedRows.contains(rowIdentity(info))) continue;
                 IconPreviewRepository.IconRenderKey effective = managedRowKey(info, version, px);
@@ -21212,56 +16717,12 @@ public final class MaintainedLauncherSettingsHost {
             }
         }
 
-        /** P2 never rasterizes; cached-only resolution schedules the existing online fetch path. */
-        void requestImprovedDiskPreparation() {
-            if (isActivityInvalid() || IconSourceManager.get(activity).type != IconSourceManager.Type.IMPROVED) return;
-            final IconPreviewRepository previews = IconPreviewRepository.get(activity);
-            for (final RedirectIconInfo info : apps) {
-                if (!RedirectIconDB.MODE_AUTO.equals(RedirectIconDB.modeOf(info))) continue;
-                final ResolveInfo resolved = iconManager.getResolveInfo(info.packageName, info.componentName);
-                if (resolved == null || iconVariantNames(activity, info.packageName).isEmpty()) continue;
-                previews.schedule(requestSession, IconPreviewRepository.Priority.P2_IDLE, new Runnable() {
-                    public void run() {
-                        smartisanIconDrawableCachedOnly(activity.getApplicationContext(), resolved, resources);
-                    }
-                });
-            }
-        }
-
-        private final class IconRowHolder {
-            final ImageView officialIcon;
-            final ImageView unofficialIcon;
-            IconPreviewRepository.IconRenderKey boundOfficialKey;
-            IconPreviewRepository.IconRenderKey boundEffectiveKey;
-            String boundPackageName;
-            String boundComponentName;
-            int bindGeneration;
-
-            IconRowHolder(View row) {
-                officialIcon = (ImageView) byId(row, resources, "official_icon");
-                unofficialIcon = (ImageView) byId(row, resources, "unofficial_icon");
-            }
-        }
-
         private Drawable plusIcon(Resources resources) {
             Drawable icon = safeDrawable(resources, drawable(resources, "ic_add_icon_plus"));
             if (icon == null) {
                 icon = safeDrawable(resources, drawable(resources, "default_icon_1"));
             }
             return icon;
-        }
-
-        private void bindIconClick(View row, RedirectIconInfo info, String idName, View.OnClickListener listener) {
-            View target = byId(row, resources, idName);
-            if (target != null) {
-                target.setTag(info);
-                target.setClickable(true);
-                target.setFocusable(false);
-                target.setOnClickListener(listener);
-                if (target instanceof android.view.ViewGroup) {
-                    ((android.view.ViewGroup) target).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-                }
-            }
         }
 
         private void selectOriginal(View row, RedirectIconInfo info) {
@@ -21277,13 +16738,6 @@ public final class MaintainedLauncherSettingsHost {
             invalidateIconData();
         }
 
-        private void selectImprovedOrPick(View row, RedirectIconInfo info) {
-            if (info == null) {
-                return;
-            }
-            showIconChoiceDialog(row, info);
-        }
-
         private void showIconChoiceDialog(final View row, final RedirectIconInfo info) {
             if (info == null) {
                 return;
@@ -21297,190 +16751,79 @@ public final class MaintainedLauncherSettingsHost {
 
         private void showIconChoicePage(final View row, final RedirectIconInfo info, final int returnScrollY,
                 final int choiceScrollY, boolean forward) {
-            final ResolveInfo resolveInfo = iconManager.getResolveInfo(info.packageName, info.componentName);
             cancelCurrentIconPageSession(activity);
             choiceSession = IconPreviewRepository.get(activity).openSession("APP_ICON_CHOICE");
             choiceApplyPending = false;
             sCurrentIconPageSession = choiceSession;
             sCurrentIconPageOwner = new WeakReference<Activity>(activity);
-            try {
-                tuneWindow(activity);
-                final View page = inflate(activity, context, "app_icon_settings_layout");
-                bindBackTitle(activity, resources, page, "view_title", "替换图标", "ICON_CHOICE", new Runnable() {
-                    public void run() { showIconPage(activity, returnScrollY, false); }
-                });
-                TextView back = (TextView) find(resources, page, "btn_back");
-                if (back != null) {
-                    back.setOnClickListener(settingsTitleBackClick(activity, "ICON_CHOICE"));
-                }
-                ListView list = asList(find(resources, page, "icons_list_view"));
-                if (list != null && list.getParent() instanceof ViewGroup) {
-                    ViewGroup parent = (ViewGroup) list.getParent();
-                    int index = parent.indexOfChild(list);
-                    ViewGroup.LayoutParams lp = list.getLayoutParams();
-                    int id = list.getId();
-                    parent.removeView(list);
-                    ScrollView scroll = new ScrollView(context);
-                    scroll.setId(id);
-                    scroll.setFillViewport(false);
-                    scroll.setFocusable(false);
-                    scroll.setVerticalScrollBarEnabled(false);
-                    scroll.setOverScrollMode(View.OVER_SCROLL_ALWAYS);
-                    LinearLayout content = new LinearLayout(context);
-                    content.setOrientation(LinearLayout.VERTICAL);
-                    content.setPadding(0, dp(activity, 16), 0, dp(activity, 20));
-                    content.addView(createChoiceAppCard(info, resolveInfo));
-                    content.addView(settingsSectionHeader(activity, resources, "可选图标"));
-                    List<AppIconCandidate> cachedChoices = IconPreviewRepository.get(activity)
-                            .cachedCandidates(info.packageName, info.componentName, info.ownerId);
-                    View cachedGrid = createChoiceGridCard(row, info, null, returnScrollY, cachedChoices);
-                    cachedGrid.setTag(cachedChoices);
-                    content.addView(cachedGrid);
-                    content.addView(iconHeaderRow(activity, context, resources, "搜索更多图标", "",
-                            "selector_setting_sub_item_bg_single", new View.OnClickListener() {
-                                public void onClick(View view) { launchIconHubPicker(activity, info); }
-                            }, false, 0), iconChoiceEntryParams(activity));
-                    content.addView(iconHeaderRow(activity, context, resources, "已安装的图标包", "",
-                            "selector_setting_sub_item_bg_single", new View.OnClickListener() {
-                                public void onClick(View view) {
-                                    showInstalledIconPacks(row, info, returnScrollY, currentScrollY(activity));
-                                }
-                            }, false, 0), iconChoiceEntryParams(activity));
-                    View albumEntry = iconHeaderRow(activity, context, resources, "从相册选择", "",
-                            "selector_setting_sub_item_bg_single", new View.OnClickListener() {
-                                public void onClick(View view) { pickCustomIcon(info, returnScrollY); }
-                            }, false, 0);
-                    content.addView(albumEntry, iconChoiceEntryParams(activity));
-                    content.addView(iconHeaderRow(activity, context, resources, "共享此图标", "",
-                            "selector_setting_sub_item_bg_single", new View.OnClickListener() {
-                                public void onClick(View view) { launchIconHubContribution(activity, info, false); }
-                            }, false, 0), iconChoiceEntryParams(activity));
-                    content.addView(iconHeaderRow(activity, context, resources, "申请适配此图标", "",
-                            "selector_setting_sub_item_bg_single", new View.OnClickListener() {
-                                public void onClick(View view) { launchIconHubContribution(activity, info, true); }
-                            }, false, 0), iconChoiceEntryParams(activity));
-                    discoverChoiceCandidates(content, row, info, returnScrollY);
-                    scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
-                    parent.addView(scroll, index, lp);
-                    if (choiceScrollY > 0) {
-                        final ScrollView restored = scroll;
-                        restored.post(new Runnable() { public void run() { restored.scrollTo(0, choiceScrollY); }});
-                    }
-                    tuneScrollBars(scroll);
-                }
-                setSettingsContentView(activity, context, resources, page, forward);
-            } catch (Throwable t) {
-                Toast.makeText(activity, "打开图标选择失败", Toast.LENGTH_SHORT).show();
-            }
+            IconChoicePage.showChoicePage(activity, context, resources, iconManager,
+                    row, info, returnScrollY, choiceScrollY, forward, createChoiceCallbacks());
         }
 
-        private void showInstalledIconPacks(final View row, final RedirectIconInfo info,
-                final int returnScrollY, final int choiceScrollY) {
-            cancelCurrentIconPageSession(activity);
-            final IconPreviewRepository.RequestSession session = IconPreviewRepository.get(activity).openSession("ICON_LIBRARY");
-            sCurrentIconPageSession = session;
-            sCurrentIconPageOwner = new WeakReference<Activity>(activity);
-            try {
-                tuneWindow(activity);
-                final View page = inflate(activity, context, "app_icon_settings_layout");
-                final Runnable exitAction = new Runnable() { public void run() {
-                    hideInputMethod(activity, page);
-                    showIconChoicePage(row, info, returnScrollY, choiceScrollY, false);
-                }};
-                bindBackTitle(activity, resources, page, "view_title", "已安装的图标包",
-                        "ICON_LIBRARY", exitAction);
-                ListView list = asList(find(resources, page, "icons_list_view"));
-                ViewGroup parent = (ViewGroup) list.getParent();
-                int index = parent.indexOfChild(list);
-                ViewGroup.LayoutParams params = list.getLayoutParams();
-                parent.removeView(list);
-                RedirectIconInfo latest = RedirectIconDB.getRedirectIconMetadata(activity, info.packageName, info.componentName);
-                String selected = RedirectIconDB.MODE_RESOURCE.equals(RedirectIconDB.modeOf(latest))
-                        ? "IMPROVED:" + RedirectIconDB.resourceNameOf(latest)
-                        : RedirectIconDB.MODE_PACK.equals(RedirectIconDB.modeOf(latest))
-                        ? "PACK:" + RedirectIconDB.packNameOf(latest) + "#" + RedirectIconDB.packDrawableNameOf(latest) : "";
-                IconLibrarySearchPage browser = new IconLibrarySearchPage(activity, session,
-                        info.packageName, info.componentName, info.ownerId, selected,
-                        safeDrawable(resources, drawable(resources, "sub_item_back_ground_single")),
-                        new IconLibrarySearchPage.Host() {
-                            public Drawable cellBackground() { return choiceIconBackground(activity, false); }
-                            public Drawable selectedMarker() { return safeDrawable(resources, drawable(resources, "preview_picture_selected")); }
-                            public View categoryRow(String title, View convertView, ViewGroup parent) {
-                                if (convertView instanceof RelativeLayout) {
-                                    ViewGroup texts = (ViewGroup) ((RelativeLayout) convertView).getChildAt(0);
-                                    ((TextView) texts.getChildAt(0)).setText(title);
-                                    return convertView;
+        private IconChoicePage.Callbacks createChoiceCallbacks() {
+            return new IconChoicePage.Callbacks() {
+                public IconPreviewRepository.RequestSession session() { return choiceSession; }
+                public boolean isActivityInvalid() { return AppIconAdapter.this.isActivityInvalid(); }
+                public boolean isApplyPending() { return choiceApplyPending; }
+                public void setApplyPending(boolean pending) { choiceApplyPending = pending; }
+                public boolean sameCandidates(Object cached, List<AppIconCandidate> current) {
+                    return sameChoiceCandidates(cached, current);
+                }
+                public void discoverCandidates(final RedirectIconInfo info,
+                                               IconPreviewRepository.CandidateCallback callback) {
+                    IconPreviewRepository.get(activity).discoverCandidates(
+                            choiceSession, info.packageName, info.componentName, info.ownerId,
+                            new IconPreviewRepository.CandidateLibrary() {
+                                public List<String> sourceIds() {
+                                    return choiceLibrarySourceIds(activity, resources, iconManager, info);
                                 }
-                                View item = iconHeaderRow(activity, context, resources, title, "",
-                                        "selector_setting_sub_item_bg_single", null, false, 0);
-                                item.setClickable(false);
-                                item.setLayoutParams(new AbsListView.LayoutParams(-1, dp(activity, 72)));
-                                return item;
-                            }
-                            public void apply(com.smartisanos.home.settings.icons.IconLibrarySearchIndex.Entry entry) {
-                                String sourceId = entry.sourceId;
-                                Log.i("SmartisanPerf", "ICON_LIBRARY_APPLY target=" + info.packageName
-                                        + " component=" + info.componentName + " source=" + sourceId + " mode=" + (entry.isPack() ? "PACK" : "RESOURCE"));
-                                AppIconCandidate choice = entry.isPack()
-                                        ? new AppIconCandidate(AppIconCandidate.TYPE_PACKED,entry.packPackage,"",true,entry.drawableName,entry.packVersion,true)
-                                        : new AppIconCandidate(AppIconCandidate.TYPE_LIBRARY,sourceId,"",true);
-                                applyChoice(row, info, choice, returnScrollY);
-                                exitAction.run();
-                            }
-                            public void openCategory(String category, int firstVisible, int top) {
-                                // The installed pack page opens directly in its fixed category.
-                            }
-                            public void back() { activity.onBackPressed(); }
-                            public void hideKeyboard(View view) { hideInputMethod(activity, view); }
-                        }, "__packs__", 0, 0, new IconLibrarySearchPage.State());
-                browser.setId(list.getId());
-                sCurrentIconLibraryPage = browser;
-                final IconLibrarySearchPage selectedBrowser = browser;
-                IconPreviewRepository.get(activity).schedule(session, IconPreviewRepository.Priority.P0_VISIBLE,
-                        new Runnable() { public void run() {
-                            final String current = selectedChoiceKey(activity, resources,
-                                    iconManager.getResolveInfo(info.packageName, info.componentName), info);
-                            new Handler(Looper.getMainLooper()).post(new Runnable() { public void run() {
-                                if (IconPreviewRepository.get(activity).isSessionActive(session))
-                                    selectedBrowser.updateSelectedSource(current);
-                            }});
-                        }});
-                parent.addView(browser, index, params);
-                setSettingsContentView(activity, context, resources, page, true, true);
-                hideInputMethod(activity, page);
-            } catch (Exception error) {
-                Log.w(LOG_TAG, "ICON_LIBRARY_PAGE_OPEN_FAILED", error);
-                cancelCurrentIconPageSession(activity);
-                showIconChoicePage(row, info, returnScrollY, choiceScrollY, false);
-                Toast.makeText(activity, "打开图标搜索失败", Toast.LENGTH_SHORT).show();
-            }
-        }
-
-        private View createChoiceGridCard(final View row, final RedirectIconInfo info,
-                                          final AlertDialog dialog, final int returnScrollY, List<AppIconCandidate> choices) {
-            LinearLayout card = new LinearLayout(activity);
-            card.setOrientation(LinearLayout.VERTICAL);
-            setBackground(card, resources, "selector_setting_sub_item_bg_single");
-            card.setPadding(dp(activity, 36), dp(activity, 18), dp(activity, 36), dp(activity, 18));
-
-            GridLayout grid = new GridLayout(activity);
-            grid.setColumnCount(3);
-            LinearLayout.LayoutParams gridLp = new LinearLayout.LayoutParams(-1, -2);
-            card.addView(grid, gridLp);
-
-            int visible = 0;
-            for (AppIconCandidate choice : choices) {
-                if (choice.type != AppIconCandidate.TYPE_LIBRARY && choice.type != AppIconCandidate.TYPE_PACKED) continue;
-                addChoiceCell(grid, row, info, choice, dialog, returnScrollY, visible++);
-            }
-            if (visible == 0) {
-                TextView empty = text(activity, "暂无匹配图标，可搜索更多图标", 13, 0xff999999, false);
-                empty.setGravity(Gravity.CENTER);
-                card.addView(empty, new LinearLayout.LayoutParams(-1, -2));
-            }
-            LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
-            card.setLayoutParams(cardLp);
-            return card;
+                                public boolean contains(String id) { return true; }
+                                public List<AppIconCandidate> extraCandidates() {
+                                    RedirectIconInfo latest = RedirectIconDB.getRedirectIconMetadata(
+                                            activity, info.packageName, info.componentName);
+                                    String pack = RedirectIconDB.packNameOf(latest);
+                                    String name = RedirectIconDB.packDrawableNameOf(latest);
+                                    if (TextUtils.isEmpty(pack) || TextUtils.isEmpty(name)
+                                            || !IconSourceManager.isInstalledIconPack(activity, pack)) {
+                                        return Collections.emptyList();
+                                    }
+                                    return Collections.singletonList(new AppIconCandidate(
+                                            AppIconCandidate.TYPE_PACKED, pack,
+                                            IconPackManager.getIconPackLabel(activity, pack),
+                                            true, name, packageVersionStamp(activity, pack), true));
+                                }
+                                public Drawable load(String id, boolean cachedOnly) {
+                                    return loadChoiceLibraryIcon(activity, resources, id, cachedOnly);
+                                }
+                                public String selectedKey() {
+                                    return selectedChoiceKey(activity, resources,
+                                            iconManager.getResolveInfo(info.packageName, info.componentName), info);
+                                }
+                            }, callback);
+                }
+                public Drawable loadCandidateDrawable(RedirectIconInfo info, AppIconCandidate choice) {
+                    return iconDrawableForChoice(info, choice);
+                }
+                public Drawable plusIconDrawable() { return plusIcon(resources); }
+                public void applyCandidate(View row, RedirectIconInfo info, AppIconCandidate choice,
+                                           int returnScrollY, String verifiedDigest) {
+                    applyChoice(row, info, choice, returnScrollY, verifiedDigest);
+                }
+                public void pickFromAlbum(RedirectIconInfo info, int returnScrollY) {
+                    pickCustomIcon(info, returnScrollY);
+                }
+                public void invalidateAfterRename() {
+                    invalidateIconData(false);
+                }
+                public String resolveSelectedKey(RedirectIconInfo info) {
+                    return selectedChoiceKey(activity, resources,
+                            iconManager.getResolveInfo(info.packageName, info.componentName), info);
+                }
+                public void reopenChoice(View row, RedirectIconInfo info, int returnScrollY,
+                                         int choiceScrollY, boolean forward) {
+                    showIconChoicePage(row, info, returnScrollY, choiceScrollY, forward);
+                }
+            };
         }
 
         private boolean sameChoiceCandidates(Object cached, List<AppIconCandidate> current) {
@@ -21495,277 +16838,6 @@ public final class MaintainedLauncherSettingsHost {
                         || !a.packDrawableName.equals(b.packDrawableName)) return false;
             }
             return true;
-        }
-
-        private void discoverChoiceCandidates(final LinearLayout content, final View row,
-                final RedirectIconInfo info, final int returnScrollY) {
-            final IconPreviewRepository repository = IconPreviewRepository.get(activity);
-            final IconPreviewRepository.RequestSession session = choiceSession;
-            repository.discoverCandidates(session, info.packageName, info.componentName, info.ownerId,
-                    new IconPreviewRepository.CandidateLibrary() {
-                        public List<String> sourceIds() { return choiceLibrarySourceIds(activity, resources, iconManager, info); }
-                        public boolean contains(String id) { return true; }
-                        public List<AppIconCandidate> extraCandidates() {
-                            RedirectIconInfo latest = RedirectIconDB.getRedirectIconMetadata(activity,info.packageName,info.componentName);
-                            String pack = RedirectIconDB.packNameOf(latest), name = RedirectIconDB.packDrawableNameOf(latest);
-                            if (TextUtils.isEmpty(pack) || TextUtils.isEmpty(name) || !IconSourceManager.isInstalledIconPack(activity,pack)) return Collections.emptyList();
-                            return Collections.singletonList(new AppIconCandidate(AppIconCandidate.TYPE_PACKED,pack,
-                                    IconPackManager.getIconPackLabel(activity,pack),true,name,packageVersionStamp(activity,pack),true));
-                        }
-                        public Drawable load(String id, boolean cachedOnly) {
-                            return loadChoiceLibraryIcon(activity, resources, id, cachedOnly);
-                        }
-                        public String selectedKey() { return selectedChoiceKey(activity, resources, iconManager.getResolveInfo(info.packageName, info.componentName), info); }
-                    }, new IconPreviewRepository.CandidateCallback() {
-                        public void onCandidates(List<AppIconCandidate> choices) {
-                            if (choiceSession != session || !repository.isSessionActive(session)
-                                    || isActivityInvalid() || content.getChildCount() < 3) return;
-                            View old = content.getChildAt(2);
-                            if (sameChoiceCandidates(old.getTag(), choices)) return;
-                            View oldHeader = content.getChildAt(0);
-                            content.removeViewAt(0);
-                            content.addView(createChoiceAppCard(info, iconManager.getResolveInfo(info.packageName,
-                                    info.componentName)), 0, oldHeader.getLayoutParams());
-                            content.removeViewAt(2);
-                            View updatedGrid = createChoiceGridCard(row, info, null, returnScrollY, choices);
-                            updatedGrid.setTag(choices);
-                            content.addView(updatedGrid, 2, old.getLayoutParams());
-                        }
-                    });
-        }
-
-        private void finishChoice(AlertDialog dialog, int returnScrollY) {
-            if (dialog != null) {
-                dialog.dismiss();
-            } else {
-                showIconPage(activity, returnScrollY, false);
-            }
-        }
-
-        private View createChoiceAppCard(RedirectIconInfo info, ResolveInfo resolveInfo) {
-            LinearLayout card = new LinearLayout(activity);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setGravity(Gravity.CENTER_HORIZONTAL);
-            setBackground(card, resources, "selector_setting_sub_item_bg_single");
-            card.setPadding(dp(activity, 18), dp(activity, 34), dp(activity, 18), dp(activity, 30));
-            LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
-            card.setLayoutParams(cardLp);
-
-            ImageView icon = new ImageView(activity);
-            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            final IconPreviewRepository previews = IconPreviewRepository.get(activity);
-            final IconPreviewRepository.RequestSession session = choiceSession;
-            final IconPreviewRepository.IconRenderKey topKey = new IconPreviewRepository.IconRenderKey(
-                    info.packageName, info.componentName, info.ownerId, "CHOICE_CURRENT",
-                    String.valueOf(previews.candidateRevision()),
-                    packageVersionStamp(activity, info.packageName), dp(activity, 72),
-                    activity.getResources().getDisplayMetrics().densityDpi, 1);
-            icon.setImageDrawable(previews.cachedDrawable(topKey));
-            previews.request(session, topKey, IconPreviewRepository.Priority.P0_VISIBLE,
-                    new IconPreviewRepository.DrawableLoader() {
-                        public Drawable load() {
-                            return effectiveIconDrawable(activity.getApplicationContext(), resolveInfo, resources, null);
-                        }
-                    }, new IconPreviewRepository.Callback() {
-                        public void onIconReady(String key, Bitmap bitmap) {
-                            if (bitmap != null && previews.isSessionActive(session)) icon.setImageBitmap(bitmap);
-                        }
-                    });
-            card.addView(icon, new LinearLayout.LayoutParams(dp(activity, 58), dp(activity, 58)));
-
-            TextView title = text(activity, iconManager.getLableForPackage(info.packageName, info.componentName),
-                    20, 0xff333333, false);
-            title.setGravity(Gravity.CENTER);
-            title.setClickable(true);
-            title.setPadding(dp(activity, 14), dp(activity, 5), dp(activity, 14), dp(activity, 5));
-            // Keep the editable label visually close to the settings controls without changing the card layout.
-            title.setBackgroundDrawable(roundedDrawable(0x03ffffff, 0x22000000, dp(activity, 5)));
-            title.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    showRenameIconDialog(info, resolveInfo, title);
-                }
-            });
-            LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(-2, -2);
-            titleLp.topMargin = dp(activity, 14);
-            titleLp.gravity = Gravity.CENTER_HORIZONTAL;
-            card.addView(title, titleLp);
-
-            TextView subtitle = text(activity, versionSubtitle(resolveInfo), 13, 0xff9a9a9a, false);
-            subtitle.setGravity(Gravity.CENTER);
-            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-1, -2);
-            subLp.topMargin = dp(activity, 6);
-            card.addView(subtitle, subLp);
-
-            TextView hint = text(activity, "可选用精心设计过的图标替换应用默认图标", 13, 0xff999999, false);
-            hint.setGravity(Gravity.CENTER);
-            LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(-1, -2);
-            hintLp.topMargin = dp(activity, 10);
-            card.addView(hint, hintLp);
-            return card;
-        }
-
-        private void showRenameIconDialog(final RedirectIconInfo info,
-                                          final ResolveInfo resolveInfo,
-                                          final TextView titleView) {
-            if (info == null) return;
-            showSingleInputDialog(activity, "修改应用名称",
-                    iconManager.getLableForPackage(info.packageName, info.componentName),
-                    new SingleInputListener() {
-                public boolean onConfirm(EditText input, String displayName) {
-                    if (displayName.length() == 0) {
-                        input.setError("名称不能为空");
-                        return false;
-                    }
-                    String originalName = info.originalName;
-                    if (TextUtils.isEmpty(originalName) && resolveInfo != null) {
-                        try {
-                            CharSequence label = resolveInfo.loadLabel(activity.getPackageManager());
-                            originalName = label == null ? "" : label.toString();
-                        } catch (Throwable ignored) {
-                        }
-                    }
-                    RedirectIconDB.updateDisplayName(activity, info.packageName,
-                            info.componentName, displayName, originalName);
-                    updateDesktopItemTitle(activity, info.packageName, info.componentName, displayName);
-                    titleView.setText(displayName);
-                    Toast.makeText(activity, "应用名称已修改", Toast.LENGTH_SHORT).show();
-                    return true;
-                }
-            });
-        }
-
-        private void addChoiceCell(final GridLayout grid, final View row, final RedirectIconInfo info,
-                                   final AppIconCandidate choice, final AlertDialog dialog,
-                                   final int returnScrollY, int index) {
-            final IconChoiceCell cell = new IconChoiceCell(activity, choiceIconBackground(activity, false),
-                    safeDrawable(resources, drawable(resources, "preview_picture_selected")));
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
-                    GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-            lp.width = 0; lp.height = -2; lp.setMargins(0, 0, 0, 0);
-            cell.setLayoutParams(lp);
-            final ImageView icon = cell.icon;
-            final ProgressBar progress = cell.progress;
-            final ImageView check = cell.check;
-            cell.label.setText(choice.type == AppIconCandidate.TYPE_PACKED ? choice.packLabel : "");
-            final IconPreviewRepository.RequestSession owner = choiceSession;
-            final android.view.ViewTreeObserver[] observer = new android.view.ViewTreeObserver[1];
-            final android.view.ViewTreeObserver.OnPreDrawListener lazy = new android.view.ViewTreeObserver.OnPreDrawListener() {
-                public boolean onPreDraw() {
-                    if (!IconPreviewRepository.get(activity).isSessionActive(owner)) {
-                        if(observer[0]!=null&&observer[0].isAlive())observer[0].removeOnPreDrawListener(this);
-                        return true;
-                    }
-                    android.graphics.Rect rect=new android.graphics.Rect();
-                    if(cell.isShown() && cell.getLocalVisibleRect(rect) && !rect.isEmpty()) {
-                        if(observer[0]!=null&&observer[0].isAlive())observer[0].removeOnPreDrawListener(this);
-                        bindChoiceIcon(cell, info, choice);
-                    }
-                    return true;
-                }
-            };
-            cell.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-                public void onViewAttachedToWindow(View view) {observer[0]=cell.getViewTreeObserver();observer[0].addOnPreDrawListener(lazy);}
-                public void onViewDetachedFromWindow(View view) {if(observer[0]!=null&&observer[0].isAlive())observer[0].removeOnPreDrawListener(lazy);}
-            });
-            cell.setClickable(true);
-            cell.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View view) {
-                    if(choice.type==AppIconCandidate.TYPE_CUSTOM || choice.type==AppIconCandidate.TYPE_ORIGINAL) {
-                        applyChoice(row,info,choice,returnScrollY);
-                        if(choice.type==AppIconCandidate.TYPE_CUSTOM) {if(dialog!=null)dialog.dismiss();}
-                        else finishChoice(dialog,returnScrollY);
-                        return;
-                    }
-                    if(choiceApplyPending || !IconPreviewRepository.get(activity).isSessionActive(owner))return;
-                    choiceApplyPending=true;progress.setVisibility(View.VISIBLE);
-                    IconPreviewRepository.IconRenderKey base=IconPreviewRepository.get(activity).candidateRenderKey(info.packageName,info.componentName,info.ownerId,choice);
-                    IconPreviewRepository.IconRenderKey confirm=new IconPreviewRepository.IconRenderKey(base.packageName,base.componentName,base.userSerial,
-                            base.sourceType+"_CONFIRM",base.sourceId,System.nanoTime(),base.targetPixelSize,base.densityDpi,base.renderRevision);
-                    final java.util.concurrent.atomic.AtomicReference<String> digest = new java.util.concurrent.atomic.AtomicReference<>();
-                    IconPreviewRepository.get(activity).request(owner,confirm,IconPreviewRepository.Priority.P0_VISIBLE,
-                            new IconPreviewRepository.DrawableLoader() {
-                                public Drawable load() {
-                                    return choice.type == AppIconCandidate.TYPE_LIBRARY
-                                            ? loadChoiceLibraryIcon(activity, resources, choice.sourceId, false, digest)
-                                            : iconDrawableForChoice(info, choice);
-                                }
-                            },
-                            new IconPreviewRepository.Callback(){public void onIconReady(String key,Bitmap bitmap){
-                                if(choiceSession!=owner || !IconPreviewRepository.get(activity).isSessionActive(owner) || isActivityInvalid())return;
-                                choiceApplyPending=false;progress.setVisibility(View.GONE);
-                                if (bitmap == null) {
-                                    cell.label.setText("点按重试");
-                                    Toast.makeText(activity, "图标加载失败，请重试", Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
-                                applyChoice(row, info, choice, returnScrollY, digest.get());
-                                finishChoice(dialog, returnScrollY);
-                            }});
-                }
-            });
-            grid.addView(cell);
-        }
-
-        private void bindChoiceIcon(IconChoiceCell cell,
-                                    final RedirectIconInfo info, final AppIconCandidate choice) {
-            final ImageView icon = cell.icon;
-            final ProgressBar progress = cell.progress;
-            final ImageView check = cell.check;
-            final boolean libraryChoice = choice.type == AppIconCandidate.TYPE_LIBRARY;
-            final IconPreviewRepository.IconRenderKey renderKey = IconPreviewRepository.get(activity)
-                    .candidateRenderKey(info.packageName, info.componentName, info.ownerId, choice);
-            final IconPreviewRepository.RequestSession session = choiceSession;
-            icon.setTag(renderKey);
-            Drawable drawable = IconPreviewRepository.get(activity).cachedDrawable(renderKey);
-            if (drawable != null) {
-                progress.setVisibility(View.GONE);
-                icon.setImageDrawable(drawable);
-                icon.setVisibility(View.VISIBLE);
-                check.setVisibility(choice.selected ? View.VISIBLE : View.GONE);
-                return;
-            }
-            progress.setVisibility(libraryChoice ? View.VISIBLE : View.GONE);
-            icon.setVisibility(View.VISIBLE);
-            if (choice.type == AppIconCandidate.TYPE_CUSTOM) {
-                icon.setImageDrawable(plusIcon(resources));
-                check.setVisibility(choice.selected ? View.VISIBLE : View.GONE);
-            } else {
-                icon.setImageDrawable(null);
-                check.setVisibility(View.GONE);
-            }
-            final java.lang.ref.WeakReference<ImageView> iconRef = new java.lang.ref.WeakReference<ImageView>(icon);
-            final java.lang.ref.WeakReference<IconChoiceCell> cellRef = new java.lang.ref.WeakReference<>(cell);
-            IconPreviewRepository.get(activity).request(session, renderKey, IconPreviewRepository.Priority.P0_VISIBLE,
-                    new IconPreviewRepository.DrawableLoader() {
-                        public Drawable load() { return iconDrawableForChoice(info, choice); }
-                    }, new IconPreviewRepository.Callback() {
-                        public void onIconReady(String key, Bitmap bitmap) {
-                            ImageView target = iconRef.get();
-                            IconChoiceCell current = cellRef.get();
-                            if (target == null || current == null || !key.equals(String.valueOf(target.getTag()))) return;
-                            ImageView targetCheck = current.check;
-                            current.progress.setVisibility(View.GONE);
-                            if (libraryChoice) current.label.setText(bitmap == null ? "点按重试" : "");
-                            if (bitmap != null) {
-                                target.setImageBitmap(bitmap);
-                                if (targetCheck != null) {
-                                    targetCheck.setVisibility(choice.selected ? View.VISIBLE : View.GONE);
-                                }
-                            } else {
-                                if (choice.type == AppIconCandidate.TYPE_CUSTOM) {
-                                    target.setImageDrawable(plusIcon(resources));
-                                    if (targetCheck != null) {
-                                        targetCheck.setVisibility(choice.selected ? View.VISIBLE : View.GONE);
-                                    }
-                                } else {
-                                    target.setImageDrawable(null);
-                                    if (targetCheck != null) {
-                                        targetCheck.setVisibility(View.GONE);
-                                    }
-                                }
-                            }
-                        }
-                    });
         }
 
         private Drawable iconDrawableForChoice(RedirectIconInfo info, AppIconCandidate choice) {
@@ -21839,34 +16911,6 @@ public final class MaintainedLauncherSettingsHost {
             }
         }
 
-        private String versionSubtitle(ResolveInfo resolveInfo) {
-            try {
-                ActivityInfo ai = resolveInfo == null ? null : resolveInfo.activityInfo;
-                if (ai == null || ai.packageName == null) {
-                    return "";
-                }
-                PackageInfo pkg = activity.getPackageManager().getPackageInfo(ai.packageName, 0);
-                return pkg == null || pkg.versionName == null ? "" : pkg.versionName;
-            } catch (Throwable ignored) {
-                return "";
-            }
-        }
-
-        private Drawable choiceIconBackground(Context context, boolean selected) {
-            Drawable visual = safeDrawable(resources,
-                    drawable(resources, "icon_preview_frame_visual"));
-            if (visual != null) {
-                return visual.mutate();
-            }
-            // The resource is normally present in the maintained settings APK.
-            // Keep the existing visual as a compatibility fallback if that APK is stale.
-            GradientDrawable fallback = new GradientDrawable();
-            fallback.setColor(Color.TRANSPARENT);
-            fallback.setCornerRadius(dp(context, 5));
-            fallback.setStroke(1, 0x12000000);
-            return fallback;
-        }
-
         private void pickCustomIcon(RedirectIconInfo info, int returnScrollY) {
             activity.getSharedPreferences(ICON_OVERRIDE_PREFS, Context.MODE_PRIVATE).edit()
                     .putString(PREF_PENDING_CUSTOM_ICON_KEY, info.getPrimaryId())
@@ -21876,53 +16920,7 @@ public final class MaintainedLauncherSettingsHost {
             beginPickCustomIcon(activity);
         }
 
-        private boolean isImprovedSelected(RedirectIconInfo info, Drawable candidate) {
-            if (info == null || candidate == null) {
-                return false;
-            }
-            // The adapter keeps its list for smooth scrolling. Resolve the latest persisted
-            // state here because the global switch updates rows asynchronously in the background.
-            RedirectIconInfo latest = RedirectIconDB.getRedirectIconInfo(activity,
-                    info.packageName, info.componentName);
-            if (latest == null) {
-                latest = info;
-            }
-            String mode = RedirectIconDB.modeOf(latest);
-            if (RedirectIconDB.MODE_CUSTOM.equals(mode) || RedirectIconDB.MODE_RESOURCE.equals(mode)
-                    || RedirectIconDB.MODE_PACK.equals(mode)) {
-                ResolveInfo resolveInfo = iconManager.getResolveInfo(info.packageName, info.componentName);
-                return resolveManagedIcon(activity, resolveInfo, resources, null) != null;
-            }
-            if (RedirectIconDB.MODE_ORIGINAL.equals(mode)) {
-                return false;
-            }
-            ResolveInfo resolveInfo = iconManager.getResolveInfo(info.packageName, info.componentName);
-            return resolveManagedIcon(activity, resolveInfo, resources, null) != null;
-        }
-
-        private Drawable packedIcon(Context context, ResolveInfo info) {
-            try {
-                ActivityInfo ai = info == null ? null : info.activityInfo;
-                if (ai == null || ai.packageName == null) {
-                    return null;
-                }
-                Class<?> cls = Class.forName("com.smartisanos.home.settings.icons.IconPackManager");
-                Object icon = cls.getMethod("getPackedIcon", Context.class, String.class, String.class)
-                        .invoke(null, context, ai.packageName, ai.name);
-                return icon instanceof Drawable ? (Drawable) icon : null;
-            } catch (Throwable ignored) {
-                return null;
-            }
-        }
-
-        private void setIcon(View root, Resources resources, String idName, Drawable icon) {
-            ImageView view = (ImageView) byId(root, resources, idName);
-            if (view != null) {
-                view.setImageDrawable(icon == null ? plusIcon(resources) : icon);
-            }
-        }
-
-        private static long packageVersionStamp(Context context, String packageName) {
+        static long packageVersionStamp(Context context, String packageName) {
             if (context == null || TextUtils.isEmpty(packageName)) return 0L;
             try {
                 return context.getPackageManager().getPackageInfo(packageName, 0).lastUpdateTime;
@@ -22003,12 +17001,12 @@ public final class MaintainedLauncherSettingsHost {
     private static Drawable previewIconDrawable(Context context, ResolveInfo info, Resources resources,
                                                 IconSourceManager.Selection temporary) {
         if (context == null || info == null || info.activityInfo == null || temporary == null) {
-            return info == null ? null : info.loadIcon(context.getPackageManager());
+            return info == null ? null : loadApkIcon(info, context.getPackageManager());
         }
         ActivityInfo ai = info.activityInfo;
         if (temporary.type == IconSourceManager.Type.DEFAULT) {
             try {
-                return info.loadIcon(context.getPackageManager());
+                return loadApkIcon(info, context.getPackageManager());
             } catch (Throwable ignored) {
                 return null;
             }
@@ -22017,7 +17015,7 @@ public final class MaintainedLauncherSettingsHost {
             Drawable packIcon = packedIconFromPackage(context, temporary.packageName, info);
             if (packIcon != null) return packIcon;
             try {
-                return info.loadIcon(context.getPackageManager());
+                return loadApkIcon(info, context.getPackageManager());
             } catch (Throwable ignored) {
                 return null;
             }
@@ -22032,13 +17030,13 @@ public final class MaintainedLauncherSettingsHost {
                 if (loaded != null) return loaded;
             }
             try {
-                return info.loadIcon(context.getPackageManager());
+                return loadApkIcon(info, context.getPackageManager());
             } catch (Throwable ignored) {
                 return null;
             }
         }
         try {
-            return info.loadIcon(context.getPackageManager());
+            return loadApkIcon(info, context.getPackageManager());
         } catch (Throwable ignored) {
             return null;
         }
@@ -22223,12 +17221,12 @@ public final class MaintainedLauncherSettingsHost {
         return new ManagedIconSource(null, "DEFAULT");
     }
 
-    private static Drawable effectiveIconDrawable(Context context, ResolveInfo info, Resources resources,
+    static Drawable effectiveIconDrawable(Context context, ResolveInfo info, Resources resources,
                                                   IconSourceManager.Selection temporaryGlobal) {
         Drawable managed = resolveManagedIcon(context, info, resources, temporaryGlobal);
         if (managed != null) return managed;
         try {
-            return info == null ? null : info.loadIcon(context.getPackageManager());
+            return info == null ? null : loadApkIcon(info, context.getPackageManager());
         } catch (Throwable ignored) {
             return null;
         }
@@ -22881,7 +17879,7 @@ public final class MaintainedLauncherSettingsHost {
         return "系统原图，可自定义";
     }
 
-    private static Drawable safeDrawable(Resources resources, int resId) {
+    static Drawable safeDrawable(Resources resources, int resId) {
         if (resources == null || resId == 0) {
             return null;
         }
@@ -22892,7 +17890,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static String iconKey(ResolveInfo info) {
+    static String iconKey(ResolveInfo info) {
         ActivityInfo ai = info == null ? null : info.activityInfo;
         if (ai == null) {
             return "";
@@ -22908,55 +17906,12 @@ public final class MaintainedLauncherSettingsHost {
         return new String[]{"", ""};
     }
 
-    private static View byId(View root, Resources resources, String idName) {
+    static View byId(View root, Resources resources, String idName) {
         int id = resources.getIdentifier(idName, "id", SETTINGS_PKG);
         return id == 0 ? null : root.findViewById(id);
     }
 
-    private static void bindVerticalGestureDirectionSwitch(final Context context,
-            final Resources resources, final View root) {
-        View candidate = find(resources, root,
-                "item_id_vertical_gesture_direction_reversed");
-        if (!(candidate instanceof SettingItemSwitch)) return;
-        final SettingItemSwitch item = (SettingItemSwitch) candidate;
-        final boolean reversed = readSystemBool(context,
-                KEY_VERTICAL_GESTURE_DIRECTION_REVERSED, false);
-        item.setChecked(reversed);
-        updateVerticalGestureDirectionText(resources, root, reversed);
-        bindSwitchControlOnly(item, new View.OnClickListener() {
-            public void onClick(View view) {
-                boolean next = !item.isChecked();
-                item.setCheckedAnimated(next);
-                writeBoolSetting(context, KEY_VERTICAL_GESTURE_DIRECTION_REVERSED, next);
-                updateVerticalGestureDirectionText(resources, root, next);
-                Log.i(LOG_TAG, "VERTICAL_GESTURE_DIRECTION_CHANGED mode="
-                        + (next ? "REVERSED" : "NORMAL")
-                        + " effective=NEXT_ACTION_DOWN");
-            }
-        });
-    }
-
-    private static void updateVerticalGestureDirectionText(Resources resources,
-            View root, boolean reversed) {
-        setTextResource(resources, root, "item_id_search_page_tips",
-                reversed ? "search_page_gesture_tips_reversed"
-                        : "search_page_gesture_tips_normal");
-        setTextResource(resources, root, "item_id_swipe_down_system_panels_tips",
-                reversed ? "swipe_up_system_panels_tips" : "swipe_down_system_panels_tips");
-        setTextResource(resources, root, "item_id_vertical_gesture_direction_reversed_tips",
-                reversed ? "vertical_gesture_direction_reversed_tips"
-                        : "vertical_gesture_direction_normal_tips");
-    }
-
-    private static void setTextResource(Resources resources, View root, String idName,
-            String stringName) {
-        View view = find(resources, root, idName);
-        if (view instanceof TextView) {
-            ((TextView) view).setText(getString(resources, stringName, ""));
-        }
-    }
-
-    private static final class SearchPageBackendController
+    static final class SearchPageBackendController
             implements com.smartisanos.launcher.quicksearch.SearchIndexRepository.SnapshotListener {
         private final Activity activity;
         private final Context appContext;
@@ -23103,11 +18058,11 @@ public final class MaintainedLauncherSettingsHost {
                 qsShow(searchSession, "QS_SHOW_FIRST_NAME", "label=" + mapped.get(0).label);
             }
             if (isSearchCommonAppsEnabled(activity)) {
-                addSearchCommonApps(activity, commonApps, all, commonItemWidth, searchSession,
+                SearchPage.addSearchCommonApps(activity, commonApps, all, commonItemWidth, searchSession,
                         iconRequests, pageActive);
             }
             chipBox.removeAllViews();
-            addSearchHistoryChips(activity, chipBox, all);
+            SearchPage.addSearchHistoryChips(activity, chipBox, all);
             CharSequence current = query.getText();
             filterSearchEntries(current == null ? "" : current.toString(), all, visible, adapter);
             qsShow(searchSession, "QS_SHOW_ICON_CACHE", "scope=snapshot visibleRequested=0"
@@ -23142,11 +18097,11 @@ public final class MaintainedLauncherSettingsHost {
                             }
                             sortMaintainedSearchEntries(all);
                             if (isSearchCommonAppsEnabled(activity)) {
-                                addSearchCommonApps(activity, commonApps, all, commonItemWidth,
+                                SearchPage.addSearchCommonApps(activity, commonApps, all, commonItemWidth,
                                         searchSession, iconRequests, pageActive);
                             }
                             chipBox.removeAllViews();
-                            addSearchHistoryChips(activity, chipBox, all);
+                            SearchPage.addSearchHistoryChips(activity, chipBox, all);
                             CharSequence current = query.getText();
                             filterSearchEntries(current == null ? "" : current.toString(), all,
                                     visible, adapter);
@@ -23172,11 +18127,11 @@ public final class MaintainedLauncherSettingsHost {
                             all.clear();
                             all.addAll(loaded);
                             if (isSearchCommonAppsEnabled(activity)) {
-                                addSearchCommonApps(activity, commonApps, all, commonItemWidth,
+                                SearchPage.addSearchCommonApps(activity, commonApps, all, commonItemWidth,
                                         searchSession, iconRequests, pageActive);
                             }
                             chipBox.removeAllViews();
-                            addSearchHistoryChips(activity, chipBox, all);
+                            SearchPage.addSearchHistoryChips(activity, chipBox, all);
                             CharSequence current = query.getText();
                             filterSearchEntries(current == null ? "" : current.toString(), all,
                                     visible, adapter);
@@ -23201,225 +18156,7 @@ public final class MaintainedLauncherSettingsHost {
         });
     }
 
-    private static final class SearchAdapter extends BaseAdapter {
-        private final Activity activity;
-        private final SettingsResourceContext context;
-        private final Resources resources;
-        private final ArrayList<SearchEntry> entries;
-        private final long searchSession;
-        private final ArrayList<com.smartisanos.launcher.quicksearch.SearchIconBackend.IconRequest>
-                iconRequests;
-        private final boolean[] pageActive;
-        private boolean firstResultBoundLogged;
-        private boolean firstIconBoundLogged;
-        private boolean resultsVisibleLogged;
-        private long bindGeneration;
-        private int pendingVisibleIcons;
-        private String query = "";
-
-        SearchAdapter(Activity activity, SettingsResourceContext context, Resources resources,
-                      ArrayList<SearchEntry> entries, long searchSession,
-                ArrayList<com.smartisanos.launcher.quicksearch.SearchIconBackend.IconRequest>
-                iconRequests, boolean[] pageActive) {
-            this.activity = activity;
-            this.context = context;
-            this.resources = resources;
-            this.entries = entries;
-            this.searchSession = searchSession;
-            this.iconRequests = iconRequests;
-            this.pageActive = pageActive;
-        }
-
-        public int getCount() {
-            return entries.size();
-        }
-
-        public Object getItem(int position) {
-            return entries.get(position);
-        }
-
-        public long getItemId(int position) {
-            return position;
-        }
-
-        void setQuery(String query) {
-            this.query = query == null ? "" : query.trim().toLowerCase();
-        }
-
-        public View getView(int position, View convertView, ViewGroup parent) {
-            final SearchEntry entry = entries.get(position);
-            View row = convertView;
-            SearchRowHolder holder;
-            if (row == null) {
-                row = createSearchResultRow(activity);
-                holder = new SearchRowHolder((ImageView) row.findViewById(0x53500101),
-                        (TextView) row.findViewById(0x53500102));
-                row.setTag(holder);
-            } else {
-                holder = (SearchRowHolder) row.getTag();
-            }
-            final SearchRowHolder boundHolder = holder;
-            final long token = ++bindGeneration;
-            boundHolder.bindToken = token;
-            boundHolder.boundIconKey = entry.backendEntry == null
-                    ? null : entry.backendEntry.iconKey;
-
-            ImageView icon = holder.icon;
-            if (icon != null) {
-                icon.setVisibility(View.VISIBLE);
-                icon.setImageDrawable(entry.icon);
-                if (entry.icon != null && !firstIconBoundLogged) {
-                    firstIconBoundLogged = true;
-                    qsPerf(searchSession, "QS_FIRST_ICON_BOUND");
-                    qsShow(searchSession, "QS_SHOW_FIRST_ICON", "source=decoded_cache");
-                } else if (entry.icon == null && entry.backendEntry != null
-                        && com.smartisanos.launcher.quicksearch.SearchIconBackend
-                        .getEncoded(entry.backendEntry) != null) {
-                    pendingVisibleIcons++;
-                    final long sourceGeneration =
-                            com.smartisanos.launcher.quicksearch.SearchIconBackend
-                            .getSourceGeneration();
-                    com.smartisanos.launcher.quicksearch.SearchIconBackend.IconRequest request =
-                            com.smartisanos.launcher.quicksearch.SearchIconBackend.requestDecoded(
-                            activity, entry.backendEntry,
-                            new com.smartisanos.launcher.quicksearch.SearchIconBackend.IconCallback() {
-                                public void onIconReady(String iconKey, long generation,
-                                        Bitmap bitmap) {
-                                    pendingVisibleIcons = Math.max(0, pendingVisibleIcons - 1);
-                                    if (pageActive[0] && bitmap != null
-                                            && generation == sourceGeneration
-                                            && boundHolder.bindToken == token
-                                            && iconKey.equals(boundHolder.boundIconKey)) {
-                                        Drawable drawable = new BitmapDrawable(
-                                                activity.getResources(), bitmap);
-                                        entry.icon = drawable;
-                                        boundHolder.icon.setImageDrawable(drawable);
-                                        if (!firstIconBoundLogged) {
-                                            firstIconBoundLogged = true;
-                                            qsShow(searchSession, "QS_SHOW_FIRST_ICON",
-                                                    "source=async_encoded");
-                                        }
-                                    }
-                                    if (pendingVisibleIcons == 0) {
-                                        qsShow(searchSession,
-                                                "QS_SHOW_VISIBLE_ICONS_READY", null);
-                                    }
-                                }
-                            });
-                    if (request != null) {
-                        iconRequests.add(request);
-                    } else {
-                        pendingVisibleIcons = Math.max(0, pendingVisibleIcons - 1);
-                    }
-                }
-            }
-
-            TextView label = holder.label;
-            if (label != null) {
-                label.setText(highlightMatch(entry.label, query));
-                label.setSingleLine(true);
-                if (!firstResultBoundLogged) {
-                    firstResultBoundLogged = true;
-                    qsPerf(searchSession, "QS_FIRST_RESULT_BOUND");
-                }
-            }
-
-            if (!resultsVisibleLogged) {
-                resultsVisibleLogged = true;
-                row.post(new Runnable() {
-                    public void run() {
-                        qsPerf(searchSession, "QS_RESULTS_VISIBLE");
-                    }
-                });
-            }
-
-            row.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    launchSearchEntry(activity, entry);
-                }
-            });
-            return row;
-        }
-
-        void cancelIconRequests() {
-            for (com.smartisanos.launcher.quicksearch.SearchIconBackend.IconRequest request
-                    : iconRequests) {
-                if (request != null) request.cancel();
-            }
-            pendingVisibleIcons = 0;
-        }
-    }
-
-    private static final class SearchRowHolder {
-        final ImageView icon;
-        final TextView label;
-        String boundIconKey;
-        long bindToken;
-
-        SearchRowHolder(ImageView icon, TextView label) {
-            this.icon = icon;
-            this.label = label;
-        }
-    }
-
-    private static View createSearchResultRow(Activity activity) {
-        LinearLayout row = new LinearLayout(activity);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(activity, 27), 0, dp(activity, 24), 0);
-        row.setMinimumHeight(dp(activity, 56));
-        row.setLayoutParams(new AbsListView.LayoutParams(-1, dp(activity, 56)));
-        row.setBackground(searchRowBackground());
-
-        ImageView icon = new ImageView(activity);
-        icon.setId(0x53500101);
-        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(activity, 42), dp(activity, 42));
-        row.addView(icon, iconLp);
-
-        TextView label = new TextView(activity);
-        label.setId(0x53500102);
-        label.setSingleLine(true);
-        label.setIncludeFontPadding(false);
-        label.setTextColor(0xff333743);
-        label.setTextSize(15);
-        label.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(0, -1, 1);
-        labelLp.leftMargin = dp(activity, 17);
-        row.addView(label, labelLp);
-        return row;
-    }
-
-    private static Drawable searchRowBackground() {
-        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
-        GradientDrawable pressed = new GradientDrawable();
-        pressed.setColor(0xfff1f2f3);
-        pressed.setStroke(1, 0xffe6e8eb);
-        GradientDrawable normal = new GradientDrawable();
-        normal.setColor(0xffffffff);
-        normal.setStroke(1, 0xffececef);
-        states.addState(new int[]{android.R.attr.state_pressed}, pressed);
-        states.addState(new int[]{}, normal);
-        return states;
-    }
-
-    private static CharSequence highlightMatch(String label, String query) {
-        if (label == null || query == null || query.length() == 0) {
-            return label;
-        }
-        String lower = label.toLowerCase();
-        int index = lower.indexOf(query.toLowerCase());
-        if (index < 0) {
-            return label;
-        }
-        android.text.SpannableString span = new android.text.SpannableString(label);
-        span.setSpan(new android.text.style.ForegroundColorSpan(0xffd94b45),
-                index, Math.min(label.length(), index + query.length()),
-                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        return span;
-    }
-
-    private static final class SearchEntry {
+    static final class SearchEntry {
         final String label;
         final String labelLower;
         final String packageName;
@@ -23518,7 +18255,7 @@ public final class MaintainedLauncherSettingsHost {
         }
     }
 
-    private static final class ProfileAppEntry {
+    static final class ProfileAppEntry {
         final String label;
         final String packageName;
         final ComponentName componentName;

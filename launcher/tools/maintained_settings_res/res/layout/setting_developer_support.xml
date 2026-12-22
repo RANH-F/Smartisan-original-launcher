@@ -9,33 +9,38 @@
     <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
         android:layout_below="@id/view_title" android:overScrollMode="always">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:paddingTop="@dimen/setting_item_top"
+            android:orientation="vertical" android:clipChildren="false" android:clipToPadding="false"
+            android:paddingTop="@dimen/settings_item_top_bottom_margin"
             android:paddingBottom="@dimen/settings_item_bottom_margin">
             <com.smartisanos.home.widget.sys.TipsView style="@style/SettingItemTipsStyle"
                 android:text="@string/donate_description" />
             <RelativeLayout android:id="@+id/donate_wechat_option"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/setting_item_top"
+                android:minHeight="60dp"
+                android:layout_marginTop="@dimen/settings_item_top_bottom_margin"
                 android:background="@drawable/setting_item_up" android:tag="settings_card:TOP">
                 <TextView style="@style/SmartisanSettingsRowTitle" android:layout_height="wrap_content"
                     android:layout_centerVertical="true" android:layout_toLeftOf="@id/donate_wechat_checked"
-                    android:paddingTop="16dp" android:paddingBottom="16dp" android:text="@string/donate_wechat" />
+                    android:paddingTop="14dp" android:paddingBottom="14dp" android:text="@string/donate_wechat" />
                 <ImageView android:id="@+id/donate_wechat_checked"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_width="26dp" android:layout_height="26dp"
+                    android:scaleType="centerInside"
                     android:layout_alignParentRight="true" android:layout_centerVertical="true"
-                    android:layout_marginRight="18dp" android:src="@drawable/selector_item_check_icon"
+                    android:layout_marginRight="18dp" android:src="@drawable/zz_pro3_selector_check_icon"
                     android:importantForAccessibility="no" />
             </RelativeLayout>
             <RelativeLayout android:id="@+id/donate_alipay_option"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="60dp"
                 android:background="@drawable/more_item_middle" android:tag="settings_card:MIDDLE">
                 <TextView style="@style/SmartisanSettingsRowTitle" android:layout_height="wrap_content"
                     android:layout_centerVertical="true" android:layout_toLeftOf="@id/donate_alipay_checked"
-                    android:paddingTop="16dp" android:paddingBottom="16dp" android:text="@string/donate_alipay" />
+                    android:paddingTop="14dp" android:paddingBottom="14dp" android:text="@string/donate_alipay" />
                 <ImageView android:id="@+id/donate_alipay_checked"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_width="26dp" android:layout_height="26dp"
+                    android:scaleType="centerInside"
                     android:layout_alignParentRight="true" android:layout_centerVertical="true"
-                    android:layout_marginRight="18dp" android:src="@drawable/selector_item_check_icon"
+                    android:layout_marginRight="18dp" android:src="@drawable/zz_pro3_selector_check_icon"
                     android:visibility="invisible" android:importantForAccessibility="no" />
             </RelativeLayout>
             <FrameLayout android:id="@+id/donate_code_panel" android:layout_width="match_parent"
@@ -54,4 +59,6 @@
                 android:text="@string/donate_footer" />
         </LinearLayout>
     </ScrollView>
+    <include android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_below="@id/view_title" layout="@layout/title_bar_shadow" />
 </RelativeLayout>

@@ -9,7 +9,7 @@
     <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
         android:layout_below="@id/view_title" android:overScrollMode="always">
         <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content" android:clipChildren="false" android:clipToPadding="false">
             <com.smartisanos.home.settings.SettingItemSwitch android:id="@+id/item_id_search_page_enabled"
                 android:layout_marginTop="@dimen/settings_item_top_bottom_margin"
                 setting:setting_item_switch_title="@string/search_page_gesture_title"
@@ -50,13 +50,6 @@
             <com.smartisanos.home.widget.sys.TipsView android:id="@+id/item_id_vertical_gesture_direction_reversed_tips"
                 android:layout_marginTop="@dimen/settings_item_title_margin_top"
                 android:text="@string/vertical_gesture_direction_normal_tips" style="@style/SettingItemTipsStyle" />
-            <com.smartisanos.home.settings.SettingItemSwitch android:id="@+id/item_id_dock_slide_reverse"
-                android:layout_marginTop="@dimen/settings_item_top_bottom_margin"
-                setting:setting_item_switch_title="@string/dock_slide_reverse_title"
-                style="@style/SettingSubItemSingleStyle" />
-            <com.smartisanos.home.widget.sys.TipsView
-                android:layout_marginTop="@dimen/settings_item_title_margin_top"
-                android:text="@string/dock_slide_reverse_tips" style="@style/SettingItemTipsStyle" />
             <include layout="@layout/item_bottom_shadow_layout" />
         </LinearLayout>
     </ScrollView>

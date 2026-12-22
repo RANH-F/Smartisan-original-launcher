@@ -664,9 +664,29 @@ public final class IconPreviewRepository implements ComponentCallbacks2 {
         IconRenderKey key = defaultKey(info.activityInfo.packageName, info.activityInfo.name,
                 userSerial, versionStamp, targetPx);
         request(key, Priority.P0_VISIBLE, new DrawableLoader() {
-            public Drawable load() { return info.loadIcon(app.getPackageManager()); }
+            public Drawable load() { return loadRawApkIcon(app.getPackageManager(), info); }
         }, callback);
         return key.toString();
+    }
+
+    private static Drawable loadRawApkIcon(android.content.pm.PackageManager pm, ResolveInfo info) {
+        if (info == null || pm == null) return null;
+        if (info.activityInfo != null && info.activityInfo.applicationInfo != null) {
+            int icon = info.getIconResource();
+            if (icon != 0) {
+                try {
+                    Resources apk = TextUtils.isEmpty(info.resolvePackageName)
+                            ? pm.getResourcesForApplication(info.activityInfo.applicationInfo)
+                            : pm.getResourcesForApplication(info.resolvePackageName);
+                    Drawable raw = apk.getDrawableForDensity(icon, android.util.DisplayMetrics.DENSITY_XXXHIGH);
+                    if (raw != null) return raw;
+                } catch (android.content.pm.PackageManager.NameNotFoundException | Resources.NotFoundException
+                        | SecurityException unavailable) {
+                    // Retain platform fallback if raw APK artwork is unavailable.
+                }
+            }
+        }
+        return info.loadIcon(pm);
     }
 
     public static void logPerf(String tag, String packageName, String componentName, long userSerial,

@@ -26,6 +26,7 @@
         android:paddingBottom="16dp">
 
         <com.smartisanos.home.settings.SponsorNoteTextView
+            android:tag="about_sponsor_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/sponsor_names"

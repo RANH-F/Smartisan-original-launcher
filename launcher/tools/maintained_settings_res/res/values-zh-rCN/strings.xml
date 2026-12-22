@@ -136,7 +136,7 @@
     <string name="launcher_theme_sub_text">设置桌面的背景主题</string>
     <string name="launcher_theme_text">桌面主题</string>
     <string name="launcher_unlock_anim">解锁时桌面的动画效果</string>
-    <string name="launcher_wallpaper_setting_sub_text">仅对毛玻璃主题生效</string>
+    <string name="launcher_wallpaper_setting_sub_text">仅对毛玻璃和透明主题生效</string>
     <string name="launcher_wallpaper_setting_text">桌面壁纸</string>
     <string name="launcher_wallpaper_pick_failed_text">当前无法设置桌面壁纸</string>
     <string name="launcher_wallpaper_pick_text">选择图片</string>
@@ -832,4 +832,17 @@
     <string name="launcher_network_disable_title">关闭桌面联网？</string>
     <string name="launcher_network_disable_message">关闭后，桌面无法检查或下载更新、下载在线主题及刷新动态天气，正在进行的桌面下载也会取消。Smartisan Icon 使用自己的联网设置。</string>
     <string name="launcher_network_disable_action">关闭</string>
+    <string name="material_theme">材质主题</string>
+    <string name="one_hand_mode">单手操作优化</string>
+    <string name="one_hand_mode_options">左右手选项</string>
+    <string name="prefer_left_hand">我习惯用左手单手操作</string>
+    <string name="prefer_right_hand">我习惯用右手单手操作</string>
+    <string name="hand_switch_tips">系统会根据你的选择调整按键和功能，你可以对下列每一项进行调整</string>
+    <string name="launcher_flip_orientation_title">单板块视图切换至多板块视图</string>
+    <string name="one_hand_mode_flip_to_right">屏幕下方从左向右滑</string>
+    <string name="one_hand_mode_flip_to_left">屏幕下方从右向左滑</string>
+    <string name="theme_switch_to_transparent_title">切换为透明主题</string>
+    <string name="theme_switch_to_transparent_message">透明主题将使用桌面壁纸作为背景，并仅保留默认翻页动画。更改此项设置需要重新载入桌面。</string>
+    <string name="theme_switch_to_material_title">切换为材质主题</string>
+    <string name="theme_switch_to_material_message">切换回材质主题将恢复此前使用的桌面主题。更改此项设置需要重新载入桌面。</string>
 </resources>

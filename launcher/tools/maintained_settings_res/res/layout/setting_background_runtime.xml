@@ -9,11 +9,13 @@
     <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
         android:layout_below="@id/view_title" android:overScrollMode="always">
         <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:paddingTop="@dimen/setting_item_top">
+            android:layout_height="wrap_content" android:clipChildren="false" android:clipToPadding="false"
+            android:paddingTop="@dimen/settings_item_top_bottom_margin" android:paddingBottom="24dp">
             <RelativeLayout android:id="@+id/background_runtime_autostart"
                 android:background="@drawable/setting_item_up" android:tag="settings_card:TOP" android:layout_width="match_parent"
-                android:layout_height="72dp">
+                android:layout_height="wrap_content" android:minHeight="60dp">
                 <TextView style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
                     android:layout_toLeftOf="@id/background_runtime_autostart_status"
                     android:singleLine="true" android:ellipsize="end"
                     android:text="@string/background_runtime_autostart" />
@@ -27,8 +29,9 @@
             </RelativeLayout>
             <RelativeLayout android:id="@+id/background_runtime_power"
                 android:background="@drawable/setting_item_down" android:tag="settings_card:BOTTOM" android:layout_width="match_parent"
-                android:layout_height="72dp">
+                android:layout_height="wrap_content" android:minHeight="60dp">
                 <TextView style="@style/SmartisanSettingsRowTitle"
+                    android:layout_height="wrap_content" android:layout_centerVertical="true"
                     android:layout_toLeftOf="@id/background_runtime_power_status"
                     android:singleLine="true" android:ellipsize="end"
                     android:text="@string/background_runtime_power" />
@@ -40,10 +43,12 @@
                 <ImageView android:id="@+id/background_runtime_power_arrow"
                     style="@style/SmartisanSettingsRowArrow" />
             </RelativeLayout>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:paddingLeft="@dimen/setting_item_text_left" android:paddingRight="@dimen/setting_item_text_left"
-                android:paddingTop="18dp" android:paddingBottom="18dp" android:textSize="14sp"
-                android:textColor="#888888" android:text="@string/background_runtime_tips" />
+            <com.smartisanos.home.widget.sys.TipsView
+                android:layout_marginTop="@dimen/settings_item_title_margin_top"
+                android:text="@string/background_runtime_tips"
+                style="@style/SettingItemTipsStyle" />
         </LinearLayout>
     </ScrollView>
+    <include android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_below="@id/view_title" layout="@layout/title_bar_shadow" />
 </RelativeLayout>

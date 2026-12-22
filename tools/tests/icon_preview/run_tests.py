@@ -468,8 +468,11 @@ def main():
             subprocess.run([str(args.jdk / "bin/javac.exe"), "-encoding", "UTF-8", "-d", str(base), str(java), str(log), str(clock)], check=True)
             subprocess.run([str(args.jdk / "bin/java.exe"), "-cp", str(base), "IconPreviewRepository"], check=True)
     host = (ROOT / "launcher/tools/java/com/smartisanos/launcher/theme/MaintainedLauncherSettingsHost.java").read_text(encoding="utf-8")
+    renderer = (ROOT / "launcher/tools/java/com/smartisanos/launcher/theme/AppIconRowRenderer.java").read_text(encoding="utf-8")
     adapter = block(host, "    private static final class AppIconAdapter")
     assert "previews.request(sCurrentIconPageSession" not in adapter
+    assert "previews.request(sCurrentIconPageSession" not in renderer
+    assert "previews.request(requestSession," in renderer
     assert "previews.schedule(requestSession," in adapter
     assert "sCurrentIconPageOwner.get() == activity" in block(host, "    public static void onSettingsHostDestroyed")
     print("PASS adapter session identity, metadata cancellation and destroyed-owner wiring")

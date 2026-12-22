@@ -22,7 +22,6 @@ def main():
     ap.add_argument('--jdk', required=True, type=Path)
     a = ap.parse_args()
     host = (ROOT / BASE / 'MaintainedLauncherSettingsHost.java').read_text('utf-8')
-    old = subprocess.check_output(['git', 'show', ':' + BASE + 'MaintainedLauncherSettingsHost.java'], cwd=ROOT).decode('utf-8')
     bridge = (ROOT / BASE / 'LauncherSettingBridge.java').read_text('utf-8')
     sources = {
         'android/content/SharedPreferences.java': '''package android.content;public interface SharedPreferences {boolean contains(String k);boolean getBoolean(String k,boolean d);}''',
@@ -45,7 +44,6 @@ def main():
           public static Listener attached;public static void attachListener(Listener l){attached=l;}public static void detachListener(Listener l){if(attached==l)attached=null;}}''',
     }
     imports = 'import android.content.*;import android.provider.Settings;'
-    sources['Old.java'] = imports + 'public class Old{' + method(old, 'private static boolean readSystemBool(').replace('private static', 'public static') + '}'
     sources['LauncherSettingBridge.java'] = imports + 'public class LauncherSettingBridge{' + method(bridge, 'public static boolean readBool(') + '}'
     listener = method(host, 'private static DesktopRestoreController.Listener restoreListener(').replace('private static', 'public static', 1)
     destroy = method(host, 'public static void onSettingsHostDestroyed(')
@@ -60,13 +58,22 @@ def main():
       static String restoreStateMessage(Resources r,String s){return s;}static void updateBackupProgressMessage(String s){states++;}
       static void dismissBackupProgress(){dismissed++;}static void showBackupPreviewPage(Activity a,Object b,Object p,boolean c,String n){previews++;}
       static void showRestoreResultToast(Activity a,BackupRestoreResult r){completes++;}
-      public static void destroy(Activity activity){''' + guard + '}' + listener + method(host, 'private static boolean readSystemBool(').replace('private static','public static') + '}'
+      public static void destroy(Activity activity){''' + guard + '}' + listener + method(host, 'static boolean readSystemBool(').replace('static boolean', 'public static boolean', 1) + '}'
     sources['Check.java'] = '''import android.content.Context;import android.app.Activity;import com.smartisanos.launcher.backup.*;
       public class Check{static int checks;static void check(boolean ok){checks++;if(!ok)throw new AssertionError("check "+checks);}
+      // Both host revisions delegate to one bridge. Use an index-independent contract.
+      static boolean expected(Object[] values,boolean fallback){
+        for(int i=0;i<2;i++)if(values[i] instanceof Boolean)return (Boolean)values[i];
+        for(int i=2;i<4;i++){
+          Object v=values[i];
+          if(v!=null&&!(v instanceof Exception))return "1".equals(v.toString())||"true".equalsIgnoreCase(v.toString());
+        }
+        return fallback;
+      }
       static void fire(DesktopRestoreController.Listener l){l.onState("READY",false);l.onPreview(new BackupArchiveReader.ValidatedBackup(),new RestoreMergePlanner.Plan());l.onComplete(new BackupRestoreResult());}
       public static void main(String[] args){Object[] choices={null,true,false,"1","0","TrUe","invalid",42,new Exception()};
       Context c=new Context();for(Object x:choices)for(Object y:choices)for(Object z:choices)for(Object w:choices)for(boolean d:new boolean[]{false,true}){
-        c.values=new Object[]{x,y,z,w};check(Old.readSystemBool(c,"flag",d)==Host.readSystemBool(c,"flag",d));}
+        c.values=new Object[]{x,y,z,w};check(expected(c.values,d)==Host.readSystemBool(c,"flag",d));}
       check(Host.readSystemBool(null,"flag",true));Activity a=new Activity(),b=new Activity();
       Host.page(a,"DESKTOP_BACKUP");DesktopRestoreController.Listener first=Host.restoreListener(a);fire(first);check(Host.previews==1&&Host.states==1&&Host.completes==1);
       Host.page(a,"THEME_LIST");fire(first);check(Host.previews==1&&Host.states==1&&Host.completes==1);

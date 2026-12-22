@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- 设置显示层重构进度与下一步见[交接入口](SETTINGS_REWRITE_PLAN.md)。
+- 设置重构重新打开验收，先查清后台重启，再完成全量排版与逐页验收。暂停 IconHub，见[交接入口](SETTINGS_REWRITE_PLAN.md#下一次从这里继续)。
 
 - 已保留：原生批量数组越界修复、按需内存分配、失败纹理单元隔离旧绑定、Shader／Material及普通纹理随EGL代际失效、公共Mesh缓冲代际保护、阴影WX接入EGL重建、普通FBO代际保护与失败清理、深度目标创建／采样有效性准入、EGL重建后的离屏生产者重绘通知、一次性模糊背景原生产者恢复、文件夹动态背景原工厂恢复及缩略图独立生产者／素材失效处理、保留前景纹理恢复与当前动画几何解耦、动态日历清理后位图合成及原阴影来源恢复、文件夹缩略图天气／日历Owner正确分流、自动改进图标的系统别名优先及共享电话／联系人包分流、默认圆框 v14 底板分类／透明图稿保留与原始资源回退、作者整行跳转、桌面自身卸载保护，以及此前已验证的兼容修复。
 - 尚未解决：整体冷启动慢、Folder 打开／关闭的可感知停顿、OPPO 手势返回闪回。
@@ -21,6 +21,92 @@
 
 ## 近期记录
 
+### 2026-12-22
+
+#### 桌面设置四项体验与原版细节收口（单手操作优化 / 选择页去确定 / 应用图标搜索与原图标 / 替换页文字防溢出）
+
+- **根因**：
+  1. 原「反转 Dock 栏手势方向」仅以文字开关放在「搜索与桌面手势」内，缺少坚果 Pro 3 原版「单手操作优化」左右手与 12/20 宫格滑动图解入口。实查 DT1902A 真机（`launcher_switching_orientation=0`、`one_hand_mode=1`）与 `V.smali`/`fa.smali` 确认：`SLIDE_DOCK_ACTION_TYPE=0` 对应右手习惯（下方卡片从右向左滑切多板块），`1` 对应左手习惯（上方卡片从左向右滑切多板块）。
+  2. 默认应用图标框、桌面图标调整、桌面文字调整、状态栏高度调整与 DOCK 栏高度调整 5 个单选页调用 `showConfirmedSingleChoicePage`，在顶栏右侧多出一枚冗余「确定」按钮。
+  3. 应用图标页与已安装图标包页的搜索框宿主固定 `64dp` 且默认 `clipChildren=true`，截断 `StockCard(SINGLE)` 底部投影并沿用旧版 QuickSearch 图标；同时 `AppIconAdapter`、`IconManager.getOfficialIcon`、`IconPreviewRepository.requestOfficial`、`previewIconDrawable` 与 `effectiveIconDrawable` 直接调用 `ResolveInfo.loadIcon(pm)`，在启用系统主题（如 vivo iTheme）的设备上返回厂商主题图标而非 APK 出厂默认图标（桌面端此前已用 `loadApkIcon` 绕过）。
+  4. `IconChoiceCell` 在 `fullOverlay` 模式下将 `48dp` 图标居中并把 `label` 固定在 `Gravity.BOTTOM`（`bottomMargin=10dp`），落在 `zz_pro3_common_icon_frame_bg` 底部边框线（约 `11%` 处）上造成文字越界。
+- **修改**：
+  - **单手操作优化与去重**：从 `build/pro3-reference/stock-decoded` 导入原版 `zz_pro3_main_onehand.png`、`zz_pro3_onehand_check.png` 及裁去 1px 九宫格引导边的 `zz_pro3_onehand_flip_{48,80}_{right,left}.png`（6 张）和简/繁（TW/HK）/英原版文案；新增 `OneHandSettingsPage.java`（含左右手选项、提示语与随 12/20 宫格自动切换的上下两张图解卡片及深色滤镜适配，不含拨号面板），在 `setting_main.xml` / `MainSettingsPage.java` 接入并从 `setting_search_vertical_gestures.xml` / `GestureSettingsPage.java` 移除「反转 Dock 栏手势方向」开关；`MaintainedLauncherSettingsHost.applyDockSlideDirectionPreference` 支持显式 `one_hand_dock_flip_direction` 并兼容旧 `dock_slide_reverse_enabled` 升级与 Smali ABI。
+  - **单选页移除确定按钮**：5 处调用改为 `SettingsSubpageBuilder.showSingleChoicePage` 即选即生效，删除零调用的 `showConfirmedSingleChoicePage`（保留文本输入页「确定」、城市搜索「搜索」与预览型图标样式页「应用」）。
+  - **搜索框统一与出厂默认图标**：`OriginalSearchBarCompat` 改为不裁切阴影的 `WRAP_CONTENT` Pro 3 卡片宿主（`14dp` 顶距 / `10dp` 底距 / `52dp` 卡片 / `zz_pro3_main_search` / 明暗文字还原），同步更新 `app_icon_settings_layout.xml`、`IconSettingsPage.java`、`IconLibrarySearchPage.java` 与 `IconChoicePage.java`；将设置内全部官方/默认图标加载路径统一改走 `loadApkIcon` / `loadRawApkIcon` 读取目标 APK 原生图标资源。
+  - **替换图标文字防溢出**：`IconChoiceCell` 在 `fullOverlay` 模式改用框内安全区（左右 `13dp` 边距）居中纵向布局并监听标签文本，无标签时保持 `48dp` 居中图标，有标签时将图标缩至 `38dp` 置于标签上方（间距 `4dp`、`9.5sp` 单行省略）。同步扩展 `HostProbe.java` 并修正 `SETTINGS_REWRITE_INVENTORY.md` B7 表格首列以免触发 ABI 解析误报。
+- **验证**：候选 `build/settings-polish-r2/final/launcher-signed.apk`（`57,103,854 B`，SHA-256 `8197F52971BBEAB408D1AFBF7E1E85D156A7651C6CE35586303BEA2947D41AEA`，根 `build/launcher-signed.apk` 保持 `FBC899FC...EFFDE` 逐字节未变）通过 v1/v2/v3 签名、16 KiB 对齐、`aapt2` 版本核验（`1.6.41 / 54`）、Smali ABI `62 signatures / 91 call sites`、17 组离线套件（`settings_session` 33、`app_icon_candidates` 216+19、`row_renderer` 31、`icon_preview` 167、`oem_compat` 114+47+10、`developer_support` 15、`launcher_network_policy`、`settings_read_restore` 13,131、`backup_export` 637+8、`backup_preferences` 33、`backup_images` 184、`restore_pages` 52、`main_cache` 70、`theme_state` 29、`status_bar_height` 906、`search_icons`、`search_index_state` 6）、`build_about_matrix` 隔离探针编译与内嵌资源/二进制 XML/`classes2.dex` 断言。详见[验收记录](SETTINGS_P0.md#2026-12-22-桌面设置四项交互与原版单手操作优化补丁)。
+- **剩余**：本轮 `adb devices -l` 未见 vivo X200s（仅见参考机 DT1902A 与锁屏 X21A），上述 4 项修改在 X200s 上的真机浅/深色实屏核验、vivo iTheme 环境下 `loadApkIcon` 实显效果与隔离矩阵实跑待 X200s 接入后补验。
+
+#### 统一底部浮窗提醒（SmartisanToast）、搜索框 Pro 3 阴影、主题切换确认弹窗、全量滚动裁剪与单手操作优化收口
+
+- **根因**：
+  1. `Smartisan-OneStep` 采用 `targetSdkVersion=35` 并在 `OneStepStageRuntime.showStageToast` 中按同款规格实现了纯白/深灰柔影圆角胶囊、应用图标与弹性弹出动效；而本桌面因原版 Smali 及 `AssetManager.addAssetPath` 兼容要求必须保持 `targetSdkVersion=28`，直接调用 `Toast.makeText(...)` 会落回旧版 Android 9 深灰方框提示，观感与动画较生硬。
+  2. `OriginalSearchBarCompat` 由 `OriginalQuickSearchResources` 构造，而 `IconChoicePage` 顶部两张卡片等视图由 `Activity` 构造，其 `view.getResources()` 并非内嵌 `maintained_settings_res`；`SettingsAppearance.setCard` 仅凭 `view.getResources()` 查找 `zz_pro3_about_surface` / `zz_pro3_about_shadow` 导致 `StockCard.create` 返回 `null` 并静默回退到旧版 `CardSurface`（硬灰描边 + `2.75dp` 深灰底影），与下方 Pro 3 柔影卡片不一致。
+  3. 单板块视图下方的「材质主题」「透明主题」选项点击后原直接调用 `applyTransparentThemeSetting` 触发桌面冷重载，缺少与 12/20 宫格切换一致的二次确认弹窗防误触。
+  4. 此前为了给 Pro 3 卡片阴影留边，在 `app_icon_settings_layout.xml` / `IconSettingsPage.java` 的页面根 `RelativeLayout`、`IconLibrarySearchPage` 容器、以及全部 13 份二级设置 XML 与 `SettingsSubpageBuilder` / `IconChoicePage` 的 `ScrollView` 本身上错误设置了 `clipChildren="false"`，触发 Android 关闭子滚动视口 `RenderNode` 裁剪，导致「应用图标」等页面向上滚动时内容直接覆盖固定搜索栏与顶部 `Title` 栏。
+  5. 单手操作优化页的左右手切换此前只更新了 `Constants.SLIDE_DOCK_ACTION_TYPE`，未同步更新桌面原版 `Constants.sHandHabit`（`HandHabit.LEFT`/`RIGHT`）与 `J.Xf` / `t.1` → `V.ap()` 重排链路（`x.1.smali` 按 `sHandHabit` 决定多板块设置齿轮按钮 `V.HJ` 的左右位置）；同时下方两张滑动示意图卡片将 `StockCard` 直接挂在可点击容器上，按压时触发 `zz_pro3_group_list_*_pressed` 整卡变蓝（`#5985EB`），与 Pro 3 原版点击仅移动红勾不闪蓝不符。
+- **修改**：
+  - 新增 [`SmartisanToast.java`](../../launcher/tools/java/com/smartisanos/launcher/theme/SmartisanToast.java)：复刻 `Smartisan-OneStep` 柔影胶囊视觉（浅色 `0xFAFFFFFF` / 深色 `0xF22B2E33`、`22dp` 胶囊圆角、`0.5dp` 细描边、`10dp` 柔影、`18dp` 原始 `ic_launcher` 图标、`13.5sp` `#222222`/`#F1F1F2` 文案）与丝滑动效（`220ms` `OvershootInterpolator(1.08f)` 弹性上浮 + `170ms` `DecelerateInterpolator` 收起）；前台通过无拦截 `PopupWindow` 依 `DecorView` 窗口坐标与导航栏/IME 安全区定位并随 `ActivityLifecycleCallbacks` 自动防 `WindowLeaked`；跨应用跳转/重载/权限拉起提供 `showCrossApp`（前台自定义胶囊 `Toast` 跨窗续显），无前台 Activity 时自动回退普通系统 `Toast.makeText` 避开 Android 11+ 后台自定义 Toast 拦截。
+  - 全链路接入：将桌面原版 `Bb.smali`（手机模式 `L(II)V`/`q(String,I)V`，保留大屏 `ToastSmt` 分支）及设置与兼容层全部 13 个 Java 文件（`MaintainedLauncherSettingsHost` 88 处 + `onSettingsDesktopResumed`/`show` 注册跟踪、`MainSettingsPage`、`AboutPage`、`UpdateSettingsPage`、`SearchPage`、`StatusBarSettingsHost`、`IconSettingsPage`、`IconChoicePage`、`PrivacySettingsPage`、`WeatherSettingsPage`、`QuickDesktopActions`、`IconLibrarySearchPage`、`UninstallCompat`）的底部提示全部切至 `SmartisanToast`；同步为 4 份提取式单测补齐 `SmartisanToast` stub（`theme_wallpaper_sync`、`test_download`、`test_uninstall_bridge`、`PublicationFixture`）。
+  - **搜索框与卡片 Pro 3 柔影修复**：`SettingsAppearance` 新增带 `Resources` 参数的 `setCard`/`applyCard`/`applySettingsCard`，在 `applyDarkThemeRecursive`/`restoreLightTheme` 与 `MaintainedLauncherSettingsHost.setBackground` 中透传内嵌设置 `Resources`，并在缺省时兜底查询 `MaintainedLauncherSettingsHost.settingsResources(Context)`；当已挂旧 `CardSurface` 时允许就地升级为 `StockCard`，使「应用图标」「已安装图标包」搜索框及 `Activity` 构造的卡片（含「替换图标」页）统一使用原版 `zz_pro3_about_surface` + `zz_pro3_about_shadow` 柔影且支持深浅色无缝切换。
+  - **材质/透明主题切换确认弹窗**：`MaintainedLauncherSettingsHost` 新增 `confirmTransparentThemeMode(Activity, boolean)`（前置检查 `com.smartisanos.launcher.theme.trans` 安装状态，复用与 `confirmLauncherMode` 相同的 `showConfirmDialog`、「取消」/「切换」按钮及深浅色弹窗样式），在 `bindGrid` 中将 `themeClassic`/`themeTransparent` 点击接入确认门控；在 4 语言 `strings.xml`（`en`/`zh-rCN`/`zh-rTW`/`zh-rHK`）补齐 `theme_switch_to_{transparent,material}_{title,message}` 文案并同步登记于 `SETTINGS_REWRITE_INVENTORY.md`。
+  - **全量页面滚动视口裁剪修复**：统一对齐 `setting_main.xml` 规范——移除 `app_icon_settings_layout.xml` 根 `RelativeLayout`、`IconSettingsPage.java`、`IconLibrarySearchPage.java`、`SettingsSubpageBuilder.java`、`IconChoicePage.java` 以及全部 13 份二级设置 XML 中 `ScrollView` 上的 `clipChildren="false" / clipToPadding="false"`（仅保留视口内部卡片容器的阴影不裁切）；将 `OriginalSearchBarCompat.createSettingsHost` 底距扩至 `12dp`（完整容纳 `8.3dp` 可见底影）并配平 `IconSettingsPage` 头部顶距 `2dp` / 筛选栏底距 `10dp`；在 `SettingsAppearance.ensureShadowUnclipped` 增加 `ScrollView` / `HorizontalScrollView` / `fitsSystemWindows` 根布局防护。
+  - **单手操作优化齿轮随动与卡片去蓝闪**：在 `MaintainedLauncherSettingsHost.applyDockSlideDirectionPreference` 内新增 `applyOneHandHabitPreference`（冷启由 `data/O.smali:819` 自动调用，运行时由 `OneHandSettingsPage` 调用），写入原版 `Constants.sHandHabit`（`LEFT`/`RIGHT`，大屏保留 `RIGHT`）并在变化时按原版 `ja.1.smali:2982` 置位 `J.Xf = true`（浮层模式直接经 `com.smartisanos.launcher.t(J, 100).q(0f)` 投递 GL 线程 `V.ap()`），让多板块设置齿轮（`V.HJ`）、Dock 与波浪动效完整跟随左右手；`OneHandSettingsPage.createDiagramCard` 改为外层 `StockCard` 不可点击（`setAddStatesFromChildren(false)`）+ 内层透明 `hitLayer` 响应点击，彻底消除按压蓝闪、仅移动红勾，且 `isPreferLeftHand` 未显式保存时优先读取系统 `one_hand_mode`。
+- **验证**：候选 `build/settings-toast-polish/final/launcher-signed.apk`（`57,107,950 B`，SHA-256 `95D8B27EA7A0EBBEAB67C30935554B111E7C612402F6B29544CBD23A8B40DF8A`，根 `build/launcher-signed.apk` 保持 `FBC899FC...EFFDE` 逐字节未变）通过 v1/v2/v3 签名、16 KiB 对齐、`aapt2` 版本核验（`1.6.41 / 54`、`targetSdk 28`）、Smali ABI `62 signatures / 91 call sites`、14/14 份已编译二进制 XML 视口裁剪审计、DEX 与内嵌资源核验（`classes.dex` 零 `Toast.makeText` 且 `Bb` 指向 `SmartisanToast.show`；`classes2.dex` 含 `SmartisanToast`、资源感知 `SettingsAppearance.setCard`、`getFitsSystemWindows` 裁剪守卫、`confirmTransparentThemeMode`、`applyOneHandHabitPreference`、`HandHabit`/`t` 调度与 `setAddStatesFromChildren`；`maintained-settings-res.apk` 含 4 条 `theme_switch_*` 四语言文案）、21 组离线测试套件、`SmartisanToast` 15 项 JVM 断言与最新一轮复跑 `settings_session`（33）。详见[验收记录](SETTINGS_P0.md#2026-12-22-统一底部浮窗提醒smartisantoast搜索框柔影主题确认滚动裁剪与单手齿轮收口)。
+- **剩余**：本轮 `adb devices -l` 未连接 vivo X200s（仅见 DT1902A 与锁屏 X21A），上述五项修复在真机上的滚动贴边裁剪、多板块齿轮左右随动、单手示意图点击无蓝闪、胶囊动效、搜索框柔影及材质/透明主题确认弹窗待手机覆盖安装后实屏复核。
+
+### 2026-12-21
+
+#### 桌面设置 B4–B7 全路径 Pro 3 展示层重构、单板块内存修复与最终签收
+
+- **根因**：应用图标下级选择、剩余 6 处常规设置选择/输入/城市搜索、隐私密码键盘、备份命名/预览与检查更新原仍停留在宿主大类内或使用旧式弹窗；B7 首轮均衡 A3 还发现单板块视图 XML 直接加载 `480 dpi` 的 `zz_pro3_preview_phone.png`（在 525 dpi X200s 上被系统放大至 `781×1754` / `5.23 MiB`）且 `loadSingleBlockPhonePreview` 全分辨率解码 `delta_L.jpg`（`3.24 MiB`）并在每次退出设置时清空缓存，导致 21 次热启反复上传新纹理引起 Skia `GL mtrack` 累积约 `+41.5 MiB`、`Bitmap` 常驻高出 `+7.3 MiB`，以及 Android 17 `dumpsys gfxinfo framestats` 首段为空窗口 `smt_launcher` 导致进退帧解析归零。
+- **修改**：
+  - **B4（应用图标与下级页）**：导入 10 张 DT1902A 原版选图框/蓝勾/确认按钮 PNG 与 2 个 selector，新增 `SettingsSubpageBuilder.java`、`IconChoicePage.java` 并扩展 `IconSettingsPage`、`AppIconRowRenderer`、`IconChoiceCell`、`Title` 与 `app_icon_settings_item_layout.xml`（宿主 `-1,049` 行），业务缓存与 IconHub 联动保持原实现。
+  - **B5（统一导航与剩余二三级页）**：将状态栏/Dock 高度、快捷桌面签名/音乐/支付与动态天气城市搜索等全部 6 处常规弹窗迁为 `SettingsSession` 独立 Pro 3 页面；语言页与支持开发者页切至原版 Pro 3 蓝勾；统一 12 份二级布局（顶栏阴影、无裁切投影、60dp 行高与原版箭头），修复 `DefaultHomeSettingsPage` 恢复态覆盖 `StockCard` 与深色模式 `zz_pro3_item_arrow` 偏暗（`DARK_ARROW`）；扩展 `HostProbe` 自动验收。
+  - **B6（隐私、备份与更新）**：将隐私密码页/键盘/全屏解锁迁入 `PrivacySettingsPage`，备份预览/进度/失败迁入 `BackupPreviewPage` 并改备份命名为独立页 `BACKUP_NAME_EDIT`，新增 `UpdateSettingsPage` 承载独立 `UPDATE_CHECK` 检查更新/日志/页内下载进度页（宿主再减 `875` 行），同步 `tools/tests/backup_export/run_tests.py` 提取位置并保留全部 8 项失败 UI 断言。
+  - **B7（清理、内存修复与签收）**：清理 `MaintainedLauncherSettingsHost.java` 内 7 处零调用旧展示与弹窗辅助（`-344` 行，累计净减 `2,148` 行至 `18,386` 行）；移出 `launcher_single_block_options.xml` 的 `android:src`，按显示尺寸降采样 `zz_pro3_preview_phone`（`357×802`）与 `delta_L.jpg`（`313×678`）并由独立 `sSingleBlockPreviewCache` 跨热启复用纹理句柄（仅低内存/非夜间配置变更释放），为 `AboutReadOnlyCards` 补弱引用复用；补齐全路径逐页对账表与保留弹窗清单（见[冻结清单](SETTINGS_REWRITE_INVENTORY.md#b7-全路径逐页对账表与保留弹窗清单)）。
+- **验证**：最终固定签收候选 `build/settings-b7/final2/launcher-signed.apk`（`57,066,990 B`，SHA-256 `6C5C6DC641559AC9D54CE8BF41B635E5D85A30CA6E28E9825080FA5C2860401A`，根 `build/launcher-signed.apk` 保持 `FBC899FC...EFFDE` 未变）通过 v1/v2/v3 签名、16 KiB 对齐、`aapt2` 版本核验（`1.6.41 / 54`）、ABI 62/91、全部 14 组离线套件、X200s 隔离三语言矩阵、修复窗口解析后的全新均衡 `A-B-B-A-A-B` A3 基准（冷开 P50 `-0.8%`/P95 `+2.6%`，温开 P50 `-4.7%`/P95 `-6.8%`，关于进退 691/690 帧 P95 `-1.0%`/`+3.0%`，设置内 `GL mtrack` `-23.6 MiB`、`Bitmap` `-29.7 MiB`，退后翻页稳态常驻 PSS `-11.8 MiB / -1.8%`）、X200s 实机 B3 五组业务回归 + 光影关→重载→开后单页 12× 快翻 + 文件夹开合 + 三语言往返 + 三步覆盖回退演练（`final2 → 基线 → final2` 读写一致，0 崩溃，角标监听在线）。详见[验收记录](SETTINGS_P0.md#2026-12-21-b7-全路径审计单板块内存修复均衡-a3-复测与最终签收)。
+- **剩余**：36 宫格双指捏合多页快翻（非 root ADB 无法注入捏合）、X21A 60 Hz（锁屏未解锁）、小米/魅族/ColorOS/One UI/AOSP、API 23/26/31/35/36、10 分钟外部返回、真实低内存回收与更高版本线上 OTA 真装待补；当时的 C3 放行结论已由[新交接要求](SETTINGS_REWRITE_PLAN.md#下一次从这里继续)取代，本轮未改动 `Smartisan-IconHub`，commit/push/改版本待用户另行指令。
+
+#### 设置首页左侧图标尺寸
+
+- X200s 显示宽度约 384 dp，固定 24 dp 图标比 Pro 3 的 432 dp 宽屏占比大。仅首页 11 个导航行、3 个开关、6 个双行入口共用 HomeRowIcon，按屏幕短边的 1/18 取图稿画布，限制 20–24 dp，保留文字起点和行高。X200s 画布 79 → 70 px，可见圆形图案预计约 58 px。未调整 B4–B7。
+- 候选 `build/settings-icon-fit/run1/launcher-signed.apk`（c0cbbd446ee1）。签名、16 KiB 对齐、设置 ABI 62/91、会话 33、缓存 70 和六组尺寸计算通过。X200s 隔离包在 vivo 身份确认环节超时，已退出安装界面，未覆盖正式桌面。待核对实际像素、标题对齐、深浅色和大字号。接手须带上新增的 HomeRowIcon.java。
+
+#### 设置下级菜单交接
+
+- 旧记录覆盖首页和部分功能路径，选图详情、普通选择、密码、备份及更新的展示仍有残留。已补 B4–B7 顺序、逐页验收表和[原机选择素材与图标实测](PRO3_SETTINGS_PLAN.md#首页左侧图标实测)。本次只更新文档，未修改产品、运行真机或重新认定历史性能结果。
+
+#### 设置暂存审计
+
+- B1/B2 展示代码和测试原先分散在暂存区、工作区与新增文件中。交接命令已指向 B1 候选并核验哈希。天气测试补齐网络策略代际及过期定位回调，设置读取测试改用独立优先级预期，避免暂存后无法提取旧方法或同源自比。复测见[验收记录](SETTINGS_P0.md)。X200s 未连接，下一步为 A1，暂不清理旧资源。
+
+#### 设置重构 A0–C2 全流程推进与 X200s 真机收口
+
+- **根因与边界**：`app_icon_candidates` 夹具在 IconHub 接入与平铺筛选改版后未同步，导致提取 `ManagedIconSource`、双重载 `resolveManagedIconSource` 及 `filterSearchRows` 时失败；`MaintainedLauncherSettingsHost` 仍内联 `AppIconAdapter` 的列表行创建/绑定/回收、部分 B2 纯展示辅助，并残留确认零调用的历史设置宿主与 15 张未压缩 PNG 素材（约 `2.40 MiB`）。
+- **修改**：
+  - **B1/B2 拆分**：先在未改生产源码前修复 `tools/tests/app_icon_candidates/{run_tests.py, AppIconProbe.java}` 取得改前绿线；随后新增同包 `AppIconRowRenderer.java` 承接 `AppIconAdapter` 行展示与回收（保留内部类委托、原缓存、会话、多用户 `ownerId` 身份与分组/筛选业务，补充 `boundOfficialKey`/`boundEffectiveKey` 空值与 `isSessionActive` 防护）；迁出 B2 残留展示辅助至 `WeatherSettingsPage.java`、`GestureSettingsPage.java`、`RuntimeSettingsPage.java`，登记 B2 全量键表并新增 `run_row_renderer_tests.py`（31 项）。
+  - **C1（P5）资源评估**：主包复用原版 `resources.arsc`（2,523 ID，Smali 14,347 处 `0x7f` 引用，二进制 Manifest 6 处 `@0x7f`），与内嵌 `maintained-settings-res.apk`（4,657 ID）存在 2,010 个 ID 重叠与 1,577 个同名冲突；强行合并会破坏原 ID 且增大主包体积与 HOME 冷启 `mmap`，且桌面图标/天气城市/加载窗/恢复 Toast/T9 键均依赖该包，**正式结论为保留内嵌资源包**。
+  - **C2 废弃清理**：在 X200s A1–B3 验收无回归后，删除确认零调用的 `NativeLauncherSettingsHost.java`、`SmartisanNativeSettingsHost.java`、`launcher/assets/settings_native/`（15 张 PNG）及宿主 10 个零调用私有方法，宿主累计净减 691 行（`21,116 → 20,425`）。
+  - **坚果 Pro 3 1:1 视觉规格与原版素材收口**：对照 DT1902A 解包资源修复尺寸偏大、顶栏偏左、阴影裁切及自绘组件问题——`title_layout.xml` 固定 `48dp`、`18sp` bold 严格居中并换用原版 `14dp` 顶部阴影；`StockCard` 取消 `top=1dp / bottom=4dp` 挤压并开放父级 `clipChildren=false`，实现 `60.0dp` 单行高度、`14.0dp` 组距与完整无裁切 Pro 3 外投影；统一主字号 `17sp`、组标题 `13.5sp` bold、右值 `13.5sp` 及 Pro 3 原版右箭头（右缘 `18dp`）；单板块视图 1:1 复刻 Pro 3 三段原版预览卡（真机边框 + 当前主题 `delta_L.jpg` / `dot.png` / 透明主题实切，删废弃自绘 `gridPreviewBitmap()`）；底部语言恢复原版 6 枚国旗 `60dp` 卡片；一步换回原版脚印、搜索与桌面手势改原版放大镜、多板块快捷启动改为 2×2 多板块+闪电图标，首页原版图标统一复用 Pro 3 `72×72px` PNG。
+- **验证**：
+  - **X200s（V2458A，Android 17 / API 37，120 Hz）A1/A2/A3/B3 全通（候选 `build/settings-b1/run1/launcher-signed.apk`，`BF1BBC61…23F4`，0 崩溃）**：A1 隔离三语言矩阵（12 组关于布局、1.5x 字号、明暗 `255/32/255`、72 dp 文字起点、全部二级页）通过；A2 正式宿主全入口（含 B1 快滑复用/筛选/搜索/微信选图、B2 手势实写复原与选城弹窗、正式搜索双微信分身）通过；A3 三轮均衡 `A-B-B-A-A-B` 对照旧基线 `FBC899FC…EFFDE`，隔离冷开 P95 `420.10 → 390.65 ms`（-7.0%）、正式温开 P95 `82.15 → 69.05 ms`（-15.9%）、关于进退 `DisplayPresentTime` P95 持平（`46.02→46.20 / 37.22→37.18 ms`）且 >8.33 ms 慢帧减少 12.3%/13.2%、进设置 PSS `758.7 → 738.4 MiB`（-20.3 MiB）；B3 主题/透明/光影冷重载/文件夹、IconHub 389 原图与 2,276 图标包、实时角标、隐私门控、隔离备份套件（637+8/33/184）与检查更新全部通过。
+  - **C2 与 Pro 3 1:1 收口验证通过**：C2 候选 `build/settings-c2/run1/launcher-signed.apk`（`55,764,462 B`，净减 `2.44 MiB`，`251D9DEA…B408`）完成离线全检及 X200s 三步升级/回退读回/再升级演练（0 崩溃）；最终 Pro 3 视觉收口候选 `build/settings-pro3-polish/run2/launcher-signed.apk`（`57,030,126 B`，SHA-256 `CE8E52BB7D61600BEB759DB72BCECABCD1602C1DF3E10A52EDFBA0DD85BBD863`）通过 v1/v2/v3 签名、16 KiB 对齐、ABI 62/91、全部离线测试、X200s 隔离三语言矩阵及实机逐屏核对（顶栏 `48.2dp` 居中 `630.0px`、单行 `60.0dp`、组距 `14.0dp`、透明↔材质主题实切复原、角标监听在线、0 崩溃），根 `build/launcher-signed.apk` 已按字节恢复为原基线。详细数据与截图路径见[验收记录](SETTINGS_P0.md)。
+- **剩余**：跨 ROM（小米/魅族分身确认框、ColorOS、One UI、AOSP）、API 23/26/31/35/36、X21A 60 Hz、10 分钟停留返回、真实低内存回收及 Android 17 `SurfaceFlinger` GL 逐帧计量待补；先执行[桌面设置 B4–B7](SETTINGS_REWRITE_PLAN.md#下一次从这里继续)，B7 通过后才做 C3；commit/push/改版本待用户另行指令。
+
+#### 设置首页图标统一
+
+- 首页原先混用缩略图、PNG 和无图标开关，返回时还会覆盖主题及壁纸图标。改用 22 个矢量图标和 4 个宫格状态图，语言改用地球图标，保留二级页预览与翻页逻辑。候选 build/home-vectors/run2/launcher-signed.apk 已通过签名、对齐、设置 ABI、会话、主题状态和首页缓存检查。已核对 APK 内 26 个矢量资源，扩展 HostProbe 并构建隔离包。X200s 离线，待验首页深浅色、大字号、宫格切换、语言入口及主题和壁纸返回。
+
+#### 设置重构交接
+
+- [后续实施顺序与验收](SETTINGS_REWRITE_PLAN.md#下一次从这里继续)已核对首页矢量版。拆分前本地 icon_preview 167 项通过，app_icon_candidates 因 ManagedIconSource 可见性匹配失败未执行行为检查，列入 B1 前置修复。本次仅更新文档，未改运行代码。
+
+#### 设置宿主与搜索列表拆分
+
+- 宿主混合页面布局、列表复用和会话。拆出 SearchPage、SearchAdapter、PageFlipAdapter、ThemePreviewAdapter、SimpleTextAdapter 和 SmartisanChoiceDot，保留原业务和外部签名。主题测试同步改为读取独立类。宿主净减 969 行。候选 build/settings-adapters/batch1/launcher-signed.apk，方法体对照、六类 DEX 描述符、签名、对齐、62 个 ABI 成员和 91 个调用点通过。设置会话、首页缓存、主题状态、搜索图标、手势及索引六组本地测试通过。X200s 未连接，真机交互与性能未验，不能沿用上一批设备结论。
+
 ### 2026-12-20
 
 #### 与 Smartisan Icon 打通「使用原图标」双向同步（`capabilities >= 7`）
@@ -36,7 +122,13 @@
 - 构建、签名和对齐检查通过。手势测试 `--home-return` 14 项、`--experimental-build` 193 项通过。X200s 覆盖安装后，第三页打开系统设置，上滑返回仍在第三页，再次上滑回首页。另用命令模拟间隔 22 ms 的双 HOME，13:28:07.014 命中 `HOME_KEEP_PAGE_AWAITING_FOCUS`，.035 获焦，截图仍在第三页。
 - 待 PKX110 原机从第三页打开 QQ 后上滑复验。未经过 onStop 的快速往返、首次获焦后补发 HOME 不在本次保护范围。
 
-#### P1 性能与 P2 首页批量拆分
+#### P1 性能与设置页面批量拆分
+
+- 按本轮要求启用坚果 Pro 3 公共外观。原先开关只用四张旧图，卡片手绘，明暗遍历分散在宿主。现由 SwitchEx 使用原机明暗和按压素材，SettingsAppearance 统一卡片、标题和外观遍历。首页前四行改为内容高度居中，两条状态行固定左侧起点。宿主 22,483 → 22,144 行，业务与会话保留。X200s 三语言隔离复测通过，字号变化后的返回位置按实际范围核实，见[验收记录](SETTINGS_P0.md)。以下旧样式结论仅适用于此前试点。
+
+- 首页普通入口原先仅有文字，11 行改用坚果 Pro 3 设置原图并给版本和刷新率留位，保留已有动态预览。备份和恢复共用的准备态、详情及格式化迁入 BackupPreviewPage，不变更读写。X200s 隔离包通过简繁英导航布局和离屏准备态检查，完整样本及跨 ROM 待验，详见[验收记录](SETTINGS_P0.md)。
+
+- 大宿主混合页面构建和业务回调，本轮拆出首页控件、常规二级页及主题、图标、隐私、备份等页面绑定，集中公共开关和标题处理。销毁后清理外观记录，异步回显检查页面是否仍在窗口中。保留宿主入口和原业务。构建、ABI、132 项本地检查和 X200s 隔离包三语言往返通过。壁纸隐藏、真实业务和跨 ROM 仍待验，范围见[冻结清单](SETTINGS_REWRITE_INVENTORY.md)。
 
 - 关于页试点返回首帧 P95 增加 9.2%，耗时差异集中在应用帧完成至报告呈现之间，原因待确认，默认保持旧样式。首页绑定已从原宿主提取到 MainSettingsPage，保留原条件、动作、防误触、缓存及写入。X200s 集中验证结果和限制见[设置验收记录](SETTINGS_P0.md)。
 

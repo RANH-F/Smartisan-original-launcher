@@ -3415,8 +3415,17 @@
 
     if-nez v1, :cond_home_debounced
 
-    if-nez v7, :cond_a
+    if-eqz v7, :cond_home_original_focus
 
+    invoke-static {}, Lcom/smartisanos/launcher/gesture/LauncherHomeCompat;->allowHomePageReset()Z
+
+    move-result v3
+
+    if-nez v3, :cond_a
+
+    goto :goto_1
+
+    :cond_home_original_focus
     if-nez v0, :cond_a
 
     const-string v3, "HOME_BLOCKED_ORIGINAL_FOCUS"

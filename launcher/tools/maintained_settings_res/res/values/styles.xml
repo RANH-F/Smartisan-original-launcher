@@ -1165,7 +1165,8 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_alignParentRight">true</item>
         <item name="android:layout_centerVertical">true</item>
-        <item name="android:src">@drawable/setting_next</item>
+        <item name="android:layout_marginRight">18.0dp</item>
+        <item name="android:src">@drawable/zz_pro3_item_arrow</item>
     </style>
     <style name="SettingItemHeaderStyle">
         <item name="android:textSize">@dimen/settings_item_tips_text_size</item>
@@ -1198,20 +1199,21 @@
         <item name="android:paddingRight">@dimen/settings_item_title_left_margin</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">@dimen/settings_item_tips_margin_top</item>
+        <item name="android:layout_marginTop">6.0dp</item>
         <item name="android:shadowColor">#2dffffff</item>
         <item name="android:shadowDy">2.0</item>
         <item name="android:shadowRadius">0.1</item>
     </style>
     <style name="SettingItemTitleStyle">
-        <item name="android:textSize">16.0sp</item>
+        <item name="android:textSize">13.5sp</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/setting_category_text_color</item>
         <item name="android:gravity">left|center</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginLeft">@dimen/settings_item_title_left_margin</item>
-        <item name="android:layout_marginTop">6.0dp</item>
-        <item name="android:layout_marginBottom">2.0dp</item>
+        <item name="android:layout_marginTop">8.0dp</item>
+        <item name="android:layout_marginBottom">6.0dp</item>
         <item name="android:maxWidth">307.0dp</item>
         <item name="android:shadowColor">#2dffffff</item>
         <item name="android:shadowDy">2.0</item>

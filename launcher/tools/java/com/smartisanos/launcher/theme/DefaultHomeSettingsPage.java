@@ -70,8 +70,12 @@ final class DefaultHomeSettingsPage {
         View retry = find(resources, root, "default_home_recheck");
         if (retry != null) retry.setVisibility(state < 0 ? View.VISIBLE : View.GONE);
         View primary = find(resources, root, "default_home_primary");
-        if (primary != null) primary.setBackgroundResource(drawable(resources,
-                state < 0 ? "setting_item_up" : "selector_setting_sub_item_bg_single"));
+        if (primary != null) {
+            SettingsAppearance.Card card = state < 0
+                    ? SettingsAppearance.Card.TOP : SettingsAppearance.Card.SINGLE;
+            primary.setTag("settings_card:" + card.name());
+            SettingsAppearance.setCard(primary, card, isSettingsDarkMode(activity));
+        }
         View instructions = find(resources, root, "default_home_instructions");
         if (instructions != null) instructions.setVisibility(state == 1 ? View.GONE : View.VISIBLE);
         setText(instructions, defaultHomeStatusMessage(resources, state));

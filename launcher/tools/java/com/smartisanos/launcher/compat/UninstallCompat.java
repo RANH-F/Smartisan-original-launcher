@@ -11,6 +11,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.smartisanos.launcher.model.ProfileRepository;
+import com.smartisanos.launcher.theme.SmartisanToast;
 
 /**
  * Cross-ROM uninstall bridge.
@@ -84,7 +85,7 @@ public final class UninstallCompat {
             final Context toastContext = context;
             new Handler(Looper.getMainLooper()).post(new Runnable() {
                 @Override public void run() {
-                    Toast.makeText(toastContext, "无法安全卸载此用户的应用，请到系统设置中操作", Toast.LENGTH_LONG).show();
+                    SmartisanToast.show(toastContext, "无法安全卸载此用户的应用，请到系统设置中操作", Toast.LENGTH_LONG);
                 }
             });
             return;
@@ -110,7 +111,7 @@ public final class UninstallCompat {
                 queueSceneCleanup();
                 Log.w(TAG, "requestUninstall failed for " + packageName, fallbackError);
                 try {
-                    Toast.makeText(context, "无法打开系统卸载界面", Toast.LENGTH_SHORT).show();
+                    SmartisanToast.show(context, "无法打开系统卸载界面", Toast.LENGTH_SHORT);
                 } catch (Throwable ignored) {
                 }
             }
